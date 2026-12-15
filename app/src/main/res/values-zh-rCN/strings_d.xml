@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="d_coach_title">教练</string>
+    <string name="d_coach_privacy">教练能看到什么</string>
+    <string name="d_coach_loading">加载中…</string>
+    <string name="d_coach_load_error">无法加载这一周。</string>
+    <string name="d_coach_empty">还没有可显示的内容。</string>
+    <string name="d_coach_your_log">你的记录，%1$s</string>
+    <string name="d_coach_try_this">试试这个</string>
+    <string name="d_coach_add_it">加上</string>
+    <string name="d_coach_disagree">我不同意</string>
+    <string name="d_coach_questions_title">问问这周</string>
+    <string name="d_coach_q_on_track">我跟上了吗？</string>
+    <string name="d_coach_q_got_in_way">什么阻碍了我？</string>
+    <string name="d_coach_q_change">我该改变什么？</string>
+    <string name="d_coach_ask_placeholder">提问或反驳</string>
+    <string name="d_coach_send">发送</string>
+    <string name="d_coach_ai_note">DeepSeek AI，可能会出错。</string>
+    <string name="d_coach_hard_day">难过的一天</string>
+
+    <string name="d_err_no_key">先添加 DeepSeek 密钥。</string>
+    <string name="d_err_invalid_key">密钥无效。</string>
+    <string name="d_err_rate_limit">DeepSeek 繁忙，请稍后再试。</string>
+    <string name="d_err_network">连不上 DeepSeek，请检查网络。</string>
+    <string name="d_err_bad_response">DeepSeek 回复格式异常。</string>
+
+    <string name="d_review_back">返回</string>
+    <string name="d_review_loading">加载中…</string>
+    <string name="d_review_load_error">无法加载回顾。</string>
+    <string name="d_review_save_error">无法保存回顾。</string>
+    <string name="d_review_written_local">在本机编写 · %1$s</string>
+    <string name="d_review_written_ai">DeepSeek AI · %1$s</string>
+    <string name="d_review_thin">本周记录太少，无法生成回顾。</string>
+    <string name="d_review_day">日</string>
+    <string name="d_review_step">步骤</string>
+    <string name="d_review_focus">专注</string>
+    <string name="d_review_slept">睡眠</string>
+    <string name="d_review_week">本周</string>
+    <string name="d_review_done">完成</string>
+    <string name="d_review_missed">错过</string>
+    <string name="d_review_free">空闲</string>
+    <string name="d_review_dash">—</string>
+    <string name="d_review_what_worked">有效的做法</string>
+    <string name="d_review_what_got_in_way">阻碍</string>
+    <string name="d_review_this_week">本周</string>
+    <string name="d_review_use_this">就用这个</string>
+    <string name="d_review_edit">编辑</string>
+    <string name="d_review_cancel">取消</string>
+</resources>

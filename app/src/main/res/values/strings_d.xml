@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="d_coach_title">Coach</string>
+    <string name="d_coach_privacy">What the coach can see</string>
+    <string name="d_coach_loading">Loading…</string>
+    <string name="d_coach_load_error">Couldn\'t load your week.</string>
+    <string name="d_coach_empty">Nothing to show yet.</string>
+    <string name="d_coach_your_log">Your log, %1$s</string>
+    <string name="d_coach_try_this">Try this</string>
+    <string name="d_coach_add_it">Add it</string>
+    <string name="d_coach_disagree">I disagree</string>
+    <string name="d_coach_questions_title">Ask about this week</string>
+    <string name="d_coach_q_on_track">Am I on track?</string>
+    <string name="d_coach_q_got_in_way">What got in the way?</string>
+    <string name="d_coach_q_change">What should I change?</string>
+    <string name="d_coach_ask_placeholder">Ask or push back</string>
+    <string name="d_coach_send">Send</string>
+    <string name="d_coach_ai_note">DeepSeek AI. Can be wrong.</string>
+    <string name="d_coach_hard_day">Hard day</string>
+
+    <string name="d_err_no_key">Add a DeepSeek key first.</string>
+    <string name="d_err_invalid_key">That key isn\'t valid.</string>
+    <string name="d_err_rate_limit">DeepSeek is busy. Try again shortly.</string>
+    <string name="d_err_network">Can\'t reach DeepSeek. Check your connection.</string>
+    <string name="d_err_bad_response">DeepSeek sent an unexpected reply.</string>
+
+    <string name="d_review_back">Back</string>
+    <string name="d_review_loading">Loading…</string>
+    <string name="d_review_load_error">Couldn\'t load the review.</string>
+    <string name="d_review_save_error">Couldn\'t save the review.</string>
+    <string name="d_review_written_local">Written on this phone · %1$s</string>
+    <string name="d_review_written_ai">DeepSeek AI · %1$s</string>
+    <string name="d_review_thin">Too little in your log this week to write a review.</string>
+    <string name="d_review_day">Day</string>
+    <string name="d_review_step">Step</string>
+    <string name="d_review_focus">Focus</string>
+    <string name="d_review_slept">Slept</string>
+    <string name="d_review_week">Week</string>
+    <string name="d_review_done">Done</string>
+    <string name="d_review_missed">Missed</string>
+    <string name="d_review_free">Free</string>
+    <string name="d_review_dash">—</string>
+    <string name="d_review_what_worked">What worked</string>
+    <string name="d_review_what_got_in_way">What got in the way</string>
+    <string name="d_review_this_week">This week</string>
+    <string name="d_review_use_this">Use this</string>
+    <string name="d_review_edit">Edit</string>
+    <string name="d_review_cancel">Cancel</string>
+</resources>
