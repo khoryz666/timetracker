@@ -1,5 +1,6 @@
 package com.khoryz666.waypoint.ui.focus
 
+import android.app.Activity
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -30,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -39,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.core.view.WindowCompat
 import com.khoryz666.waypoint.R
 import com.khoryz666.waypoint.domain.formatElapsed
 import com.khoryz666.waypoint.ui.design.BackIcon
@@ -53,6 +57,14 @@ import com.khoryz666.waypoint.ui.theme.OnInk
 fun FocusScreen(vm: FocusViewModel, onBack: () -> Unit, onFinished: (Long) -> Unit) {
     val state by vm.state.collectAsState()
     val elapsed = formatElapsed(state.elapsedMs)
+    // Light status bar icons on the dark screen, restored when leaving.
+    val view = LocalView.current
+    DisposableEffect(view) {
+        val bars = (view.context as? Activity)?.window?.let { WindowCompat.getInsetsController(it, view) }
+        val wasLight = bars?.isAppearanceLightStatusBars
+        bars?.isAppearanceLightStatusBars = false
+        onDispose { wasLight?.let { bars.isAppearanceLightStatusBars = it } }
+    }
     BoxWithConstraints(
         Modifier
             .fillMaxSize()
