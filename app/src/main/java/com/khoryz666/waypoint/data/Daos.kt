@@ -123,6 +123,9 @@ interface LogDao {
     @Query("SELECT * FROM logs WHERE id = :id")
     suspend fun get(id: Long): LogEntry?
 
+    @Query("DELETE FROM logs WHERE id = :id")
+    suspend fun delete(id: Long)
+
     @Query("SELECT * FROM logs WHERE id = :id")
     fun observe(id: Long): Flow<LogEntry?>
 

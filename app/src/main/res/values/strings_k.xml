@@ -62,7 +62,7 @@
     <string name="k_privacy_on_phone_title">On this phone</string>
     <string name="k_privacy_on_phone_body">Everything you log. No Waypoint server.</string>
     <string name="k_privacy_deepseek_title">Sent to DeepSeek if you use AI</string>
-    <string name="k_privacy_deepseek_body">Your message, recent logs and short summaries. Photos only when you attach them. Never your full log.</string>
+    <string name="k_privacy_deepseek_body">Your message, recent logs and short summaries. Never photos or your full log.</string>
     <string name="k_privacy_ai_off">Turn AI off</string>
     <string name="k_privacy_ai_on">Turn AI on</string>
     <string name="k_privacy_backup_title">Backup to your Google Drive</string>

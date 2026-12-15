@@ -22,6 +22,7 @@ The offline-first redesign. Every feature except Drive backup works with no AI k
 - Schema v2 keeps every existing goal, step, log, sleep night, balance entry and review.
 - Sleep and spending history open from Life; recall quizzes open from Route.
 - Digital twin in docs/ (served by GitHub Pages) and operating guide in README with three diagrams.
+- Removed previous-version features and screens; Log photos are stored with their entry and shown on Today; simpler English-only release.
 - English-only UI and website; Chinese translation files and pages removed.
 
 

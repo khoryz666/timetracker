@@ -2,6 +2,7 @@ package com.khoryz666.waypoint.ingest
 
 import com.khoryz666.waypoint.data.AppDatabase
 import com.khoryz666.waypoint.data.BalanceEvent
+import com.khoryz666.waypoint.data.LogEntry
 import com.khoryz666.waypoint.data.Session
 import com.khoryz666.waypoint.data.SleepRecord
 import com.khoryz666.waypoint.data.Track
@@ -11,6 +12,9 @@ import com.khoryz666.waypoint.domain.Domain
 import com.khoryz666.waypoint.domain.EntryDraft
 import com.khoryz666.waypoint.domain.EntryRules
 import com.khoryz666.waypoint.domain.EntryType
+import com.khoryz666.waypoint.domain.LogKind
+import com.khoryz666.waypoint.domain.ParseStatus
+import com.khoryz666.waypoint.domain.Structured
 import com.khoryz666.waypoint.domain.MINUTE_MS
 import com.khoryz666.waypoint.domain.SleepSource
 import com.khoryz666.waypoint.domain.TrackStatus
@@ -22,20 +26,21 @@ import java.time.LocalTime
 /** A confirmed local entry saved to Room, kept as the handle for Undo. */
 sealed interface SavedLocalEntry {
     val type: EntryType
+    val attachmentLogId: Long? get() = null
 
-    data class Spending(val id: Long) : SavedLocalEntry {
+    data class Spending(val id: Long, override val attachmentLogId: Long? = null) : SavedLocalEntry {
         override val type = EntryType.SPENDING
     }
 
-    data class Sleep(val id: Long, val previous: SleepRecord? = null) : SavedLocalEntry {
+    data class Sleep(val id: Long, val previous: SleepRecord? = null, override val attachmentLogId: Long? = null) : SavedLocalEntry {
         override val type = EntryType.SLEEP
     }
 
-    data class Focus(val sessionId: Long) : SavedLocalEntry {
+    data class Focus(val sessionId: Long, override val attachmentLogId: Long? = null) : SavedLocalEntry {
         override val type = EntryType.FOCUS
     }
 
-    data class Goal(val trackId: Long) : SavedLocalEntry {
+    data class Goal(val trackId: Long, override val attachmentLogId: Long? = null) : SavedLocalEntry {
         override val type = EntryType.GOAL
     }
 }
@@ -46,14 +51,40 @@ sealed interface SavedLocalEntry {
  */
 class LocalEntries(private val db: AppDatabase, private val clock: AppClock) {
 
-    suspend fun save(draft: EntryDraft): SavedLocalEntry = when (draft.type) {
-        EntryType.SPENDING -> saveSpending(draft)
-        EntryType.SLEEP -> saveSleep(draft)
-        EntryType.FOCUS -> saveFocus(draft)
-        EntryType.GOAL -> saveGoal(draft)
+    suspend fun save(draft: EntryDraft, imagePaths: List<String> = emptyList()): SavedLocalEntry {
+        val saved = when (draft.type) {
+            EntryType.SPENDING -> saveSpending(draft)
+            EntryType.SLEEP -> saveSleep(draft)
+            EntryType.FOCUS -> saveFocus(draft)
+            EntryType.GOAL -> saveGoal(draft)
+        }
+        if (imagePaths.isEmpty()) return saved
+        val now = clock.now()
+        val logId = db.logs().insert(
+            LogEntry(
+                trackId = (saved as? SavedLocalEntry.Focus)?.let { null },
+                kind = LogKind.REPORT,
+                occurredAt = now,
+                createdAt = now,
+                rawText = draft.raw,
+                rawImageUris = imagePaths,
+                structured = Structured.Note(draft.raw),
+                parseStatus = ParseStatus.CONFIRMED,
+            ),
+        )
+        return when (saved) {
+            is SavedLocalEntry.Spending -> saved.copy(attachmentLogId = logId)
+            is SavedLocalEntry.Sleep -> saved.copy(attachmentLogId = logId)
+            is SavedLocalEntry.Focus -> saved.copy(attachmentLogId = logId)
+            is SavedLocalEntry.Goal -> saved.copy(attachmentLogId = logId)
+        }
     }
 
     suspend fun undo(saved: SavedLocalEntry) {
+        saved.attachmentLogId?.let { logId ->
+            db.logs().get(logId)?.rawImageUris?.forEach { path -> runCatching { java.io.File(path).delete() } }
+            db.logs().delete(logId)
+        }
         when (saved) {
             is SavedLocalEntry.Spending -> db.balance().softDelete(saved.id, clock.now())
             is SavedLocalEntry.Sleep -> {

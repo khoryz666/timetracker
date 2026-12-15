@@ -164,7 +164,7 @@ private fun MainNav(c: AppContainer, destination: MutableStateFlow<Destination?>
             Destination.INPUT, Destination.SLEEP_INPUT -> nav.navigate(Routes.LOG)
             Destination.REVIEW -> nav.navigate(Routes.REVIEW)
             Destination.SETTINGS -> nav.navigate(Routes.PRIVACY)
-            Destination.DAILY_CLOSE -> nav.navigate("dailyClose")
+            Destination.DAILY_CLOSE -> nav.switchTab(Routes.TODAY)
             null -> Unit
         }
         destination.value = null
@@ -326,8 +326,6 @@ private fun MainNav(c: AppContainer, destination: MutableStateFlow<Destination?>
                         onBackup = { nav.navigate(Routes.BACKUP) },
                         onNudges = { nav.navigate(Routes.NUDGES) },
                         onDataManage = { nav.navigate(Routes.DATA_MANAGE) },
-                        onMoreSettings = { nav.navigate(Routes.LEGACY_SETTINGS) },
-                        onDailyClose = { nav.navigate("dailyClose") },
                     )
                 }
                 composable(Routes.DATA_MANAGE) {
@@ -341,18 +339,6 @@ private fun MainNav(c: AppContainer, destination: MutableStateFlow<Destination?>
                 }
                 composable(Routes.SPENDING_HISTORY) {
                     SpendingHistoryScreen(viewModel { SpendingHistoryViewModel(c) }, onBack = { nav.popBackStack() })
-                }
-                composable("dailyClose") { DailyCloseScreen(c, onBack = { nav.popBackStack() }) }
-                composable(Routes.LEGACY_SETTINGS) {
-                    com.khoryz666.waypoint.ui.settings.SettingsScreen(
-                        viewModel { com.khoryz666.waypoint.ui.settings.SettingsViewModel(c) },
-                        c,
-                        onBack = { nav.popBackStack() },
-                        onDailyTarget = { nav.navigate(Routes.LEGACY_DAILY_TARGET) },
-                    )
-                }
-                composable(Routes.LEGACY_DAILY_TARGET) {
-                    com.khoryz666.waypoint.ui.settings.DailyTargetScreen(c, onBack = { nav.popBackStack() })
                 }
             }
         }

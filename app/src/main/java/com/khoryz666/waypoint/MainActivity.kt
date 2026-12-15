@@ -24,7 +24,6 @@ import com.khoryz666.waypoint.timer.Notifications
 import com.khoryz666.waypoint.timer.TimerService
 import com.khoryz666.waypoint.ui.WaypointNavigation
 import com.khoryz666.waypoint.ui.theme.WaypointTheme
-import com.khoryz666.waypoint.work.CommitSyncWorker
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -51,9 +50,6 @@ class MainActivity : ComponentActivity() {
             if (c.settings.current().onboarded) {
                 TimerService.start(this@MainActivity)
                 c.scheduleWork()
-                c.ensureDailyTarget()
-                // Commit sync also runs at app open (spec 6.4).
-                CommitSyncWorker.now(this@MainActivity)
             }
         }
         if (savedInstanceState == null) handle(intent)

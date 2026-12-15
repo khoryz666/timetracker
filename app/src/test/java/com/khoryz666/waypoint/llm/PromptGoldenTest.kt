@@ -72,12 +72,6 @@ class PromptGoldenTest {
     }
 
     @Test
-    fun `handoff templates`() {
-        val values = mapOf("domain" to "FUNDAMENTAL", "title" to "Rust book", "initialState" to "read ch 1-3", "notes" to "I have the PDF")
-        check("handoff_track.en", prompts.render("handoff_track.en", values + mapOf("predecessor" to true, "prevGoal" to "g", "prevFinalState" to "f", "prevSummary" to "s")))
-    }
-
-    @Test
     fun `fit drops recent logs before the summary`() {
         val huge = (1..400).map { LogEntry(occurredAt = clock.now(), createdAt = 0, rawText = "a long log line about ownership and borrowing rules number $it") }
         val notes = mutableListOf<String>()
