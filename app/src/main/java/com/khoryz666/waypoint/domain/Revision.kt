@@ -8,7 +8,7 @@ const val WEAK_RETRY_DAYS = 1L
 
 /**
  * Marks [unit] done at [now], before any recall grade arrives. The first review is scheduled
- * straight away so a skipped recall check still gets revised (DECISIONS.md).
+ * straight away so a skipped recall check still gets revised.
  */
 fun markDone(unit: TrackUnit, now: Long): TrackUnit =
     if (unit.status == UnitStatus.DONE) unit
