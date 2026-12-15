@@ -138,7 +138,12 @@ fun TodayHomeScreen(
                             if (step.proof.isNotBlank()) {
                                 Text(step.proof, style = MaterialTheme.typography.bodyLarge, color = androidx.compose.ui.graphics.Color.White)
                             }
-                            step.cue?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = OnInk) }
+                            listOfNotNull(
+                                step.after.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.j_after_value, it) },
+                                step.place.takeIf { it.isNotEmpty() },
+                            ).joinToString(", ").takeIf { it.isNotEmpty() }?.let {
+                                Text(it, style = MaterialTheme.typography.bodyMedium, color = OnInk)
+                            }
                             if (step.isTomorrow) Text(stringResource(R.string.a_today_tomorrow), style = MaterialTheme.typography.bodyMedium, color = OnInk)
                         }
                         WpPrimaryButton(
