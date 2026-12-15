@@ -116,7 +116,7 @@ class TodayHomeViewModel(private val c: AppContainer) : ViewModel() {
 
         val doneTodayUnit = units.firstOrNull { it.status == UnitStatus.DONE && (it.scheduledFor == date || it.doneAt?.let { d -> c.clock.dateOf(d) == date } == true) }
         val open = units.filter { it.status != UnitStatus.DONE }
-        val nextUnit = open.firstOrNull { it.scheduledFor == null || !it.scheduledFor.isAfter(date) } ?: open.firstOrNull()
+        val nextUnit = open.firstOrNull() // route order, as on Route; a step moved to tomorrow stays next
         val doneToday = doneTodayUnit?.let(::view)
         val step = nextUnit?.let { u ->
             view(u).let { v -> if (doneTodayUnit != null && u.id == nextUnit?.id && !v.isTomorrow) v.copy(isTomorrow = true) else v }
