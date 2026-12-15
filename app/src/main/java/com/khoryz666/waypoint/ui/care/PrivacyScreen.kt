@@ -53,6 +53,8 @@ fun PrivacyScreen(
     onBackup: () -> Unit,
     onNudges: () -> Unit,
     onDataManage: () -> Unit,
+    onMoreSettings: () -> Unit = {},
+    onDailyClose: () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     var retryKey by remember { mutableIntStateOf(0) }
@@ -124,7 +126,9 @@ fun PrivacyScreen(
                 }
                 PrivacyCard(spacing = 0.dp, paddingHorizontal = 20.dp, paddingVertical = 2.dp) {
                     PrivacyLinkRow(stringResource(R.string.k_privacy_nudges_row), onNudges, showHairline = true)
-                    PrivacyLinkRow(stringResource(R.string.k_privacy_data_row), onDataManage, showHairline = false)
+                    PrivacyLinkRow(stringResource(R.string.k_privacy_data_row), onDataManage, showHairline = true)
+                    PrivacyLinkRow(stringResource(R.string.extra_more_settings), onMoreSettings, showHairline = true)
+                    PrivacyLinkRow(stringResource(R.string.extra_end_of_day), onDailyClose, showHairline = false)
                 }
                 actionError?.let { WpError(it) }
                 Text(

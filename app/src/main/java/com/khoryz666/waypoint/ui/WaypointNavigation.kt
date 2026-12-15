@@ -215,7 +215,7 @@ private fun MainNav(c: AppContainer, destination: MutableStateFlow<Destination?>
                     )
                 }
                 composable(Tab.LOG.route) {
-                    LogScreen(viewModel { LogViewModel(c) }, onBack = null)
+                    LogScreen(viewModel { LogViewModel(c) }, onBack = null, onHardDay = { nav.navigate(Routes.HARD_DAY) })
                 }
                 composable(Tab.COACH.route) {
                     CoachScreen(
@@ -326,6 +326,8 @@ private fun MainNav(c: AppContainer, destination: MutableStateFlow<Destination?>
                         onBackup = { nav.navigate(Routes.BACKUP) },
                         onNudges = { nav.navigate(Routes.NUDGES) },
                         onDataManage = { nav.navigate(Routes.DATA_MANAGE) },
+                        onMoreSettings = { nav.navigate(Routes.LEGACY_SETTINGS) },
+                        onDailyClose = { nav.navigate("dailyClose") },
                     )
                 }
                 composable(Routes.DATA_MANAGE) {
@@ -341,6 +343,17 @@ private fun MainNav(c: AppContainer, destination: MutableStateFlow<Destination?>
                     SpendingHistoryScreen(viewModel { SpendingHistoryViewModel(c) }, onBack = { nav.popBackStack() })
                 }
                 composable("dailyClose") { DailyCloseScreen(c, onBack = { nav.popBackStack() }) }
+                composable(Routes.LEGACY_SETTINGS) {
+                    com.khoryz666.waypoint.ui.settings.SettingsScreen(
+                        viewModel { com.khoryz666.waypoint.ui.settings.SettingsViewModel(c) },
+                        c,
+                        onBack = { nav.popBackStack() },
+                        onDailyTarget = { nav.navigate(Routes.LEGACY_DAILY_TARGET) },
+                    )
+                }
+                composable(Routes.LEGACY_DAILY_TARGET) {
+                    com.khoryz666.waypoint.ui.settings.DailyTargetScreen(c, onBack = { nav.popBackStack() })
+                }
             }
         }
     }
