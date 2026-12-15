@@ -207,7 +207,7 @@ CI runs `./gradlew lintDebug testDebugUnitTest assembleRelease`. Debug builds ad
 - **Shared parser cases:** [`testdata/parser-cases.json`](testdata/parser-cases.json) fixes "now", time zone, currency, input, expected result and fields. The Kotlin parser and the JS port in the digital twin are both tested against it. Cover all four types, ambiguous, out-of-range and nonsense input.
 - **Tests:** `./gradlew testDebugUnitTest` runs parser cases, the Room 1→2 migration test, backup round-trip, wrong-passphrase and tamper tests, AI MockWebServer tests, and coach/review numeric validation.
 - **Strings:** shared strings live in `tools/strings_table.py`; run `python3 tools/strings.py` from the repo root to regenerate `app/src/main/res/values/strings.xml` (it also reports missing/unused keys). Slice strings are edited directly in `app/src/main/res/values/strings_{a,b,c,d,f,j,k,nav,recall,extra}.xml`; `values/crisis_numbers.xml` holds the crisis numbers and their last-checked date.
-- **Design and notes:** approved screens are in [`docs/wireframes/`](docs/wireframes/); the upgrade brief and baseline are in [`docs/BRIEF.md`](docs/BRIEF.md) and [`docs/UPGRADE.md`](docs/UPGRADE.md).
+- **Design:** approved screens are in [`docs/wireframes/`](docs/wireframes/).
 
 ### Room schema
 
