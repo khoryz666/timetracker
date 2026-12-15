@@ -2,6 +2,7 @@ package com.khoryz666.waypoint.backup
 
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.security.GeneralSecurityException
 import java.security.SecureRandom
 import java.util.zip.GZIPInputStream
@@ -42,6 +43,7 @@ object BackupCrypto {
     }
 
     fun seal(plain: ByteArray, key: BackupKey): ByteArray {
+        if (key.key.size != 32) throw WrongPassphrase()
         val gz = ByteArrayOutputStream().also { out -> GZIPOutputStream(out).use { it.write(plain) } }.toByteArray()
         val iv = ByteArray(IV_BYTES).also(random::nextBytes)
         val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, SecretKeySpec(key.key, "AES"), GCMParameterSpec(128, iv)) }
@@ -58,7 +60,7 @@ object BackupCrypto {
 
     fun open(file: ByteArray, key: BackupKey): ByteArray {
         val salt = salt(file)
-        if (!salt.contentEquals(key.salt)) throw WrongPassphrase()
+        if (key.key.size != 32 || !salt.contentEquals(key.salt)) throw WrongPassphrase()
         val ivStart = MAGIC.size + SALT_BYTES
         val iv = file.copyOfRange(ivStart, ivStart + IV_BYTES)
         val gz = try {
@@ -67,6 +69,10 @@ object BackupCrypto {
         } catch (e: GeneralSecurityException) {
             throw WrongPassphrase()
         }
-        return GZIPInputStream(ByteArrayInputStream(gz)).use { it.readBytes() }
+        return try {
+            GZIPInputStream(ByteArrayInputStream(gz)).use { it.readBytes() }
+        } catch (e: IOException) {
+            throw NotABackup()
+        }
     }
 }

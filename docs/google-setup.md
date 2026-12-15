@@ -56,3 +56,39 @@ Checked on 2026-10-30 against
 the sensitive/restricted-scope security review. Re-check that page before publishing, since
 Google changes these rules. Until verification is done, the consent screen shows an
 "unverified app" warning that you can click through for your own account.
+
+## 5. What Drive stores, and what the two keys protect
+
+Waypoint asks Google only for `https://www.googleapis.com/auth/drive.appdata`. That scope lets
+it list, upload and delete its own files in the hidden `appDataFolder` of the signed-in
+account. It cannot see any other file in the user's Drive.
+
+### The passphrase
+
+- The user chooses a backup passphrase of at least 12 characters. Waypoint never uploads the
+  passphrase. The app offers to save it in Google Password Manager on the user's device; that
+  is Google Password Manager's storage, separate from the backup file.
+- Before upload, Waypoint exports the Room tables to JSON, gzips it, and encrypts it with
+  AES-256-GCM using a fresh 12-byte nonce for every file. The 256-bit key comes from
+  PBKDF2-HMAC-SHA256 with a random 16-byte salt and 600,000 iterations. The uploaded file is
+  `"WPB1" | salt | nonce | ciphertext + GCM tag`.
+- Drive only ever receives that ciphertext, under `waypoint-<UTC timestamp>.wpb` names. The
+  file contains no DeepSeek API key, GitHub token, OAuth token or passphrase.
+- **A lost passphrase cannot be recovered.** Nobody, including the user or Google, can
+  decrypt the backup without it, and Waypoint has no reset. After reinstall or on a new
+  phone the passphrase is the only way to restore.
+
+### The Android Keystore key
+
+- Android Keystore holds an AES-256-GCM key (`waypoint-secrets`) that never leaves the
+  phone. Waypoint uses it to encrypt small secrets at rest on this device: the DeepSeek API
+  key, the GitHub token and the cached backup key (the salt plus derived passphrase key).
+- Caching the derived backup key lets routine automatic backups run without asking for the
+  passphrase every time. Restoring a backup from another passphrase chain caches that
+  backup's key instead. "New passphrase" starts a new chain, and older files then need the
+  old passphrase.
+- The Keystore key is not a backup key. It protects the local copy of secrets on this phone
+  only, is not uploaded, and does not replace the passphrase. A new phone or cleared app
+  data has no Keystore key and cannot use the cached key; the user must enter the passphrase
+  to restore. Android auto-backup is off (`android:allowBackup="false"`), so the Keystore
+  ciphertext and DataStore are not copied to Drive by Android.

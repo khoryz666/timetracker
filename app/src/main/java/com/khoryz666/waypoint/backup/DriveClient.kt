@@ -20,9 +20,10 @@ class DriveException(val code: Int, message: String) : Exception(message) {
 
 /** Drive REST v3 over OkHttp, limited to the hidden appDataFolder (spec 9.3). */
 class DriveClient(
-    private val baseUrl: String = "https://www.googleapis.com",
+    baseUrl: String = "https://www.googleapis.com",
     http: OkHttpClient = OkHttpClient(),
 ) {
+    private val baseUrl = baseUrl.trimEnd('/')
     private val client = http.newBuilder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build()
     private val json = Json { ignoreUnknownKeys = true }
 
