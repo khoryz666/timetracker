@@ -75,6 +75,8 @@ class SettingsStore(private val store: DataStore<Preferences>, private val secre
             ),
             sleepAppHint = p[K.sleepAppHint],
             savings = p[K.savingsGoal]?.let { SavingsGoal(it, p[K.savingsBy]?.let(LocalDate::parse)) },
+            savingsName = p[K.savingsName],
+            monthlySpendingMinor = p[K.monthlySpending],
         ),
         hasApiKey = p[K.apiKey] != null,
         apiKeyHint = p[K.apiKeyHint]?.ifEmpty { null },
@@ -107,6 +109,18 @@ class SettingsStore(private val store: DataStore<Preferences>, private val secre
             needsAuthorization = p[K.backupNeedsAuth] ?: false,
             passphraseWarningShown = p[K.backupWarned] ?: false,
         ),
+        nudges = Nudges(
+            smallSteps = p[K.nudgeSmallSteps] ?: true,
+            setTimePlace = p[K.nudgeTimePlace] ?: true,
+            eveningCheckIn = p[K.nudgeEvening] ?: true,
+            proofOfWork = p[K.nudgeProof] ?: true,
+            checkInTime = p[K.checkInTime]?.let(LocalTime::parse) ?: LocalTime.of(21, 0),
+        ),
+        aiEnabled = p[K.aiEnabled] ?: false,
+        aiAgeConfirmed = p[K.aiAgeConfirmed] ?: false,
+        trustedContactName = p[K.contactName],
+        trustedContactNumber = p[K.contactNumber],
+        lastCheckInDate = p[K.lastCheckInDate]?.let(LocalDate::parse),
     )
 
     private fun write(p: MutablePreferences, s: Settings) {
@@ -122,6 +136,8 @@ class SettingsStore(private val store: DataStore<Preferences>, private val secre
         p.putOrRemove(K.sleepAppHint, s.profile.sleepAppHint)
         p.putOrRemove(K.savingsGoal, s.profile.savings?.amountMinor)
         p.putOrRemove(K.savingsBy, s.profile.savings?.by?.toString())
+        p.putOrRemove(K.savingsName, s.profile.savingsName)
+        p.putOrRemove(K.monthlySpending, s.profile.monthlySpendingMinor)
         p[K.fastModel] = s.fastModel
         p[K.reviewModel] = s.reviewModel
         p[K.prices] = WaypointJson.encodeToString(priceMap, s.prices)
@@ -143,6 +159,16 @@ class SettingsStore(private val store: DataStore<Preferences>, private val secre
         p.putOrRemove(K.backupError, s.backup.lastError)
         p[K.backupNeedsAuth] = s.backup.needsAuthorization
         p[K.backupWarned] = s.backup.passphraseWarningShown
+        p[K.nudgeSmallSteps] = s.nudges.smallSteps
+        p[K.nudgeTimePlace] = s.nudges.setTimePlace
+        p[K.nudgeEvening] = s.nudges.eveningCheckIn
+        p[K.nudgeProof] = s.nudges.proofOfWork
+        p[K.checkInTime] = s.nudges.checkInTime.toString()
+        p[K.aiEnabled] = s.aiEnabled
+        p[K.aiAgeConfirmed] = s.aiAgeConfirmed
+        p.putOrRemove(K.contactName, s.trustedContactName)
+        p.putOrRemove(K.contactNumber, s.trustedContactNumber)
+        p.putOrRemove(K.lastCheckInDate, s.lastCheckInDate?.toString())
     }
 
     private fun <T> MutablePreferences.putOrRemove(key: Preferences.Key<T>, value: T?) {
@@ -165,6 +191,8 @@ class SettingsStore(private val store: DataStore<Preferences>, private val secre
         val sleepAppHint = stringPreferencesKey("sleepAppHint")
         val savingsGoal = longPreferencesKey("savingsGoal")
         val savingsBy = stringPreferencesKey("savingsBy")
+        val savingsName = stringPreferencesKey("savingsName")
+        val monthlySpending = longPreferencesKey("monthlySpending")
         val apiKey = stringPreferencesKey("apiKey")
         val apiKeyHint = stringPreferencesKey("apiKeyHint")
         val fastModel = stringPreferencesKey("fastModel")
@@ -191,6 +219,16 @@ class SettingsStore(private val store: DataStore<Preferences>, private val secre
         val backupError = stringPreferencesKey("backupError")
         val backupNeedsAuth = booleanPreferencesKey("backupNeedsAuth")
         val backupWarned = booleanPreferencesKey("backupWarned")
+        val nudgeSmallSteps = booleanPreferencesKey("nudgeSmallSteps")
+        val nudgeTimePlace = booleanPreferencesKey("nudgeTimePlace")
+        val nudgeEvening = booleanPreferencesKey("nudgeEvening")
+        val nudgeProof = booleanPreferencesKey("nudgeProof")
+        val checkInTime = stringPreferencesKey("checkInTime")
+        val aiEnabled = booleanPreferencesKey("aiEnabled")
+        val aiAgeConfirmed = booleanPreferencesKey("aiAgeConfirmed")
+        val contactName = stringPreferencesKey("contactName")
+        val contactNumber = stringPreferencesKey("contactNumber")
+        val lastCheckInDate = stringPreferencesKey("lastCheckInDate")
     }
 
     private companion object {

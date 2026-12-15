@@ -22,10 +22,14 @@ interface RestoreDao {
     @Query("DELETE FROM reviews") suspend fun clearReviews()
     @Query("DELETE FROM usage_records") suspend fun clearUsage()
     @Query("DELETE FROM commits") suspend fun clearCommits()
+    @Query("DELETE FROM proofs") suspend fun clearProofs()
+    @Query("DELETE FROM coach_messages") suspend fun clearCoach()
+    @Query("DELETE FROM private_notes") suspend fun clearNotes()
 
     suspend fun clearAll() {
         clearQuestions(); clearUnits(); clearTracks(); clearLogs(); clearFeedback(); clearNextSteps()
         clearSessions(); clearDayTypes(); clearAssignments(); clearSleep(); clearBalance(); clearReviews(); clearUsage(); clearCommits()
+        clearProofs(); clearCoach(); clearNotes()
     }
 
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun tracks(rows: List<Track>)
@@ -42,4 +46,7 @@ interface RestoreDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun usage(rows: List<UsageRecord>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun questions(rows: List<ReviewQuestion>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun commits(rows: List<GitCommit>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun proofs(rows: List<Proof>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun coach(rows: List<CoachMessage>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun notes(rows: List<PrivateNote>)
 }

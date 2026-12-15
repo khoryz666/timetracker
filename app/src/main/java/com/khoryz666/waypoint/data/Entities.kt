@@ -1,10 +1,15 @@
 package com.khoryz666.waypoint.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.khoryz666.waypoint.domain.BalanceKind
+import com.khoryz666.waypoint.domain.CoachKind
+import com.khoryz666.waypoint.domain.CoachRole
+import com.khoryz666.waypoint.domain.ProofKind
+import com.khoryz666.waypoint.domain.ReviewSource
 import com.khoryz666.waypoint.domain.DayTarget
 import com.khoryz666.waypoint.domain.Domain
 import com.khoryz666.waypoint.domain.GoalCriterion
@@ -66,6 +71,15 @@ data class TrackUnit(
     val doneAt: Long? = null,
     val nextReviewAt: Long? = null,
     val reviewStep: Int = 0,
+    /** "Done when" a person could check (rule 6, 03 FirstSteps). */
+    @ColumnInfo(defaultValue = "''") val proof: String = "",
+    /** Cue and place for the step, e.g. after dinner / at the desk. */
+    @ColumnInfo(defaultValue = "''") val after: String = "",
+    @ColumnInfo(defaultValue = "''") val place: String = "",
+    /** Planned length in minutes. */
+    val minutes: Int? = null,
+    /** The date this step is planned for; null means it is the next step in order. */
+    @Serializable(with = LocalDateSerializer::class) val scheduledFor: LocalDate? = null,
 )
 
 @Serializable
@@ -196,6 +210,11 @@ data class Review(
     val oneThingToFix: String = "",
     val top3: List<String> = emptyList(),
     val submittedAt: Long? = null,
+    /** LOCAL means "Written on this phone"; AI means DeepSeek drafted the prose from a Room summary. */
+    @ColumnInfo(defaultValue = "'LOCAL'") val writtenBy: ReviewSource = ReviewSource.LOCAL,
+    @ColumnInfo(defaultValue = "''") val whatWorked: String = "",
+    @ColumnInfo(defaultValue = "''") val whatGotInWay: String = "",
+    @ColumnInfo(defaultValue = "''") val change: String = "",
 )
 
 @Serializable
@@ -233,4 +252,45 @@ data class GitCommit(
     val branch: String? = null,
     /** Set once the daily close has folded this commit into a COMMITS log. */
     val logId: Long? = null,
+)
+
+/** Proof attached to a finished step: photo, file, link or one written line (07 Proof). */
+@Serializable
+@Entity(
+    tableName = "proofs",
+    foreignKeys = [ForeignKey(entity = TrackUnit::class, parentColumns = ["id"], childColumns = ["stepId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("stepId"), Index("logId")],
+)
+data class Proof(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val stepId: Long,
+    val logId: Long? = null,
+    val kind: ProofKind,
+    /** App-private file path, link, or the written line. */
+    val value: String,
+    val createdAt: Long,
+)
+
+/** A message in the Coach conversation, including recorded disagreements. */
+@Serializable
+@Entity(tableName = "coach_messages", indices = [Index("createdAt")])
+data class CoachMessage(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val role: CoachRole,
+    val kind: CoachKind = CoachKind.MESSAGE,
+    val text: String,
+    val source: ReviewSource = ReviewSource.LOCAL,
+    val accepted: Boolean? = null,
+    /** Room log ids behind a judgement (rule 7). */
+    val refs: List<Long> = emptyList(),
+    val createdAt: Long,
+)
+
+/** A private note from the hard day screen; stays on the phone (rule 8). */
+@Serializable
+@Entity(tableName = "private_notes", indices = [Index("createdAt")])
+data class PrivateNote(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val text: String,
+    val createdAt: Long,
 )

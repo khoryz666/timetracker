@@ -8,6 +8,9 @@ import androidx.room.Transaction
 import androidx.room.Update
 import androidx.room.Upsert
 import com.khoryz666.waypoint.domain.NextStepStatus
+import com.khoryz666.waypoint.data.CoachMessage
+import com.khoryz666.waypoint.data.PrivateNote
+import com.khoryz666.waypoint.data.Proof
 import com.khoryz666.waypoint.domain.ReviewPeriod
 import com.khoryz666.waypoint.domain.TrackStatus
 import kotlinx.coroutines.flow.Flow
@@ -387,4 +390,49 @@ interface CommitDao {
 
     @Query("UPDATE commits SET logId = :logId WHERE sha IN (:shas)")
     suspend fun markLogged(shas: List<String>, logId: Long)
+}
+
+@Dao
+interface ProofDao {
+    @Query("SELECT * FROM proofs WHERE stepId = :stepId ORDER BY createdAt")
+    fun observeForStep(stepId: Long): Flow<List<Proof>>
+
+    @Query("SELECT * FROM proofs WHERE stepId = :stepId ORDER BY createdAt")
+    suspend fun forStep(stepId: Long): List<Proof>
+
+    @Query("SELECT * FROM proofs ORDER BY createdAt")
+    suspend fun all(): List<Proof>
+
+    @Insert
+    suspend fun insert(proof: Proof): Long
+}
+
+@Dao
+interface CoachMessageDao {
+    @Query("SELECT * FROM coach_messages ORDER BY createdAt, id")
+    fun observeAll(): Flow<List<CoachMessage>>
+
+    @Query("SELECT * FROM coach_messages ORDER BY createdAt, id")
+    suspend fun all(): List<CoachMessage>
+
+    @Insert
+    suspend fun insert(message: CoachMessage): Long
+
+    @Update
+    suspend fun update(message: CoachMessage)
+
+    @Query("DELETE FROM coach_messages")
+    suspend fun clear()
+}
+
+@Dao
+interface PrivateNoteDao {
+    @Query("SELECT * FROM private_notes ORDER BY createdAt DESC")
+    fun observeAll(): Flow<List<PrivateNote>>
+
+    @Query("SELECT * FROM private_notes ORDER BY createdAt DESC")
+    suspend fun all(): List<PrivateNote>
+
+    @Insert
+    suspend fun insert(note: PrivateNote): Long
 }

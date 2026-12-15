@@ -27,6 +27,7 @@ import com.khoryz666.waypoint.ingest.Parser
 import com.khoryz666.waypoint.ingest.ROUTE_CONFIDENCE
 import com.khoryz666.waypoint.ingest.ReceiptBuilder
 import com.khoryz666.waypoint.llm.ContextBuilder
+import com.khoryz666.waypoint.llm.DeepSeekAiClient
 import com.khoryz666.waypoint.llm.DeepSeekClient
 import com.khoryz666.waypoint.llm.LlmService
 import com.khoryz666.waypoint.llm.PromptBuilder
@@ -73,6 +74,7 @@ class AppContainer(context: Context) {
     val contextBuilder by lazy { ContextBuilder(prompts, clock) }
     val deepSeek by lazy { DeepSeekClient({ settings.apiKey() }) }
     val llm by lazy { LlmService(deepSeek, prompts, settings, db.usage(), clock) }
+    val ai by lazy { DeepSeekAiClient(deepSeek, settings) }
 
     val tracks by lazy { TrackRepository(db, clock) }
     val stats by lazy { StatsRepository(db, settings, clock) }

@@ -128,3 +128,25 @@ Everything above passed unit tests and a walkthrough on an API 35 emulator (onbo
 track creation, timer + notification, money shortcut, offline queue, Foundation, Review, Settings,
 Chinese UI). The device checks in spec 10.2 — a real DeepSeek paste, real sleep screenshots,
 Drive restore after reinstall, private-repo sync, a week of use — are still open.
+
+## Upgrade to 4.0.0 (feat/offline-first)
+
+- **Approved wireframes win on navigation, layout, look and copy** (rule 5, exception to
+  "recorded decisions win"). Old screens without a wireframe stay, restyled to the new tokens.
+  Recall opens from Route; sleep and spending history open from the Life cards.
+- **Extend the existing tables instead of duplicating them.** `tracks` are goals, `units` are
+  steps (now with proof, after, place, minutes, scheduledFor), `sessions` are focus time,
+  `balance_events` are spending, `sleep_records` are nights, `logs` keep parsed entries.
+  New tables in schema v2: `proofs`, `coach_messages`, `private_notes`. `reviews` gains
+  `writtenBy`, `whatWorked`, `whatGotInWay`, `change`. One transaction migration 1→2 keeps all
+  data; a goal without steps asks for its first step.
+- **Local entry parser** lives in `domain/LocalEntryParser.kt`; its rules and fixed "now" are
+  pinned by `testdata/parser-cases.json`, shared with the JS twin in `pages/`.
+- **DeepSeek model name** lives at `llm/AiClient.kt` (`DEEPSEEK_MODEL = "deepseek-flash"`).
+  The AI contract is `llm/AiClient.kt`; the existing `DeepSeekClient` stays the HTTP stack.
+- **AI is off until turned on**, with the 18+ / guardian confirmation stored as booleans (no
+  birth date). Existing keys remain stored and encrypted.
+- **Only the orchestrator edits shared files** listed in the brief. Agents add strings in their
+  own `strings_<slice>.xml` files and request shared edits in their report.
+- **Offline check-in** uses a WorkManager one-off job at the user's chosen time (default 21:00),
+  only when the next step is open; no usage/overlay permission.

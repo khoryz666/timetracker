@@ -2,6 +2,9 @@ package com.khoryz666.waypoint.backup
 
 import androidx.room.withTransaction
 import com.khoryz666.waypoint.data.AppDatabase
+import com.khoryz666.waypoint.data.CoachMessage
+import com.khoryz666.waypoint.data.PrivateNote
+import com.khoryz666.waypoint.data.Proof
 import com.khoryz666.waypoint.data.BalanceEvent
 import com.khoryz666.waypoint.data.DayAssignment
 import com.khoryz666.waypoint.data.DayType
@@ -23,7 +26,7 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
 
 /** Bump with every export shape change, and add a migration in [BackupFormat.migrate]. */
-const val BACKUP_SCHEMA_VERSION = 1
+const val BACKUP_SCHEMA_VERSION = 2
 
 @Serializable
 data class Tables(
@@ -41,6 +44,9 @@ data class Tables(
     val usage: List<UsageRecord> = emptyList(),
     val questions: List<ReviewQuestion> = emptyList(),
     val commits: List<GitCommit> = emptyList(),
+    val proofs: List<Proof> = emptyList(),
+    val coach: List<CoachMessage> = emptyList(),
+    val notes: List<PrivateNote> = emptyList(),
 )
 
 /** The versioned export document (spec 9.2). Secrets are never part of it (spec 9.1). */
@@ -59,6 +65,7 @@ object BackupFormat {
                 dayAssignments = db.dayTypes().allAssignments(), sleep = db.sleep().all(), balance = db.balance().all(),
                 reviews = db.reviews().all(), usage = db.usage().since(usageSince),
                 questions = db.reviewQuestions().all(), commits = db.commits().all(),
+                proofs = db.proofs().all(), coach = db.coach().all(), notes = db.privateNotes().all(),
             )
         }
         return WaypointJson.encodeToString(BackupDocument.serializer(), BackupDocument(BACKUP_SCHEMA_VERSION, now, appVersion, tables)).toByteArray()
@@ -91,5 +98,6 @@ object BackupFormat {
         r.tracks(t.tracks); r.units(t.units); r.logs(t.logs); r.feedback(t.feedback); r.nextSteps(t.nextSteps)
         r.sessions(t.sessions); r.dayTypes(t.dayTypes); r.dayAssignments(t.dayAssignments); r.sleep(t.sleep)
         r.balance(t.balance); r.reviews(t.reviews); r.usage(t.usage); r.questions(t.questions); r.commits(t.commits)
+        r.proofs(t.proofs); r.coach(t.coach); r.notes(t.notes)
     }
 }

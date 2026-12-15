@@ -17,7 +17,7 @@ class MigrationTest {
     @get:Rule
     val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), AppDatabase::class.java)
 
-    private val current = 1
+    private val current = 2
 
     @Test
     fun `every version from 1 migrates to the current schema`() {

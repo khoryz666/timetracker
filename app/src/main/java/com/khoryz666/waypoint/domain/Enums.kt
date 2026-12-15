@@ -28,3 +28,11 @@ enum class BalanceKind { DELTA, SET }
 enum class ReviewPeriod { WEEK, MONTH, YEAR }
 
 const val MAX_ACTIVE_TRACKS = 8
+
+enum class ProofKind { PHOTO, FILE, LINK, LINE }
+
+enum class CoachRole { USER, COACH }
+
+enum class CoachKind { MESSAGE, SUGGESTION, DISAGREEMENT }
+
+enum class ReviewSource { LOCAL, AI }

@@ -21,10 +21,22 @@ data class UserProfile(
     val sleep: SleepTargets = SleepTargets(),
     val sleepAppHint: String? = null,
     val savings: SavingsGoal? = null,
+    val savingsName: String? = null,
+    /** Optional monthly spending cap in minor units, shown on 13-Life. */
+    val monthlySpendingMinor: Long? = null,
 )
 
 /** Why the API queue is paused (spec 8.1): a 401 or a 402 from DeepSeek. */
 enum class ApiProblem { KEY_INVALID, NO_BALANCE }
+
+/** Nudge switches shown on 14-Nudges. Each one really turns its nudge off. */
+data class Nudges(
+    val smallSteps: Boolean = true,
+    val setTimePlace: Boolean = true,
+    val eveningCheckIn: Boolean = true,
+    val proofOfWork: Boolean = true,
+    val checkInTime: LocalTime = LocalTime.of(21, 0),
+)
 
 data class Settings(
     val onboarded: Boolean = false,
@@ -49,6 +61,14 @@ data class Settings(
     val tomorrowTopDate: LocalDate? = null,
     val lastNudgeAt: Long? = null,
     val backup: BackupState = BackupState(),
+    val nudges: Nudges = Nudges(),
+    /** AI is off until the user turns it on and confirms they are 18+ or have a guardian's agreement. */
+    val aiEnabled: Boolean = false,
+    val aiAgeConfirmed: Boolean = false,
+    val trustedContactName: String? = null,
+    val trustedContactNumber: String? = null,
+    /** Last day the evening check-in fired, so it runs at most once a day. */
+    val lastCheckInDate: LocalDate? = null,
 )
 
 data class BackupState(
