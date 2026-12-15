@@ -59,8 +59,21 @@ import com.khoryz666.waypoint.ui.theme.Accent
 import com.khoryz666.waypoint.ui.theme.ControlOutline
 import com.khoryz666.waypoint.ui.theme.Ink
 import com.khoryz666.waypoint.ui.theme.Line
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+
+private sealed interface RouteTrackLoad {
+    data object Loading : RouteTrackLoad
+    data object Failed : RouteTrackLoad
+    data class Ready(val track: Track?) : RouteTrackLoad
+}
+
+private sealed interface RouteUnitsLoad {
+    data object Loading : RouteUnitsLoad
+    data object Failed : RouteUnitsLoad
+    data class Ready(val units: List<TrackUnit>) : RouteUnitsLoad
+}
 
 /**
  * 08 Route: all steps of the active goal in order, editable and splittable. Recall opens
@@ -80,16 +93,22 @@ fun RouteScreen(
     val vm: GoalViewModel = viewModel { GoalViewModel(c) }
     val settings by vm.settings.collectAsState()
     val vmError by vm.error.collectAsState()
+    val genericError = stringResource(R.string.a_error_generic)
     val locale = LocalConfiguration.current.locales[0]
     val lang = Lang.of(locale.toLanguageTag())
-    val trackFlow = remember(c, goalId) {
-        if (goalId != null) c.tracks.observe(goalId) else c.tracks.active.map { it.firstOrNull() }
-    }
-    val track by trackFlow.collectAsState(initial = null)
-    val unitsFlow = remember(c, track?.id) {
-        track?.id?.let { c.db.units().observeFor(it) } ?: flowOf(emptyList())
-    }
-    val units by unitsFlow.collectAsState(initial = emptyList())
+    var retryKey by remember { mutableStateOf(0) }
+    val trackLoad by remember(c, goalId, retryKey) {
+        val flow = if (goalId != null) c.tracks.observe(goalId) else c.tracks.active.map { it.firstOrNull() }
+        flow.map<Track?, RouteTrackLoad> { RouteTrackLoad.Ready(it) }.catch { emit(RouteTrackLoad.Failed) }
+    }.collectAsState(initial = RouteTrackLoad.Loading)
+    val track = (trackLoad as? RouteTrackLoad.Ready)?.track
+    val unitsLoad by remember(c, track?.id, retryKey) {
+        track?.id?.let { id ->
+            c.db.units().observeFor(id).map<List<TrackUnit>, RouteUnitsLoad> { RouteUnitsLoad.Ready(it) }
+                .catch { emit(RouteUnitsLoad.Failed) }
+        } ?: flowOf(RouteUnitsLoad.Ready(emptyList()))
+    }.collectAsState(initial = RouteUnitsLoad.Loading)
+    val units = (unitsLoad as? RouteUnitsLoad.Ready)?.units.orEmpty()
     val due by remember(c) { c.db.units().observeDue(c.clock.now()) }.collectAsState(initial = emptyList())
     val today = c.clock.today()
     val current = currentStep(units)
@@ -111,91 +130,117 @@ fun RouteScreen(
             .padding(top = 12.dp, bottom = 12.dp),
     ) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            if (track == null) {
-                WpEmpty(
-                    title = stringResource(R.string.j_no_goal),
-                    hint = stringResource(R.string.j_no_goal_hint),
-                    action = onAddGoal?.let { action ->
-                        { WpPrimaryButton(stringResource(R.string.j_choose_goal), action) }
-                    },
+            when (val load = trackLoad) {
+                RouteTrackLoad.Loading -> Text(
+                    stringResource(R.string.a_loading),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-            } else {
-                val t = track!!
-                RouteHeader(t, onBack)
-                val done = units.count { isStepDone(it) }
-                Row(
-                    Modifier.fillMaxWidth().padding(top = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        stringResource(R.string.j_steps_done_of, done, units.size),
-                        Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    t.targetDate?.let { date ->
-                        Text(
-                            stringResource(R.string.j_finish_by_date, formatGoalDate(date, lang)),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                RouteTrackLoad.Failed -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    WpError(stringResource(R.string.a_error_generic))
+                    WpOutlineButton(stringResource(R.string.j_retry), onClick = { retryKey++ })
+                }
+                is RouteTrackLoad.Ready -> {
+                    val t = load.track
+                    if (t == null) {
+                        WpEmpty(
+                            title = stringResource(R.string.j_no_goal),
+                            hint = stringResource(R.string.j_no_goal_hint),
+                            action = onAddGoal?.let { action ->
+                                { WpPrimaryButton(stringResource(R.string.j_choose_goal), action) }
+                            },
                         )
-                    }
-                }
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .clickable(role = Role.Button, onClick = onRecall)
-                        .padding(vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(stringResource(R.string.j_recall), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
-                    Text(
-                        stringResource(R.string.j_recall_due, due.size),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (units.isEmpty()) {
-                    WpEmpty(
-                        title = stringResource(R.string.j_start_small),
-                        hint = stringResource(R.string.j_no_steps_hint),
-                        action = {
-                            WpOutlineButton(stringResource(R.string.j_add_first_step), onClick = { adding = true })
-                        },
-                    )
-                } else {
-                    val ordered = units.sortedBy { it.order }
-                    Column(Modifier.padding(top = 8.dp)) {
-                        ordered.forEachIndexed { index, unit ->
-                            RouteStepRow(
-                                unit = unit,
-                                isCurrent = unit.id == current?.id,
-                                isLast = index == ordered.lastIndex,
-                                timing = stepTimingLabel(
-                                    unit = unit,
-                                    isCurrent = unit.id == current?.id,
-                                    today = today,
-                                    doneDate = unit.doneAt?.let { c.clock.dateOf(it) },
-                                    lang = lang,
-                                ),
-                                onClick = { editingId = unit.id },
+                    } else {
+                        RouteHeader(t, onBack)
+                        val done = units.count { isStepDone(it) }
+                        Row(
+                            Modifier.fillMaxWidth().padding(top = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                stringResource(R.string.j_steps_done_of, done, units.size),
+                                Modifier.weight(1f),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            t.targetDate?.let { date ->
+                                Text(
+                                    stringResource(R.string.j_finish_by_date, formatGoalDate(date, lang)),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .clickable(role = Role.Button, onClick = onRecall)
+                                .padding(vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(stringResource(R.string.j_recall), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+                            Text(
+                                stringResource(R.string.j_recall_due, due.size),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                    }
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp)
-                            .clickable(role = Role.Button) { adding = true },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(stringResource(R.string.j_add_step), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+                        when (unitsLoad) {
+                            RouteUnitsLoad.Loading -> Text(
+                                stringResource(R.string.a_loading),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            RouteUnitsLoad.Failed -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                WpError(stringResource(R.string.a_error_generic))
+                                WpOutlineButton(stringResource(R.string.j_retry), onClick = { retryKey++ })
+                            }
+                            is RouteUnitsLoad.Ready -> {
+                                if (units.isEmpty()) {
+                                    WpEmpty(
+                                        title = stringResource(R.string.j_start_small),
+                                        hint = stringResource(R.string.j_no_steps_hint),
+                                        action = {
+                                            WpOutlineButton(stringResource(R.string.j_add_first_step), onClick = { adding = true })
+                                        },
+                                    )
+                                } else {
+                                    val ordered = units.sortedBy { it.order }
+                                    Column(Modifier.padding(top = 8.dp)) {
+                                        ordered.forEachIndexed { index, unit ->
+                                            RouteStepRow(
+                                                unit = unit,
+                                                isCurrent = unit.id == current?.id,
+                                                isLast = index == ordered.lastIndex,
+                                                timing = stepTimingLabel(
+                                                    unit = unit,
+                                                    isCurrent = unit.id == current?.id,
+                                                    today = today,
+                                                    doneDate = unit.doneAt?.let { c.clock.dateOf(it) },
+                                                    lang = lang,
+                                                ),
+                                                onClick = { editingId = unit.id },
+                                            )
+                                        }
+                                    }
+                                    Box(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = 48.dp)
+                                            .clickable(role = Role.Button) { adding = true },
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Text(stringResource(R.string.j_add_step), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
         }
-        vmError?.let { WpError(it) }
+        vmError?.let { WpError(it.ifBlank { genericError }) }
         if (track != null && units.isNotEmpty()) {
             if (current == null) {
                 Text(

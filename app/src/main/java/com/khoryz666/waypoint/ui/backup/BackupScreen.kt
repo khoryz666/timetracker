@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -27,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,6 +46,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -61,6 +64,7 @@ import com.khoryz666.waypoint.backup.NotABackup
 import com.khoryz666.waypoint.backup.RestorePlan
 import com.khoryz666.waypoint.backup.WrongPassphrase
 import com.khoryz666.waypoint.data.Settings
+import com.khoryz666.waypoint.ui.design.CheckIcon
 import com.khoryz666.waypoint.ui.design.WpCard
 import com.khoryz666.waypoint.ui.design.WpEmpty
 import com.khoryz666.waypoint.ui.design.WpError
@@ -537,9 +541,10 @@ private fun RestoreFileRow(file: BackupFile, selected: Boolean, onClick: () -> U
     Row(
         Modifier
             .fillMaxWidth()
+            .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = 12.dp, horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -548,7 +553,9 @@ private fun RestoreFileRow(file: BackupFile, selected: Boolean, onClick: () -> U
             Text(formatDate(file.createdAt), style = MaterialTheme.typography.bodyLarge)
             WpMuted(file.name)
         }
-        if (selected) Text("✓", style = MaterialTheme.typography.labelLarge)
+        if (selected) {
+            Icon(CheckIcon, contentDescription = stringResource(R.string.c_selected), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
+        }
     }
 }
 

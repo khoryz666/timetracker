@@ -15,7 +15,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -35,10 +34,6 @@ import androidx.compose.ui.unit.dp
 import com.khoryz666.waypoint.R
 import com.khoryz666.waypoint.domain.Domain
 import com.khoryz666.waypoint.domain.Lang
-import com.khoryz666.waypoint.domain.TargetLine
-import com.khoryz666.waypoint.domain.TargetUnit
-import com.khoryz666.waypoint.domain.TrackStatus
-import com.khoryz666.waypoint.domain.formatMinutes
 import com.khoryz666.waypoint.ui.theme.SmallCaps
 
 /** A titled card, the building block of every screen. */
@@ -62,27 +57,6 @@ fun Banner(text: String, action: String? = null, onAction: () -> Unit = {}) {
             Text(text, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSecondaryContainer)
             if (action != null) TextButton(onClick = onAction) { Text(action) }
         }
-    }
-}
-
-/** One target line with its progress bar: green once met (spec 5.6). */
-@Composable
-fun TargetRow(line: TargetLine) {
-    val done = when (line.unit) {
-        TargetUnit.MINUTES -> "${formatMinutes(line.done.toLong(), uiLang())} / ${formatMinutes(line.target.toLong(), uiLang())}"
-        TargetUnit.UNITS -> "${line.done} / ${line.target}"
-        TargetUnit.CHECK -> if (line.met) "✓" else "—"
-    }
-    Column {
-        Row {
-            Text(line.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            Text(done, style = MaterialTheme.typography.bodyMedium)
-        }
-        LinearProgressIndicator(
-            progress = { line.fraction },
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
-            color = if (line.met) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
-        )
     }
 }
 
@@ -156,17 +130,6 @@ fun domainLabel(domain: Domain): String = stringResource(
         Domain.FUNDAMENTAL -> R.string.domain_fundamental
         Domain.MATH -> R.string.domain_math
         Domain.READING -> R.string.domain_reading
-    },
-)
-
-@Composable
-fun statusLabel(status: TrackStatus): String = stringResource(
-    when (status) {
-        TrackStatus.DRAFT -> R.string.status_draft
-        TrackStatus.ACTIVE -> R.string.status_active
-        TrackStatus.PAUSED -> R.string.status_paused
-        TrackStatus.COMPLETED -> R.string.status_completed
-        TrackStatus.ABORTED -> R.string.status_aborted
     },
 )
 

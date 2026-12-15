@@ -30,26 +30,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.khoryz666.waypoint.R
 import com.khoryz666.waypoint.ui.theme.Accent
-import com.khoryz666.waypoint.ui.theme.AccentTint
-import com.khoryz666.waypoint.ui.theme.ControlOutline
-import com.khoryz666.waypoint.ui.theme.ErrorRed
 import com.khoryz666.waypoint.ui.theme.Ink
-import com.khoryz666.waypoint.ui.theme.Line
-import com.khoryz666.waypoint.ui.theme.Muted
 import com.khoryz666.waypoint.ui.theme.OnInk
-import com.khoryz666.waypoint.ui.theme.SurfaceWhite
 
 /** A white 20 dp card with no shadow (rule 5). */
 @Composable
@@ -198,7 +188,7 @@ fun WpStepRow(index: Int, title: String, proof: String, active: Boolean = false,
     Row(
         Modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
             .padding(vertical = 12.dp),
         verticalAlignment = Alignment.Top,
     ) {
@@ -236,7 +226,7 @@ fun WpHeader(
                 Modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onBack),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("‹", color = MaterialTheme.colorScheme.onSurface, style = TextStyle(fontSize = 34.sp, lineHeight = 34.sp, fontWeight = FontWeight.Normal))
+                Icon(BackIcon, contentDescription = stringResource(R.string.a_back), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
             }
             if (backLabel != null) {
                 Text(backLabel, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -287,6 +277,3 @@ fun WpErrorRow(text: String) {
         Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
     }
 }
-
-@Suppress("unused")
-private val unusedTokens = listOf(Line, Muted, SurfaceWhite, ErrorRed, ControlOutline, AccentTint, Ink)

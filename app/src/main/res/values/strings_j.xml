@@ -20,7 +20,6 @@
     <string name="j_set_date">Set date</string>
     <string name="j_clear_date">Clear</string>
     <string name="j_make_steps">Make steps</string>
-    <string name="j_need_finish_line">Pick or write a finish line</string>
 
     <string name="j_start_small">Start small</string>
     <string name="j_steps_summary">%1$d steps, five a week</string>
@@ -81,10 +80,6 @@
     <string name="j_make_today_smaller">Make today smaller</string>
     <string name="j_recall">Recall</string>
     <string name="j_recall_due">%1$d due</string>
-    <string name="j_today">Today</string>
-    <string name="j_yesterday">Yesterday</string>
-    <string name="j_late">Late</string>
-    <string name="j_later">Later</string>
     <string name="j_done">Done</string>
     <string name="j_no_goal">No goal yet</string>
     <string name="j_no_goal_hint">Pick one thing to finish.</string>
@@ -99,4 +94,5 @@
     <string name="j_finish_step">Finish step</string>
     <string name="j_back_to_today">Back to Today</string>
     <string name="j_all_done">All steps done</string>
+    <string name="j_retry">Try again</string>
 </resources>

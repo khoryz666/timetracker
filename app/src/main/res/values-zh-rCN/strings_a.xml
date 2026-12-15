@@ -10,8 +10,6 @@
     <string name="a_undo">撤销</string>
     <string name="a_saved">已保存。</string>
     <string name="a_delete">删除</string>
-    <string name="a_remove">移除</string>
-    <string name="a_ok">确定</string>
     <string name="a_today_word">今天</string>
 
     <string name="a_log_title">记录</string>
@@ -23,7 +21,6 @@
     <string name="a_log_remove_images">移除图片</string>
     <string name="a_log_is_this_right">这样对吗？</string>
     <string name="a_log_not_saved">还没保存。</string>
-    <string name="a_log_entry_type">记录类型</string>
     <string name="a_log_goal">目标</string>
     <string name="a_log_focus">专注</string>
     <string name="a_log_spending">花费</string>
@@ -91,8 +88,6 @@
     <string name="a_life_pattern_thin">数据太少，还看不出规律。</string>
     <string name="a_life_add_entry">添加记录</string>
     <string name="a_life_error">无法加载生活页。</string>
-    <string name="a_life_sleep_history">睡眠历史</string>
-    <string name="a_life_spending_history">花费历史</string>
 
     <string name="a_history_sleep_title">睡眠</string>
     <string name="a_history_spending_title">花费</string>
@@ -110,6 +105,9 @@
     <string name="a_history_error">无法加载历史记录。</string>
     <string name="a_history_save_error">保存失败，请重试。</string>
     <string name="a_history_delete_error">删除失败，请重试。</string>
-    <string name="a_history_sleep">睡眠</string>
     <string name="a_history_spending">花费</string>
+    <string name="a_history_set_value">= %1$s</string>
+    <string name="a_life_dash">—</string>
+    <string name="a_life_empty">还没有睡眠或花费记录。</string>
+    <string name="a_life_empty_hint">添加一条记录开始。</string>
 </resources>

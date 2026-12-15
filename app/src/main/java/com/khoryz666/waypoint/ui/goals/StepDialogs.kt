@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.khoryz666.waypoint.R
@@ -96,7 +97,7 @@ fun StepFieldsDialog(
                 if (showSchedule) {
                     WpHairline()
                     Row(
-                        Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { pickDate = true },
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { pickDate = true },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(stringResource(R.string.j_scheduled_for), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -105,7 +106,7 @@ fun StepFieldsDialog(
                     if (date != null) {
                         Text(
                             stringResource(R.string.j_remove_date),
-                            Modifier.clickable { date = null }.padding(vertical = 8.dp),
+                            Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { date = null }.padding(vertical = 14.dp),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

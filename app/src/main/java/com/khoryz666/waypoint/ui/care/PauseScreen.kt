@@ -19,9 +19,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -37,6 +38,8 @@ import androidx.compose.ui.unit.sp
 import com.khoryz666.waypoint.AppContainer
 import com.khoryz666.waypoint.R
 import com.khoryz666.waypoint.data.Settings
+import com.khoryz666.waypoint.data.Track
+import com.khoryz666.waypoint.data.TrackUnit
 import com.khoryz666.waypoint.domain.CareRepository
 import com.khoryz666.waypoint.domain.currentStep
 import com.khoryz666.waypoint.ui.design.CloseIcon
@@ -45,8 +48,16 @@ import com.khoryz666.waypoint.ui.design.WpOutlineButton
 import com.khoryz666.waypoint.ui.design.WpPrimaryButton
 import com.khoryz666.waypoint.ui.uiLang
 import com.khoryz666.waypoint.work.CheckInNotifications
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.time.LocalTime
+
+private sealed interface PauseLoad {
+    data object Loading : PauseLoad
+    data object Failed : PauseLoad
+    data class Ready(val settings: Settings, val tracks: List<Track>, val units: List<TrackUnit>) : PauseLoad
+}
 
 /** 11 Pause: the evening check-in screen opened from the notification or Routes.PAUSE. */
 @Composable
@@ -61,14 +72,25 @@ fun PauseScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val lang = uiLang()
-    val load by rememberSettingsLoad(c, 0)
-    val settings = (load as? SettingsLoadState.Ready)?.settings ?: Settings()
-    val time = settings.nudges.checkInTime.takeIf { load is SettingsLoadState.Ready } ?: LocalTime.of(21, 0)
-    val tracks by c.db.tracks().observeActive().collectAsState(initial = emptyList())
-    val units by c.db.units().observeAll().collectAsState(initial = emptyList())
-    val step = remember(stepId, tracks, units) {
+    var retryKey by remember { mutableIntStateOf(0) }
+    val load by produceState<PauseLoad>(PauseLoad.Loading, c, retryKey) {
+        value = PauseLoad.Loading
+        try {
+            combine(c.settings.settings, c.db.tracks().observeActive(), c.db.units().observeAll()) { s, tracks, units ->
+                PauseLoad.Ready(s, tracks, units)
+            }.collect { value = it }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            value = PauseLoad.Failed
+        }
+    }
+    val ready = load as? PauseLoad.Ready
+    val time = ready?.settings?.nudges?.checkInTime ?: LocalTime.of(21, 0)
+    val step = remember(stepId, ready?.tracks, ready?.units) {
+        val units = ready?.units.orEmpty()
         stepId?.let { id -> units.find { it.id == id } }
-            ?: tracks.firstOrNull()?.let { goal -> currentStep(units.filter { it.trackId == goal.id }) }
+            ?: ready?.tracks?.firstOrNull()?.let { goal -> currentStep(units.filter { it.trackId == goal.id }) }
     }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -94,7 +116,7 @@ fun PauseScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(
-                stringResource(R.string.k_pause_header, formatCheckInTime(time, lang)),
+                if (ready != null) stringResource(R.string.k_pause_header, formatCheckInTime(time, lang)) else stringResource(R.string.k_loading),
                 Modifier.weight(1f),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -119,7 +141,10 @@ fun PauseScreen(
                     style = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (step == null) {
+                if (load is PauseLoad.Failed) {
+                    WpError(stringResource(R.string.k_load_error))
+                    WpOutlineButton(stringResource(R.string.k_retry), onClick = { retryKey++ })
+                } else if (ready != null && step == null) {
                     Text(stringResource(R.string.k_pause_no_step), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 error?.let { WpError(it) }
@@ -128,12 +153,12 @@ fun PauseScreen(
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             WpPrimaryButton(
                 text = stringResource(R.string.k_pause_start),
-                enabled = step != null && !busy,
+                enabled = ready != null && step != null && !busy,
                 onClick = { step?.let { s -> dismissAndRun { onStart(s.id) } } },
             )
             WpOutlineButton(
                 text = stringResource(R.string.k_pause_tomorrow),
-                enabled = step != null && !busy,
+                enabled = ready != null && step != null && !busy,
                 onClick = {
                     val id = step?.id
                     if (id != null) {

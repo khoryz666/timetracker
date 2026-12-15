@@ -96,7 +96,7 @@ fun SleepHistoryScreen(vm: SleepHistoryViewModel, onBack: () -> Unit) {
             else -> {
                 state.records.forEach { record ->
                     WpCard(
-                        modifier = Modifier.clickable {
+                        modifier = Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) {
                             editing = SleepDraft(
                                 id = record.id,
                                 date = record.date,

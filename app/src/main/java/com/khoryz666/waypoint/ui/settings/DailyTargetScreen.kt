@@ -59,7 +59,6 @@ fun DailyTargetScreen(c: AppContainer, onBack: () -> Unit) {
             type?.let { t ->
                 item {
                     SectionCard {
-                        LabeledRow(stringResource(R.string.nudges)) { Switch(checked = t.nudges, onCheckedChange = { on -> scope.launch { c.db.dayTypes().update(t.copy(nudges = on)) } }) }
                         Text(stringResource(R.string.minimum), style = MaterialTheme.typography.titleSmall)
                         TargetEditor(t.minimum, tracks) { scope.launch { c.db.dayTypes().update(t.copy(minimum = it)) } }
                         Text(stringResource(R.string.plan), style = MaterialTheme.typography.titleSmall)

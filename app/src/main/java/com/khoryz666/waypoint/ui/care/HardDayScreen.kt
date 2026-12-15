@@ -28,8 +28,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -60,6 +60,7 @@ import com.khoryz666.waypoint.ui.design.WpError
 import com.khoryz666.waypoint.ui.design.WpField
 import com.khoryz666.waypoint.ui.design.WpHairline
 import com.khoryz666.waypoint.ui.design.WpInkButton
+import com.khoryz666.waypoint.ui.design.WpOutlineButton
 import com.khoryz666.waypoint.ui.design.WpPrimaryButton
 import com.khoryz666.waypoint.ui.theme.Ink
 import com.khoryz666.waypoint.ui.theme.Muted
@@ -78,7 +79,9 @@ fun HardDayScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val settings by c.settings.settings.collectAsState(initial = Settings())
+    var retryKey by remember { mutableIntStateOf(0) }
+    val load by rememberSettingsLoad(c, retryKey)
+    val settings = (load as? SettingsLoadState.Ready)?.settings ?: Settings()
     val region = remember {
         val network = runCatching {
             val tm = context.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
@@ -319,6 +322,19 @@ fun HardDayScreen(
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
                 color = MaterialTheme.colorScheme.onSurface,
             )
+            if (load is SettingsLoadState.Loading) {
+                Text(
+                    stringResource(R.string.k_loading),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (load is SettingsLoadState.Failed) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    WpError(stringResource(R.string.k_load_error))
+                    WpOutlineButton(stringResource(R.string.k_retry), onClick = { retryKey++ })
+                }
+            }
             error?.let { WpError(it) }
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 12.dp)) {

@@ -88,7 +88,10 @@ fun ReviewV4Screen(
             }
             state.loadError -> {
                 BackHeader(onBack, "", lang)
-                WpError(stringResource(R.string.d_review_load_error), Modifier.padding(top = 24.dp))
+                Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    WpError(stringResource(R.string.d_review_load_error))
+                    WpOutlineButton(stringResource(R.string.d_retry), onClick = vm::retry)
+                }
             }
             loaded != null -> {
                 Column(
@@ -190,20 +193,20 @@ private fun WeekTable(loaded: ReviewV4Loaded, lang: Lang) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.d_review_week), Modifier.weight(0.18f), style = weekCellBold(), color = Ink)
             Text(
-                "${s.stepsDone} of ${s.stepsPlanned}",
+                stringResource(R.string.d_review_steps_of, s.stepsDone, s.stepsPlanned),
                 Modifier.weight(0.24f),
                 style = weekCellBold(),
                 color = Ink,
             )
             Text(
-                tableDuration(s.focusMin, lang),
+                tableDuration(s.focusMin),
                 Modifier.weight(0.24f),
                 style = weekCellBold(),
                 color = Ink,
                 textAlign = TextAlign.End,
             )
             Text(
-                s.sleepAvgMin?.let { tableAverage(it, lang) } ?: stringResource(R.string.d_review_dash),
+                s.sleepAvgMin?.let { tableAverage(it) } ?: stringResource(R.string.d_review_dash),
                 Modifier.weight(0.34f),
                 style = weekCellBold(),
                 color = Ink,
@@ -254,14 +257,14 @@ private fun DayRow(row: WeekRow, lang: Lang) {
                 color = if (missed) Ink else Muted,
             )
             Text(
-                tableDuration(row.focusMin, lang),
+                tableDuration(row.focusMin),
                 Modifier.weight(0.24f),
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),
                 color = Ink,
                 textAlign = TextAlign.End,
             )
             Text(
-                row.sleepMin?.let { tableDuration(it, lang) } ?: stringResource(R.string.d_review_dash),
+                row.sleepMin?.let { tableDuration(it) } ?: stringResource(R.string.d_review_dash),
                 Modifier.weight(0.34f),
                 style = MaterialTheme.typography.bodyMedium.copy(
                     fontSize = 15.sp,
@@ -352,28 +355,20 @@ private fun SectionText(
     }
 }
 
-private fun tableDuration(minutes: Int, lang: Lang): String {
+@Composable
+private fun tableDuration(minutes: Int): String {
     val m = minutes.coerceAtLeast(0)
     val h = m / 60
     val rest = m % 60
-    return when (lang) {
-        Lang.EN -> when {
-            m < 60 -> "$m min"
-            rest == 0 -> "$h h"
-            else -> "$h h ${rest.toString().padStart(2, '0')}"
-        }
-        Lang.ZH -> when {
-            h == 0 -> "${rest}分钟"
-            rest == 0 -> "${h}小时"
-            else -> "${h}小时${rest}分"
-        }
+    return when {
+        m < 60 -> stringResource(R.string.d_review_minutes, m)
+        rest == 0 -> stringResource(R.string.d_review_hours, h)
+        else -> stringResource(R.string.d_review_hours_minutes, h, rest)
     }
 }
 
-private fun tableAverage(minutes: Int, lang: Lang): String = when (lang) {
-    Lang.EN -> "avg ${tableDuration(minutes, Lang.EN)}"
-    Lang.ZH -> "平均 ${tableDuration(minutes, Lang.ZH)}"
-}
+@Composable
+private fun tableAverage(minutes: Int): String = stringResource(R.string.d_review_avg, tableDuration(minutes))
 
 @Composable
 private fun errorText(error: AiError): String = stringResource(

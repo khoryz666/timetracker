@@ -9,4 +9,8 @@
     <string name="r_partial">部分</string>
     <string name="r_weak">薄弱</string>
     <string name="r_skip">跳过</string>
+    <string name="r_loading">正在加载…</string>
+    <string name="r_error">无法加载复习。</string>
+    <string name="r_action_error">无法更新复习。</string>
+    <string name="r_retry">重试</string>
 </resources>

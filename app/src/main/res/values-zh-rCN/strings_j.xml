@@ -20,7 +20,6 @@
     <string name="j_set_date">选择日期</string>
     <string name="j_clear_date">清除</string>
     <string name="j_make_steps">拆分步骤</string>
-    <string name="j_need_finish_line">请选择或写下一个终点</string>
 
     <string name="j_start_small">从小处开始</string>
     <string name="j_steps_summary">%1$d 个步骤，每周五个</string>
@@ -81,10 +80,6 @@
     <string name="j_make_today_smaller">把今天变小</string>
     <string name="j_recall">复习</string>
     <string name="j_recall_due">%1$d 个待复习</string>
-    <string name="j_today">今天</string>
-    <string name="j_yesterday">昨天</string>
-    <string name="j_late">逾期</string>
-    <string name="j_later">之后</string>
     <string name="j_done">已完成</string>
     <string name="j_no_goal">还没有目标</string>
     <string name="j_no_goal_hint">选一件想完成的事。</string>
@@ -99,4 +94,5 @@
     <string name="j_finish_step">完成步骤</string>
     <string name="j_back_to_today">回到今天</string>
     <string name="j_all_done">全部步骤已完成</string>
+    <string name="j_retry">重试</string>
 </resources>

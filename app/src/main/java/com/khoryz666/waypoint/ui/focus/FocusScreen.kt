@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -67,7 +68,7 @@ fun FocusScreen(vm: FocusViewModel, onBack: () -> Unit, onFinished: (Long) -> Un
         ) {
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             Box(
-                Modifier.size(48.dp).clip(RoundedCornerShape(24.dp)).clickable(onClick = onBack),
+                Modifier.size(48.dp).clip(RoundedCornerShape(24.dp)).clickable(role = Role.Button, onClick = onBack),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(BackIcon, contentDescription = stringResource(R.string.a_back), tint = Color.White, modifier = Modifier.size(22.dp))
@@ -140,7 +141,7 @@ fun FocusScreen(vm: FocusViewModel, onBack: () -> Unit, onFinished: (Long) -> Un
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
                                 .clip(RoundedCornerShape(14.dp))
-                                .clickable { vm.stopAndThen { onFinished(state.stepId) } }
+                                .clickable(role = Role.Button) { vm.stopAndThen { onFinished(state.stepId) } }
                                 .padding(vertical = 13.dp),
                         )
                     }

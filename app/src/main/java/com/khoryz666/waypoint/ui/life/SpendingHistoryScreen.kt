@@ -69,7 +69,7 @@ fun SpendingHistoryScreen(vm: SpendingHistoryViewModel, onBack: () -> Unit) {
             state.loadError -> WpError(stringResource(R.string.a_history_error))
             state.records.isEmpty() -> WpEmpty(title = stringResource(R.string.a_history_empty_spending))
             else -> state.records.forEach { event ->
-                WpCard(modifier = Modifier.clickable { deleting = event }, padding = 16.dp) {
+                WpCard(modifier = Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) { deleting = event }, padding = 16.dp) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(
@@ -84,7 +84,7 @@ fun SpendingHistoryScreen(vm: SpendingHistoryViewModel, onBack: () -> Unit) {
                             )
                         }
                         Text(
-                            if (event.kind == BalanceKind.SET) "= " + formatMoney(event.amount, currency)
+                            if (event.kind == BalanceKind.SET) stringResource(R.string.a_history_set_value, formatMoney(event.amount, currency))
                             else formatMoneyDelta(event.amount, currency),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -93,7 +93,10 @@ fun SpendingHistoryScreen(vm: SpendingHistoryViewModel, onBack: () -> Unit) {
                             stringResource(R.string.a_delete),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.heightIn(min = 48.dp).clickable { deleting = event }.padding(vertical = 12.dp),
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .clickable(role = androidx.compose.ui.semantics.Role.Button) { deleting = event }
+                                .padding(vertical = 12.dp),
                         )
                     }
                 }
@@ -102,7 +105,7 @@ fun SpendingHistoryScreen(vm: SpendingHistoryViewModel, onBack: () -> Unit) {
     }
 
     deleting?.let { event ->
-        val amount = if (event.kind == BalanceKind.SET) "= " + formatMoney(event.amount, currency) else formatMoneyDelta(event.amount, currency)
+        val amount = if (event.kind == BalanceKind.SET) stringResource(R.string.a_history_set_value, formatMoney(event.amount, currency)) else formatMoneyDelta(event.amount, currency)
         ConfirmDialog(
             title = stringResource(R.string.a_history_delete_entry),
             text = amount,

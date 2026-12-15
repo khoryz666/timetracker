@@ -52,6 +52,16 @@ class CoachViewModel(private val c: AppContainer) : ViewModel() {
                 }
             }
         }
+        loadInitialFinding()
+    }
+
+    fun retry() {
+        if (_state.value.loading) return
+        _state.update { it.copy(loading = true, loadError = false) }
+        loadInitialFinding()
+    }
+
+    private fun loadInitialFinding() {
         viewModelScope.launch {
             try {
                 service.ensureInitialFinding()

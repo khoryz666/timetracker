@@ -7,7 +7,8 @@
     <string name="k_load_error">Couldn\'t load settings.</string>
     <string name="k_retry">Try again</string>
     <string name="k_save">Save</string>
-    <string name="k_cancel">Cancel</string>
+    <string name="k_time_am">am</string>
+    <string name="k_time_pm">pm</string>
     <string name="k_save_failed">Couldn\'t save. Try again.</string>
     <string name="k_saved_on_phone">Saved on this phone</string>
 

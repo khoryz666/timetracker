@@ -46,4 +46,10 @@
     <string name="d_review_use_this">Use this</string>
     <string name="d_review_edit">Edit</string>
     <string name="d_review_cancel">Cancel</string>
+    <string name="d_review_steps_of">%1$d of %2$d</string>
+    <string name="d_review_minutes">%1$d min</string>
+    <string name="d_review_hours">%1$d h</string>
+    <string name="d_review_hours_minutes">%1$d h %2$02d</string>
+    <string name="d_review_avg">avg %1$s</string>
+    <string name="d_retry">Try again</string>
 </resources>

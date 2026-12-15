@@ -52,6 +52,12 @@ class ReviewV4ViewModel(private val c: AppContainer) : ViewModel() {
         load()
     }
 
+    fun retry() {
+        if (_state.value.loading) return
+        _state.update { it.copy(loading = true, loadError = false) }
+        load()
+    }
+
     private fun load() {
         viewModelScope.launch {
             try {

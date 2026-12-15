@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -40,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.khoryz666.waypoint.AppContainer
 import com.khoryz666.waypoint.R
@@ -105,7 +107,7 @@ fun SettingsScreen(vm: SettingsViewModel, c: AppContainer, onBack: () -> Unit, o
             }
             item {
                 SectionCard(title = stringResource(R.string.targets_and_reminders)) {
-                    LabeledRow(stringResource(R.string.daily_target), Modifier.clickable(onClick = onDailyTarget).padding(vertical = 6.dp)) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
+                    LabeledRow(stringResource(R.string.daily_target), Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onDailyTarget).padding(vertical = 6.dp)) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
                     TimeRow(stringResource(R.string.daily_close_time), s.dailyCloseTime) { t -> vm.update { it.copy(dailyCloseTime = t) }; vm.rescheduleReminders() }
                     LabeledRow(stringResource(R.string.review_day)) {
                         ChoiceChip(s.weeklyReviewDay.getDisplayName(TextStyle.SHORT, locale), DayOfWeek.entries, { it.getDisplayName(TextStyle.SHORT, locale) }, { d -> vm.update { it.copy(weeklyReviewDay = d) }; vm.rescheduleReminders() })
@@ -137,7 +139,7 @@ fun SettingsScreen(vm: SettingsViewModel, c: AppContainer, onBack: () -> Unit, o
             item { BackupSection(s.backup, c, onConnect = vm::backupNow, onPassphrase = { if (s.backup.passphraseWarningShown) passphrase = true else warn = true }, onBackupNow = vm::backupNow) }
             item {
                 SectionCard {
-                    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().clickable { advanced = !advanced }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { advanced = !advanced }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.advanced), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                         Icon(if (advanced) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, contentDescription = null)
                     }
@@ -201,12 +203,12 @@ private fun ago(ms: Long): String {
 
 @Composable
 private fun Row(label: String, value: String, onEdit: (String) -> Unit) {
-    LabeledRow(label, Modifier.clickable { onEdit(label) }.padding(vertical = 6.dp)) { Text(value, color = MaterialTheme.colorScheme.primary, maxLines = 1) }
+    LabeledRow(label, Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { onEdit(label) }.padding(vertical = 6.dp)) { Text(value, color = MaterialTheme.colorScheme.onSurface, maxLines = 1) }
 }
 
 @Composable
 private fun TimeRow(label: String, time: LocalTime, onChange: (LocalTime) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    LabeledRow(label, Modifier.clickable { open = true }.padding(vertical = 6.dp)) { Text(time.toString(), color = MaterialTheme.colorScheme.primary) }
+    LabeledRow(label, Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { open = true }.padding(vertical = 6.dp)) { Text(time.toString(), color = MaterialTheme.colorScheme.onSurface) }
     if (open) TimeDialog(time, onDismiss = { open = false }) { onChange(it); open = false }
 }

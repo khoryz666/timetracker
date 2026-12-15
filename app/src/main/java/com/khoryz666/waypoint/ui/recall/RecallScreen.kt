@@ -5,16 +5,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -24,30 +24,55 @@ import androidx.compose.ui.unit.dp
 import com.khoryz666.waypoint.AppContainer
 import com.khoryz666.waypoint.R
 import com.khoryz666.waypoint.data.LogEntry
+import com.khoryz666.waypoint.data.Track
 import com.khoryz666.waypoint.data.TrackUnit
 import com.khoryz666.waypoint.domain.Grade
 import com.khoryz666.waypoint.domain.Structured
 import com.khoryz666.waypoint.ui.design.WpCard
 import com.khoryz666.waypoint.ui.design.WpEmpty
+import com.khoryz666.waypoint.ui.design.WpError
 import com.khoryz666.waypoint.ui.design.WpField
 import com.khoryz666.waypoint.ui.design.WpHeader
 import com.khoryz666.waypoint.ui.design.WpOutlineButton
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
-import java.time.Instant
-import java.time.ZoneId
+
+private sealed interface RecallLoad {
+    data object Loading : RecallLoad
+    data object Failed : RecallLoad
+    data class Ready(
+        val due: List<TrackUnit>,
+        val recalls: List<LogEntry>,
+        val units: List<TrackUnit>,
+        val tracks: List<Track>,
+    ) : RecallLoad
+}
 
 /** Recall quizzes opened from Route (rule 6). Works without AI using self-grading. */
 @Composable
 fun RecallScreen(c: AppContainer, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     var tick by remember { mutableStateOf(System.currentTimeMillis()) }
-    val due by c.db.units().observeDue(tick).collectAsState(initial = emptyList())
-    val recalls by c.db.logs().observeRecalls().collectAsState(initial = emptyList())
-    val pending = recalls.filter { (it.structured as? Structured.Recall)?.pending == true }
-    val pendingUnits = pending.mapNotNull { (it.structured as? Structured.Recall)?.unitId }.toSet()
-    val dueOnly = due.filter { it.id !in pendingUnits }
-    val units by c.db.units().observeAll().collectAsState(initial = emptyList())
-    val tracks by c.db.tracks().observeAll().collectAsState(initial = emptyList())
+    var retryKey by remember { mutableIntStateOf(0) }
+    var actionError by remember { mutableStateOf<String?>(null) }
+    val actionFailed = stringResource(R.string.r_action_error)
+    val load by produceState<RecallLoad>(RecallLoad.Loading, c, tick, retryKey) {
+        value = RecallLoad.Loading
+        try {
+            combine(
+                c.db.units().observeDue(tick),
+                c.db.logs().observeRecalls(),
+                c.db.units().observeAll(),
+                c.db.tracks().observeAll(),
+            ) { due, recalls, units, tracks -> RecallLoad.Ready(due, recalls, units, tracks) }
+                .collect { value = it }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            value = RecallLoad.Failed
+        }
+    }
 
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -55,33 +80,73 @@ fun RecallScreen(c: AppContainer, onBack: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item { WpHeader(stringResource(R.string.r_route), onBack = onBack) }
-        items(pending, key = { "recall-${it.id}" }) { log ->
-            RecallCard(log, c, tracks.find { it.id == log.trackId }?.title.orEmpty(), units) {
-                tick = System.currentTimeMillis()
-            }
+        actionError?.let { error ->
+            item { WpError(error) }
         }
-        items(dueOnly, key = { "due-${it.id}" }) { unit ->
-            val title = tracks.find { it.id == unit.trackId }?.title.orEmpty()
-            WpCard {
-                Text(stringResource(R.string.r_recall_title), style = MaterialTheme.typography.titleMedium)
-                Text(unit.title, style = MaterialTheme.typography.bodyLarge)
-                if (title.isNotBlank()) Text(title, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                WpOutlineButton(stringResource(R.string.r_start_review), {
-                    scope.launch {
-                        c.feedback.openRevision(unit)
-                        tick = System.currentTimeMillis()
+        when (val state = load) {
+            RecallLoad.Loading -> item {
+                Text(
+                    stringResource(R.string.r_loading),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            RecallLoad.Failed -> item {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    WpError(stringResource(R.string.r_error))
+                    WpOutlineButton(stringResource(R.string.r_retry), onClick = { retryKey++ })
+                }
+            }
+            is RecallLoad.Ready -> {
+                val pending = state.recalls.filter { (it.structured as? Structured.Recall)?.pending == true }
+                val pendingUnits = pending.mapNotNull { (it.structured as? Structured.Recall)?.unitId }.toSet()
+                val dueOnly = state.due.filter { it.id !in pendingUnits }
+                items(pending, key = { "recall-${it.id}" }) { log ->
+                    RecallCard(
+                        log = log,
+                        c = c,
+                        goalTitle = state.tracks.find { it.id == log.trackId }?.title.orEmpty(),
+                        units = state.units,
+                        onChanged = {
+                            actionError = null
+                            tick = System.currentTimeMillis()
+                        },
+                        onError = { actionError = actionFailed },
+                    )
+                }
+                items(dueOnly, key = { "due-${it.id}" }) { unit ->
+                    val title = state.tracks.find { it.id == unit.trackId }?.title.orEmpty()
+                    WpCard {
+                        Text(stringResource(R.string.r_recall_title), style = MaterialTheme.typography.titleMedium)
+                        Text(unit.title, style = MaterialTheme.typography.bodyLarge)
+                        if (title.isNotBlank()) Text(title, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        WpOutlineButton(stringResource(R.string.r_start_review), {
+                            scope.launch {
+                                actionError = null
+                                runCatching { c.feedback.openRevision(unit) }
+                                    .onFailure { actionError = actionFailed }
+                                tick = System.currentTimeMillis()
+                            }
+                        })
                     }
-                })
+                }
+                if (pending.isEmpty() && dueOnly.isEmpty()) {
+                    item { WpEmpty(stringResource(R.string.r_empty)) }
+                }
             }
-        }
-        if (pending.isEmpty() && dueOnly.isEmpty()) {
-            item { WpEmpty(stringResource(R.string.r_empty)) }
         }
     }
 }
 
 @Composable
-private fun RecallCard(log: LogEntry, c: AppContainer, goalTitle: String, units: List<TrackUnit>, onChanged: () -> Unit) {
+private fun RecallCard(
+    log: LogEntry,
+    c: AppContainer,
+    goalTitle: String,
+    units: List<TrackUnit>,
+    onChanged: () -> Unit,
+    onError: () -> Unit,
+) {
     val recall = log.structured as? Structured.Recall ?: return
     val scope = rememberCoroutineScope()
     var answer by remember(log.id) { mutableStateOf("") }
@@ -103,9 +168,9 @@ private fun RecallCard(log: LogEntry, c: AppContainer, goalTitle: String, units:
                     if (!busy) {
                         busy = true
                         scope.launch {
-                            runCatching { c.feedback.answerRecall(log, answer, grade) }
+                            val failed = runCatching { c.feedback.answerRecall(log, answer, grade) }.isFailure
                             busy = false
-                            onChanged()
+                            if (failed) onError() else onChanged()
                         }
                     }
                 }, Modifier.weight(1f), enabled = !busy)
@@ -115,9 +180,9 @@ private fun RecallCard(log: LogEntry, c: AppContainer, goalTitle: String, units:
             if (!busy) {
                 busy = true
                 scope.launch {
-                    runCatching { c.feedback.skipRecall(log) }
+                    val failed = runCatching { c.feedback.skipRecall(log) }.isFailure
                     busy = false
-                    onChanged()
+                    if (failed) onError() else onChanged()
                 }
             }
         }, enabled = !busy)

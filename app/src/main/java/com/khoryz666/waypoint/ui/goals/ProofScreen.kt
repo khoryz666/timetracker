@@ -66,9 +66,17 @@ import com.khoryz666.waypoint.ui.theme.AccentTint
 import com.khoryz666.waypoint.ui.theme.Ink
 import com.khoryz666.waypoint.ui.theme.Line
 import com.khoryz666.waypoint.ui.theme.SurfaceWhite
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
 import java.io.File
 
 private val ProofStage = Color(0xFFCDD3E6)
+
+private sealed interface ProofUnitsLoad {
+    data object Loading : ProofUnitsLoad
+    data object Failed : ProofUnitsLoad
+    data class Ready(val units: List<TrackUnit>) : ProofUnitsLoad
+}
 
 /** 07 Proof: photo, file, link or one written line; none is required. Ends with Done for today. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -83,7 +91,14 @@ fun ProofScreen(
     val settings by vm.settings.collectAsState()
     val busy by vm.busy.collectAsState()
     val vmError by vm.error.collectAsState()
-    val units by c.db.units().observeAll().collectAsState(initial = emptyList())
+    val genericError = stringResource(R.string.a_error_generic)
+    var retryKey by remember { mutableStateOf(0) }
+    val unitsLoad by remember(c, retryKey) {
+        c.db.units().observeAll()
+            .map<List<TrackUnit>, ProofUnitsLoad> { ProofUnitsLoad.Ready(it) }
+            .catch { emit(ProofUnitsLoad.Failed) }
+    }.collectAsState(initial = ProofUnitsLoad.Loading)
+    val units = (unitsLoad as? ProofUnitsLoad.Ready)?.units.orEmpty()
     val step = units.find { it.id == stepId }
     val siblings = remember(units, step?.trackId) {
         step?.trackId?.let { id -> units.filter { it.trackId == id }.sortedBy { it.order } }.orEmpty()
@@ -161,13 +176,27 @@ fun ProofScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        if (step == null) {
-            WpEmpty(
-                title = stringResource(R.string.j_step_missing),
-                hint = stringResource(R.string.j_step_missing_hint),
-                action = { WpOutlineButton(stringResource(R.string.j_back), onClick = onBack) },
+        when (unitsLoad) {
+            ProofUnitsLoad.Loading -> Text(
+                stringResource(R.string.a_loading),
+                Modifier.padding(top = 24.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-        } else {
+            ProofUnitsLoad.Failed -> Column(
+                Modifier.padding(top = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                WpError(stringResource(R.string.a_error_generic))
+                WpOutlineButton(stringResource(R.string.j_retry), onClick = { retryKey++ })
+            }
+            is ProofUnitsLoad.Ready -> if (step == null) {
+                WpEmpty(
+                    title = stringResource(R.string.j_step_missing),
+                    hint = stringResource(R.string.j_step_missing_hint),
+                    action = { WpOutlineButton(stringResource(R.string.j_back), onClick = onBack) },
+                )
+            } else {
             Column(
                 Modifier
                     .weight(1f)
@@ -240,7 +269,7 @@ fun ProofScreen(
                 }
             }
             error?.let { WpError(it) }
-            vmError?.let { WpError(it) }
+            vmError?.let { WpError(it.ifBlank { genericError }) }
             WpInkButton(
                 text = stringResource(R.string.j_done_for_today),
                 enabled = !busy,
@@ -255,6 +284,7 @@ fun ProofScreen(
                     )
                 },
             )
+            }
         }
     }
 }
@@ -371,7 +401,7 @@ private fun PhotoPreview(path: String) {
         if (bitmap != null) {
             Image(
                 bitmap = bitmap.asImageBitmap(),
-                contentDescription = null,
+                contentDescription = stringResource(R.string.j_proof_saved_on_phone),
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
