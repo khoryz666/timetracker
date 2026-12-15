@@ -16,11 +16,11 @@ Waypoint is an Android app that turns one goal into small daily steps. It works 
 
 | Tab | What you do there |
 |---|---|
-| **Today** | See one next step, start a focus timer, add proof. |
+| **Today** | See one next step, start a focus timer, add proof. One step a day: the next one waits for tomorrow. |
 | **Route** | See every step in order, edit them, or make today's step smaller. |
 | **Log** | Write what you did in plain words. |
-| **Coach** | Get findings from your week and open the weekly review. **Hard day** is always linked here. |
-| **Life** | Track sleep and spending. |
+| **Coach** | Get findings from your week and open the weekly review. **Hard day** is always linked here, and **Rest today** moves the step to tomorrow. |
+| **Life** | Track sleep and spending. Money is in RM. |
 
 Log reads plain text on the phone.
 
@@ -28,9 +28,10 @@ Log reads plain text on the phone.
 |---|---|
 | `goal: publish one small game` | a new goal |
 | `45 min on the game` | 45 focus minutes |
-| `lunch RM 9.50` | 9.50 spent on lunch |
+| `lunch RM 9.50` | RM 9.50 spent on lunch |
 | `slept 11pm to 6:30` | 7 h 30 m of sleep |
 | `bus 3` | nothing yet, it asks you to check first |
+| `lunch $9.50` | nothing yet, a different currency is checked first |
 
 Clear entries save at once and offer **Undo**. Unclear ones open a card to check before anything is saved.
 
