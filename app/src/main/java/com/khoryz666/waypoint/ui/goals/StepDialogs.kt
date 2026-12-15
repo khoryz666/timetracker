@@ -161,7 +161,6 @@ fun SplitStepDialog(
                 Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Text(stringResource(R.string.j_split_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(stringResource(R.string.j_split_first), style = MaterialTheme.typography.titleSmall)
                 WpField(firstTitle, { firstTitle = it }, stringResource(R.string.j_title), label = stringResource(R.string.j_title))
                 WpField(firstProof, { firstProof = it }, stringResource(R.string.j_proof_done_when), label = stringResource(R.string.j_proof_done_when))
