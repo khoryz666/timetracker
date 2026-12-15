@@ -103,7 +103,9 @@ class CoachService(
                 createdAt = nextAt(),
             ),
         )
-        reply.suggestion?.let { suggestion ->
+        // Skip a change already on screen or already applied, so "Add it" can't apply it twice.
+        val shown = db.coach().all().filter { it.kind == CoachKind.SUGGESTION && it.accepted != false }.map { it.text }.toSet()
+        reply.suggestion?.takeIf { it.encoded() !in shown }?.let { suggestion ->
             db.coach().insert(
                 CoachMessage(
                     role = CoachRole.COACH,
