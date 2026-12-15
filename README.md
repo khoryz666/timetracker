@@ -19,7 +19,7 @@ English only.
 
 Data is stored on your phone. Only what you send to the AI, and encrypted backups you turn on, leave it.
 
-Live demo (web copy): <https://khoryz666.github.io/waypoint/> · Latest APK: <https://github.com/khoryz666/waypoint/releases/latest>
+Website: <https://khoryz666.github.io/waypoint/> · Try it in the browser: <https://khoryz666.github.io/waypoint/demo.html> · Latest APK: <https://github.com/khoryz666/waypoint/releases/latest>
 
 ## Install and update
 
@@ -223,7 +223,7 @@ Solid lines are Room foreign keys (`units.trackId` to `tracks.id`, `proofs.stepI
 
 ### Digital twin
 
-The [digital twin in docs/](docs/index.html) is a static web copy of the finished app, not the Android app itself. GitHub Pages serves the `docs/` folder at <https://khoryz666.github.io/waypoint/>, and the `Twin test` workflow runs its shared parser cases in Node on changes. It reproduces the screens, saves in browser storage, runs the shared parser cases in Node, and includes the captioned recording of the real app on the emulator in airplane mode. DeepSeek and Drive actions in the twin say they work only in the Android app.
+GitHub Pages serves the `docs/` folder at <https://khoryz666.github.io/waypoint/>: a landing page ([docs/index.html](docs/index.html)) with the captioned recording of the real app, and the digital twin ([docs/demo.html](docs/demo.html)), a static web copy of the finished app, not the Android app itself. The brand mark in `docs/brand/` is the launcher icon. The `Twin test` workflow runs the twin's shared parser cases in Node on changes. The twin reproduces the screens and saves in browser storage. DeepSeek and Drive actions in the twin say they work only in the Android app.
 
 ### Release
 
