@@ -155,10 +155,19 @@ Drive restore after reinstall, private-repo sync, a week of use — are still op
   switch on 14 Nudges. The evening check-in is the only timed notification; Daily close and
   Review stay reachable manually. The "N-day streak" line is removed from timer receipts too.
 - **Privacy copy stays truthful to the code.** The wireframe says "Never photos or your full
-  log"; the app still lets a user attach photos to an AI-assisted parse and sends recent log
-  summaries, so 15-Privacy says "Your message and a short summary" and notes attached photos.
-  AI entry fallback sends only the entry text; no photo ever goes with it.
+  log"; the app can still send attached photos on legacy AI-assisted parses and recent log
+  summaries, so 15-Privacy and AI settings say "Your message, recent logs and short summaries.
+  Photos only when you attach them. Never your full log." AI entry fallback sends only the
+  entry text; no photo goes with it. Log image attachments in the new Log screen are not yet
+  persisted to Room (known gap after the verifier pass).
 - **Legacy settings and daily close stay reachable** from Privacy -> More settings / End of day,
   restyled only lightly, so no existing feature disappears in the redesign. Removed old
   unreachable screens were deleted in polish; old generated string keys remain in
   `tools/strings_table.py` and slice strings live in `strings_<slice>.xml`.
+
+- **Verifier fixes (Slice H pass).** Distress unsure phrases now use CareGate at every AI
+  entry point; LlmService refuses calls unless AI is enabled and the age gate was accepted;
+  legacy reminder jobs are cancelled on start and old ReminderWorker jobs are no-ops;
+  Instrument Sans weights use FontVariation; currency mismatches become Uncertain cards;
+  Coach evidence counts sessions/sleep/spending rows; MigrationTest covers units, logs,
+  sleep, balance and reviews; Life edits targets; twin copy/favicon/idle toggle fixed.

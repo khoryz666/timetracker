@@ -99,6 +99,9 @@ class LlmService(
     }
 
     private suspend fun gate(prompt: String) {
+        val s = settings.current()
+        // AI is off until the user turns it on and confirms the age gate (rule 7).
+        if (!s.aiEnabled || !s.aiAgeConfirmed) throw ApiException.NoKey()
         if (!budget().allows(prompt)) throw BudgetExceeded(prompt)
     }
 

@@ -2,7 +2,7 @@ package com.khoryz666.waypoint.ingest
 
 import com.khoryz666.waypoint.data.Settings
 import com.khoryz666.waypoint.domain.AppClock
-import com.khoryz666.waypoint.domain.DistressCheck
+import com.khoryz666.waypoint.domain.CareGate
 import com.khoryz666.waypoint.domain.EntryDraft
 import com.khoryz666.waypoint.domain.EntryRules
 import com.khoryz666.waypoint.domain.EntryType
@@ -59,7 +59,7 @@ class EntryAiParser(
 ) {
     suspend fun parse(local: ParseResult, onHardDay: () -> Unit = {}): EntryAiOutcome {
         if (local is ParseResult.Confident) return EntryAiOutcome.Skipped
-        if (DistressCheck.matches(local.raw)) {
+        if (CareGate.shouldOpenHardDay(local.raw)) {
             onHardDay()
             return EntryAiOutcome.HardDay(local.raw)
         }

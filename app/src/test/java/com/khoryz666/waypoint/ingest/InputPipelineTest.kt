@@ -57,7 +57,7 @@ class InputPipelineTest {
 
     private suspend fun TestScope.env(apiKey: Boolean = true): Env {
         val settings = testSettings(backgroundScope, tmp.root)
-        settings.update { it.copy(profile = it.profile.copy(currency = "MYR")) }
+        settings.update { it.copy(profile = it.profile.copy(currency = "MYR"), aiEnabled = apiKey, aiAgeConfirmed = apiKey) }
         if (apiKey) settings.setApiKey("sk-test")
         val prompts = PromptBuilder { File("src/main/assets/prompts/$it.md").readText() }
         val llm = LlmService(DeepSeekClient({ settings.apiKey() }, server.url("").toString().trimEnd('/'), backoffMs = 1), prompts, settings, com.khoryz666.waypoint.fakes.FakeUsageDao(), clock)

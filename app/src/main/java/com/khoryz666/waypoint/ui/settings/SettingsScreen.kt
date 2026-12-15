@@ -108,13 +108,6 @@ fun SettingsScreen(vm: SettingsViewModel, c: AppContainer, onBack: () -> Unit, o
             item {
                 SectionCard(title = stringResource(R.string.targets_and_reminders)) {
                     LabeledRow(stringResource(R.string.daily_target), Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onDailyTarget).padding(vertical = 6.dp)) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) }
-                    TimeRow(stringResource(R.string.daily_close_time), s.dailyCloseTime) { t -> vm.update { it.copy(dailyCloseTime = t) }; vm.rescheduleReminders() }
-                    LabeledRow(stringResource(R.string.review_day)) {
-                        ChoiceChip(s.weeklyReviewDay.getDisplayName(TextStyle.SHORT, locale), DayOfWeek.entries, { it.getDisplayName(TextStyle.SHORT, locale) }, { d -> vm.update { it.copy(weeklyReviewDay = d) }; vm.rescheduleReminders() })
-                    }
-                    TimeRow(stringResource(R.string.review_time), s.weeklyReviewTime) { t -> vm.update { it.copy(weeklyReviewTime = t) }; vm.rescheduleReminders() }
-                    TimeRow(stringResource(R.string.waking_start), s.waking.start) { t -> vm.update { it.copy(waking = it.waking.copy(start = t)) } }
-                    TimeRow(stringResource(R.string.waking_end), s.waking.end) { t -> vm.update { it.copy(waking = it.waking.copy(end = t)) } }
                     LabeledRow(stringResource(R.string.reading_recall)) { Switch(checked = s.readingRecall, onCheckedChange = { on -> vm.update { it.copy(readingRecall = on) } }) }
                 }
             }

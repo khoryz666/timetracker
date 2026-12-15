@@ -2,7 +2,7 @@
 
 `pages/media/walkthrough.mp4` is a real recording of the debug Android app on the
 API 35 emulator in airplane mode, with no DeepSeek key and no account names on
-screen. It is 74 seconds, 780 × 1688, 6.3 MB, recorded with:
+screen. It is 73 seconds, 780 × 1688, 6.2 MB, recorded with:
 
 ```sh
 adb shell screenrecord --bit-rate 900000 --size 780x1688 --time-limit 90 /sdcard/walk.mp4

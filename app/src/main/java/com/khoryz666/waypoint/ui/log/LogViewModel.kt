@@ -8,7 +8,7 @@ import com.khoryz666.waypoint.data.Settings
 import com.khoryz666.waypoint.data.SettingsStore
 import com.khoryz666.waypoint.data.Track
 import com.khoryz666.waypoint.domain.AppClock
-import com.khoryz666.waypoint.domain.DistressCheck
+import com.khoryz666.waypoint.domain.CareGate
 import com.khoryz666.waypoint.domain.EntryDraft
 import com.khoryz666.waypoint.domain.EntryRules
 import com.khoryz666.waypoint.domain.EntryType
@@ -187,7 +187,7 @@ class LogViewModel(
         busy.value = true
         try {
             val currentSettings = settings.current()
-            if (DistressCheck.matches(text)) {
+            if (CareGate.shouldOpenHardDay(text)) {
                 card.value = null
                 hardDayListener()
                 return@launch
@@ -198,7 +198,11 @@ class LogViewModel(
             val result = parser.parse(text)
             when (result) {
                 is ParseResult.Confident -> {
-                    try {
+                    if (result.entry.type == EntryType.SPENDING && currencyMismatch(text, currency)) {
+                        // Do not silently relabel a foreign currency amount as the profile currency.
+                        card.value = cardFrom(result.entry, text, currency)
+                            .copy(type = EntryType.SPENDING)
+                    } else try {
                         val handle = entries.save(result.entry)
                         finishSaved(handle)
                     } catch (e: IllegalArgumentException) {
@@ -380,4 +384,28 @@ class LogViewModel(
         val factor = minorUnitFactor(currency)
         return BigDecimal(minor).divide(BigDecimal(factor)).stripTrailingZeros().toPlainString()
     }
+    private fun currencyMismatch(text: String, profileCurrency: String): Boolean {
+        val token = Regex("""(?i)(?:^|\s)(rm|myr|usd|sgd|eur|gbp)\b|(?<!\w)(\$|€|£)""").find(text) ?: return false
+        val code = when (token.groupValues[1].uppercase()) {
+            "RM", "MYR" -> "MYR"
+            "USD" -> "USD"
+            "SGD" -> "SGD"
+            "EUR" -> "EUR"
+            "GBP" -> "GBP"
+            "" -> when (token.groupValues[2]) {
+                "$" -> "USD"
+                "€" -> "EUR"
+                "£" -> "GBP"
+                else -> ""
+            }
+            else -> ""
+        }
+        val profile = profileCurrency.uppercase()
+        if (code.isEmpty()) return false
+        if (code == profile) return false
+        // Dollar sign is used by several currencies; accept it when the profile uses a dollar currency.
+        if (token.groupValues[2] == "$" && profile in setOf("USD", "CAD", "AUD", "NZD", "SGD", "HKD")) return false
+        return true
+    }
+
 }
