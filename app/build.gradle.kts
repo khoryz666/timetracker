@@ -75,7 +75,7 @@ android {
         unitTests.isIncludeAndroidResources = true
     }
     lint {
-        // The backup passphrase is an app-only credential with no website to link (DECISIONS.md).
+        // The backup passphrase is an app-only credential with no website to link.
         disable += "CredManMissingDal"
         // Releases are APKs, not app bundles, so every language ships in the one file.
         disable += "AppBundleLocaleChanges"
