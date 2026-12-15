@@ -150,3 +150,15 @@ Drive restore after reinstall, private-repo sync, a week of use — are still op
   own `strings_<slice>.xml` files and request shared edits in their report.
 - **Offline check-in** uses a WorkManager one-off job at the user's chosen time (default 21:00),
   only when the next step is open; no usage/overlay permission.
+- **Notification scope follows rule 9.** The old idle nudge and the automatic daily-close, sleep,
+  weekly/late review and monthly/yearly review notifications are retired because none has a
+  switch on 14 Nudges. The evening check-in is the only timed notification; Daily close and
+  Review stay reachable manually. The "N-day streak" line is removed from timer receipts too.
+- **Privacy copy stays truthful to the code.** The wireframe says "Never photos or your full
+  log"; the app still lets a user attach photos to an AI-assisted parse and sends recent log
+  summaries, so 15-Privacy says "Your message and a short summary" and notes attached photos.
+  AI entry fallback sends only the entry text; no photo ever goes with it.
+- **Legacy settings and daily close stay reachable** from Privacy -> More settings / End of day,
+  restyled only lightly, so no existing feature disappears in the redesign. Removed old
+  unreachable screens were deleted in polish; old generated string keys remain in
+  `tools/strings_table.py` and slice strings live in `strings_<slice>.xml`.

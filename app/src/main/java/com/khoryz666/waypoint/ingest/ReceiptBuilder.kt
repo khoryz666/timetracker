@@ -66,7 +66,7 @@ class ReceiptBuilder(
 
     suspend fun focusReceipt(): String {
         val day = stats.dayOn(clock.today())
-        return Receipts.focus(day.time.totalFocusMs, day.minimum.takeIf { it.lines.isNotEmpty() }?.met, day.streak, settings.current().profile.language)
+        return Receipts.focus(day.time.totalFocusMs, day.minimum.takeIf { it.lines.isNotEmpty() }?.met, settings.current().profile.language)
     }
 
     private suspend fun projectReceipt(log: LogEntry): String {

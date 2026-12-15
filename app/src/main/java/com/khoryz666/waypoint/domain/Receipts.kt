@@ -29,11 +29,10 @@ object Receipts {
         return parts.joinToString(SEP)
     }
 
-    /** "Focus today 2h 03m · at least: ✓ · 4-day streak" */
-    fun focus(focusTodayMs: Long, minimumMet: Boolean?, streak: Int, lang: Lang): String = listOfNotNull(
+    /** "Focus today 2h 03m · at least: ✓" (no streaks: rule 9). */
+    fun focus(focusTodayMs: Long, minimumMet: Boolean?, lang: Lang): String = listOfNotNull(
         lang.t("Focus today ", "今日专注 ") + formatDuration(focusTodayMs, lang),
         minimumMet?.let { lang.t("at least: ", "至少: ") + if (it) "✓" else "✗" },
-        lang.t("$streak-day streak", "连续 $streak 天"),
     ).joinToString(SEP)
 
     /** "Balance RM 4,210 · 30 days +RM 620 · RM 5,790 to goal · RM 970/month" */
