@@ -667,7 +667,7 @@
     var units = goal ? D.goalSteps(state, goal.id) : [];
     var doneTodayUnit = goal ? units.find(function (u) { return D.isDone(u) && (u.scheduledFor === today || u.doneDate === today); }) : null;
     var open = units.filter(function (u) { return !D.isDone(u); });
-    var nextUnit = open.find(function (u) { return !u.scheduledFor || u.scheduledFor <= today; }) || open[0] || null;
+    var nextUnit = open[0] || null; // route order; a step moved to tomorrow stays next
     var step = goal ? nextUnit : null;
     var doneToday = goal ? doneTodayUnit : null;
     var noGoal = !goal;
@@ -697,7 +697,7 @@
       if (step) {
         var index = units.indexOf(step) + 1;
         var cue = state.settings.nudges.setTimePlace
-          ? [step.after || '', step.place || ''].filter(function (x) { return x.trim(); }).join(', ')
+          ? [step.after && step.after.trim() ? 'After ' + step.after.trim() : '', step.place || ''].filter(function (x) { return x.trim(); }).join(', ')
           : '';
         var isTomorrow = step.scheduledFor === D.addDays(today, 1);
         html += '<section class="ink-card">' +
@@ -1178,10 +1178,11 @@
         '<p class="muted body">Add the first small step.</p>' +
         '<button type="button" class="btn outline' + tourHl('plan-add') + '" data-action="route-add-step">Add first step</button></div>';
     } else {
+      var doneToday = units.some(function (u) { return D.isDone(u) && u.doneDate === D.todayIso(); });
       html += '<ol class="route-list">' + units.map(function (u, i) {
         var done = D.isDone(u);
         var isCurrent = current && u.id === current.id;
-        var timing = D.timingLabel(u, isCurrent, D.todayIso());
+        var timing = isCurrent && doneToday ? 'Tomorrow' : D.timingLabel(u, isCurrent, D.todayIso());
         var marker;
         if (done) marker = '<span class="route-marker done">' + icon('check', 15) + '</span>';
         else if (isCurrent) marker = '<span class="route-marker current"><span class="current-dot"></span></span>';
@@ -1254,7 +1255,7 @@
     var html = '<main class="screen">' +
       '<header class="header with-back"><div class="header-left">' +
       '<button type="button" class="icon-btn" data-action="nav" data-screen="route" aria-label="Back">' + icon('back') + '</button>' +
-      '<h1 class="h1">Route</h1></div></header>';
+      '<h1 class="h1">Recall</h1></div></header>';
     if (!due.length) {
       html += emptyBlock('Nothing to review.');
     } else {
@@ -1353,7 +1354,9 @@
       id: state.nextId++, role: 'coach', kind: 'message',
       text: reply.headline + '\n' + reply.body.join('\n'), refs: reply.refs, createdAt: now + 1
     });
-    if (reply.suggestion) {
+    // Skip a change already on screen or already applied, so "Add it" can't apply it twice.
+    var shown = state.coach.messages.some(function (m) { return m.kind === 'suggestion' && m.accepted !== false && reply.suggestion && m.text === reply.suggestion.text; });
+    if (reply.suggestion && !shown) {
       state.coach.messages.push({
         id: state.nextId++, role: 'coach', kind: 'suggestion', text: reply.suggestion.text,
         suggestion: reply.suggestion, accepted: null, createdAt: now + 2
@@ -1765,7 +1768,6 @@
       '<div class="info-row"><span class="body muted">Model</span><span class="title-sm">deepseek-flash</span></div>' + hair() +
       '<div class="info-row"><span class="body muted">Monthly budget (CNY)</span><span class="title-sm">50</span></div>' +
       '<button type="button" class="btn outline small" data-action="android-only">Set up key</button></div>' +
-      '<p class="body-sm muted">Everything else still works without AI.</p>' +
       '</main>';
   }
   function screenBackup() {
@@ -1798,7 +1800,7 @@
       '<div class="card"><p class="body-sm muted">Saves a JSON file on this phone, then lets you share it.</p>' +
       '<button type="button" class="btn primary" data-action="export-data">Export everything</button>' +
       (ui.exportNotice ? '<p class="body-sm success-text" role="status">' + e(ui.exportNotice) + '</p>' : '') + '</div>' +
-      '<div class="card"><p class="body-sm muted">This permanently deletes every goal, step, log, proof, sleep night, spending entry, review, coach message and private note on this phone. It also removes your DeepSeek key, GitHub token and backup passphrase, and resets the app to first run.</p>' +
+      '<div class="card"><p class="body-sm muted">This permanently deletes every goal, step, log, proof, sleep night, spending entry, review, coach message and private note on this phone. It also removes your DeepSeek key and backup passphrase, and resets the app to first run.</p>' +
       '<button type="button" class="btn outline small" data-action="delete-open">Delete everything</button></div>' +
       '</main>';
   }
@@ -1919,8 +1921,7 @@
         textBtn('Cancel', 'dialog-close') + '<button type="button" class="btn primary small auto" data-action="dialog-step-delete-confirm">Delete</button>');
     }
     if (d.type === 'splitStep') {
-      var splitBody = '<p class="body muted">Edit both halves before saving.</p>' +
-        '<p class="label-sm muted">First step</p>' +
+      var splitBody = '<p class="label-sm muted">First step</p>' +
         dialogField('Title', 'dialog.firstTitle', d.firstTitle) +
         dialogField('Done when', 'dialog.firstProof', d.firstProof) +
         dialogField('Minutes', 'dialog.firstMinutes', d.firstMinutes, 'text', ' inputmode="numeric"') +
@@ -1984,7 +1985,7 @@
     }
     if (d.type === 'deleteEverything') {
       return dialogShell('Delete everything?',
-        '<p class="body muted">This permanently deletes every goal, step, log, proof, sleep night, spending entry, review, coach message and private note on this phone. It also removes your DeepSeek key, GitHub token and backup passphrase, and resets the app to first run.</p>',
+        '<p class="body muted">This permanently deletes every goal, step, log, proof, sleep night, spending entry, review, coach message and private note on this phone. It also removes your DeepSeek key and backup passphrase, and resets the app to first run.</p>',
         textBtn('Cancel', 'dialog-close') + '<button type="button" class="btn primary small auto" data-action="dialog-delete-confirm">Delete everything</button>');
     }
     return '';
@@ -1992,12 +1993,14 @@
 
   /* ---------- actions ---------- */
   function openStepDialog(step, goalId) {
+    var gid = goalId || (step ? step.goalId : null);
+    var prev = step ? null : D.goalSteps(state, gid).slice(-1)[0]; // a new step starts with the last step's time and place
     ui.dialog = {
       type: 'stepEdit', id: step ? step.id : null,
       goalId: goalId || (step ? step.goalId : null),
       title: step ? step.title : '', proof: step ? step.proof : '',
-      after: step ? step.after : '', place: step ? step.place : '',
-      minutes: step ? (step.minutes ? String(step.minutes) : '') : '25',
+      after: step ? step.after : (prev ? prev.after : ''), place: step ? step.place : (prev ? prev.place : ''),
+      minutes: step ? (step.minutes ? String(step.minutes) : '') : (prev && prev.minutes ? String(prev.minutes) : '25'),
       scheduledFor: step ? (step.scheduledFor || '') : D.todayIso(),
       isCurrent: !!(step && D.currentStep(D.goalSteps(state, step.goalId)) && D.currentStep(D.goalSteps(state, step.goalId)).id === step.id),
       error: null
@@ -2007,7 +2010,9 @@
   function openFirstStepDialog(index) {
     var fs = ui.firstSteps;
     if (!fs) return;
-    var p = index !== null && index !== undefined ? fs.steps[index] : { title: '', proof: '', after: '', place: '', minutes: 25 };
+    var last = fs.steps[fs.steps.length - 1];
+    var p = index !== null && index !== undefined ? fs.steps[index]
+      : { title: '', proof: '', after: last ? last.after : '', place: last ? last.place : '', minutes: last ? last.minutes : 25 };
     ui.dialog = {
       type: 'firstStepEdit', index: index === undefined ? null : index,
       title: p.title || '', proof: p.proof || '', after: p.after || '', place: p.place || '',
