@@ -25,6 +25,15 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonPrimitive
 
+/** Read-only summary used to warn before a restore replaces newer local data. */
+data class RestoreComparison(
+    val remoteExportedAt: Long,
+    val remoteRows: Int,
+    val localRows: Int,
+    val localLatestAt: Long?,
+    val localNewer: Boolean,
+)
+
 /** Bump with every export shape change, and add a migration in [BackupFormat.migrate]. */
 const val BACKUP_SCHEMA_VERSION = 2
 
@@ -56,28 +65,80 @@ data class BackupDocument(val schemaVersion: Int, val exportedAt: Long, val appV
 class NewerBackup(val version: Int) : Exception("Backup schema $version is newer than this app ($BACKUP_SCHEMA_VERSION); update the app")
 
 object BackupFormat {
+    private suspend fun collect(db: AppDatabase, usageSince: Long): Tables = db.withTransaction {
+        Tables(
+            tracks = db.tracks().all(), units = db.units().all(), logs = db.logs().all(), feedback = db.feedback().all(),
+            nextSteps = db.nextSteps().all(), sessions = db.sessions().all(), dayTypes = db.dayTypes().all(),
+            dayAssignments = db.dayTypes().allAssignments(), sleep = db.sleep().all(), balance = db.balance().all(),
+            reviews = db.reviews().all(), usage = db.usage().since(usageSince),
+            questions = db.reviewQuestions().all(), commits = db.commits().all(),
+            proofs = db.proofs().all(), coach = db.coach().all(), notes = db.privateNotes().all(),
+        )
+    }
+
     suspend fun export(db: AppDatabase, now: Long, appVersion: String): ByteArray {
         val usageSince = now - 396L * 24 * 3600_000 // 13 months
-        val tables = db.withTransaction {
-            Tables(
-                tracks = db.tracks().all(), units = db.units().all(), logs = db.logs().all(), feedback = db.feedback().all(),
-                nextSteps = db.nextSteps().all(), sessions = db.sessions().all(), dayTypes = db.dayTypes().all(),
-                dayAssignments = db.dayTypes().allAssignments(), sleep = db.sleep().all(), balance = db.balance().all(),
-                reviews = db.reviews().all(), usage = db.usage().since(usageSince),
-                questions = db.reviewQuestions().all(), commits = db.commits().all(),
-                proofs = db.proofs().all(), coach = db.coach().all(), notes = db.privateNotes().all(),
-            )
-        }
+        val tables = collect(db, usageSince)
         return WaypointJson.encodeToString(BackupDocument.serializer(), BackupDocument(BACKUP_SCHEMA_VERSION, now, appVersion, tables)).toByteArray()
     }
 
     /** Parses and migrates forward; refuses a document from a newer app (spec 9.5). */
     fun decode(bytes: ByteArray): BackupDocument {
         val text = bytes.decodeToString()
-        val version = WaypointJson.parseToJsonElement(text).let { (it as JsonObject)["schemaVersion"]!!.jsonPrimitive.int }
+        val root = try {
+            WaypointJson.parseToJsonElement(text) as? JsonObject
+        } catch (e: Exception) {
+            null
+        } ?: throw NotABackup()
+        val version = try {
+            root["schemaVersion"]?.jsonPrimitive?.int
+        } catch (e: Exception) {
+            null
+        } ?: throw NotABackup()
+        if (version < 1) throw NotABackup()
         if (version > BACKUP_SCHEMA_VERSION) throw NewerBackup(version)
-        return WaypointJson.decodeFromString(BackupDocument.serializer(), migrate(text, version))
+        return try {
+            WaypointJson.decodeFromString(BackupDocument.serializer(), migrate(text, version))
+        } catch (e: Exception) {
+            throw NotABackup()
+        }
     }
+
+    /** Compares a backup's export time with the newest timestamp in the local database. Read-only. */
+    suspend fun compare(db: AppDatabase, remote: BackupDocument): RestoreComparison {
+        val local = collect(db, Long.MIN_VALUE)
+        val localRows = local.rowCount()
+        val latest = local.latestAt()
+        return RestoreComparison(
+            remoteExportedAt = remote.exportedAt,
+            remoteRows = remote.tables.rowCount(),
+            localRows = localRows,
+            localLatestAt = latest,
+            localNewer = latest != null && latest > remote.exportedAt,
+        )
+    }
+
+    private fun Tables.rowCount(): Int =
+        tracks.size + units.size + logs.size + feedback.size + nextSteps.size + sessions.size + dayTypes.size +
+            dayAssignments.size + sleep.size + balance.size + reviews.size + usage.size + questions.size +
+            commits.size + proofs.size + coach.size + notes.size
+
+    private fun Tables.latestAt(): Long? = listOfNotNull(
+        tracks.maxOfOrNull { maxOf(it.updatedAt, it.createdAt) },
+        units.maxOfOrNull { it.doneAt ?: Long.MIN_VALUE }?.takeIf { it != Long.MIN_VALUE },
+        logs.maxOfOrNull { listOfNotNull(it.createdAt, it.occurredAt, it.deletedAt).max() },
+        feedback.maxOfOrNull { it.createdAt },
+        nextSteps.maxOfOrNull { it.createdAt },
+        sessions.maxOfOrNull { listOfNotNull(it.startAt, it.endAt).max() },
+        sleep.maxOfOrNull { listOfNotNull(it.bedAt, it.wakeAt).maxOrNull() ?: Long.MIN_VALUE }?.takeIf { it != Long.MIN_VALUE },
+        balance.maxOfOrNull { listOfNotNull(it.occurredAt, it.deletedAt).max() },
+        reviews.maxOfOrNull { it.submittedAt ?: Long.MIN_VALUE }?.takeIf { it != Long.MIN_VALUE },
+        usage.maxOfOrNull { it.at },
+        commits.maxOfOrNull { it.committedAt },
+        proofs.maxOfOrNull { it.createdAt },
+        coach.maxOfOrNull { it.createdAt },
+        notes.maxOfOrNull { it.createdAt },
+    ).maxOrNull()
 
     /** Rewrites older export JSON to the current shape, one version at a time. */
     fun migrate(json: String, from: Int): String {
