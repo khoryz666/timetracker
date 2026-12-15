@@ -6,6 +6,24 @@ v2 (`timer`) history is in git before the `feat/waypoint-v3` branch.
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-15
+
+The offline-first redesign. Every feature works with no AI key and no network.
+
+- New look from the approved wireframes: Instrument Sans, ink and accent tokens, five tabs
+  (Today, Route, Log, Coach, Life), welcome flow that turns a wish into a goal with small
+  steps, proof and weekly review.
+- Local entry parser runs first. Clear entries save at once with Undo; uncertain ones open an
+  editable confirm card. DeepSeek is optional and only helps with uncertain or unparsed text.
+- Coach tab with on-device findings and typed actions; AI is off until turned on with an age
+  confirmation.
+- Evening check-in, hard day screen with local distress check and crisis contacts, nudge
+  switches and a plain data/privacy screen.
+- Schema v2 keeps every existing goal, step, log, sleep night, balance entry and review.
+- Sleep and spending history open from Life; recall quizzes open from Route.
+- Digital twin in pages/ and operating guide in README with three diagrams.
+
+
 ## [3.1.1] - 2026-10-31
 
 - Dark mode: onboarding text is readable, and the colours are calmer.
