@@ -17,10 +17,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'docs', 'diagrams')
 SCHEMA = os.path.join(ROOT, 'app', 'schemas', 'com.khoryz666.waypoint.data.AppDatabase', '2.json')
 
-# draw.io's own palette, as in the kefos ERD: (fill, stroke)
-BLUE, GREEN, YELLOW = ('#dae8fc', '#6c8ebf'), ('#d5e8d4', '#82b366'), ('#fff2cc', '#d6b656')
-PURPLE, ORANGE, GREY = ('#e1d5e7', '#9673a6'), ('#ffe6cc', '#d79b00'), ('#f5f5f5', '#666666')
-SLATE, SKY = ('#bac8d3', '#23445d'), ('#b1ddf0', '#10739e')
+# Plain black on white; dashed marks what is optional and off the phone.
+PLAIN = ('#ffffff', '#000000')
+BLUE = GREEN = YELLOW = PURPLE = ORANGE = SLATE = SKY = PLAIN
+GREY = ('#ffffff', '#666666')
 
 
 def esc(s):
@@ -53,11 +53,6 @@ class Page:
         geo = f'<mxGeometry relative="1" as="geometry"><Array as="points">{p}</Array></mxGeometry>' if pts else '<mxGeometry relative="1" as="geometry"/>'
         self.add(f'<mxCell id="{i}" value="{esc(label)}" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;{ports}{extra}{"dashed=1;" if dashed else ""}labelBackgroundColor=#ffffff;" parent="1" source="{a}" target="{b}" edge="1">{geo}</mxCell>')
         return i
-
-    def legend(self, items, x, y, w=150):
-        for k, (color, label) in enumerate(items):
-            dashed = 'dashed=1;' if color is GREY else ''
-            self.box(label, x + k * (w + 10), y, w, 24, color, f'fontSize=11;{dashed}')
 
     def write(self, path):
         body = '\n        '.join(self.cells)
@@ -103,7 +98,6 @@ def flow():
     p.edge(card, saved, 'Save', 'exitX=1;exitY=0.5;entryX=0.5;entryY=1;', [(C[2] + 80, R[3] + 28)])
     p.edge(ai, card, '', 'exitX=1;exitY=0.5;entryX=0;entryY=0.5;', dashed=True)
     p.edge(coach, review, '', 'exitX=0.5;exitY=1;entryX=0.5;entryY=0;')
-    p.legend([(YELLOW, 'first run'), (BLUE, 'daily step'), (PURPLE, 'logging'), (GREEN, 'coach'), (GREY, 'optional AI')], 40, 540)
     p.write(os.path.join(OUT, 'waypoint-flow.drawio'))
 
 
@@ -113,7 +107,7 @@ def architecture():
     C = [60 + 190 * k for k in range(5)]
     R = [100, 200, 300, 400, 530]
     p.text('<b>Waypoint architecture</b>', 40, 10, 400, 30, 16)
-    p.add(f'<mxCell id="phone" value="Phone" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontStyle=1;" parent="1" vertex="1"><mxGeometry x="40" y="50" width="{C[4] + 180}" height="420" as="geometry"/></mxCell>')
+    p.add(f'<mxCell id="phone" value="Phone" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontStyle=1;" parent="1" vertex="1"><mxGeometry x="40" y="50" width="{C[4] + 180}" height="420" as="geometry"/></mxCell>')
     ui = p.box('Compose UI', C[1], R[0], color=BLUE)
     vm = p.box('ViewModels', C[1], R[1], color=BLUE)
     rules = p.box('Rules and parser', C[0], R[1], color=GREEN)
@@ -135,7 +129,6 @@ def architecture():
         p.edge(hub, t, lab, f'exitX={(x + 80 - C[1]) / (C[4] + 160 - C[1])};exitY=1;entryX=0.5;entryY=0;')
     p.edge(ds, dso, 'message or summary', down, dashed=True)
     p.edge(bk, gd, 'encrypted file', down, dashed=True)
-    p.legend([(BLUE, 'screens'), (GREEN, 'logic'), (PURPLE, 'storage'), (ORANGE, 'network clients'), (GREY, 'optional, off the phone')], 40, 620)
     p.write(os.path.join(OUT, 'waypoint-architecture.drawio'))
 
 
@@ -166,7 +159,7 @@ LINKS = {
     ('feedback', 'trackId'): ('tracks', 'gets'),
     ('day_assignments', 'dayTypeId'): ('day_types', 'is assigned as'),
 }
-KEY_Y, DATA_G, LINK_P, MONEY_O = '#fff2cc', '#d5e8d4', '#e1d5e7', '#ffe6cc'
+KEY_Y = DATA_G = LINK_P = MONEY_O = 'none'
 
 
 def erd():
@@ -190,7 +183,6 @@ def erd():
 
     p = Page('waypoint-erd')
     p.text('<b>Waypoint database</b><br><font style="font-size: 11px;">Room schema v2. Solid lines are Room foreign keys. Dashed lines are ID columns linked by convention.</font>', 40, 0, 900, 50, 16)
-    p.legend([(YELLOW, 'primary key'), (GREEN, 'data'), (PURPLE, 'link or status'), (ORANGE, 'money'), (('#ffffff', '#999999'), 'time')], 40, 54)
 
     # columns: parents left of children; tables with no links go last
     linked = {t for ch, _, par, _ in rel for t in (ch, par)}
