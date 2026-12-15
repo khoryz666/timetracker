@@ -172,10 +172,10 @@ fun localCoachReply(
     val backedByLog = summary.logIds.isNotEmpty() && summary.entries > 0
     val body = mutableListOf<String>()
     if (backedByLog && summary.stepsDone > 0) {
-        body += lang.t("${summary.stepsDone} steps done is real work.")
+        body += lang.t("${summary.stepsDone} ${if (summary.stepsDone == 1) "step" else "steps"} done is real work.")
     }
     val evidence = buildString {
-        append(lang.t("You finished ${summary.stepsDone} of ${summary.stepsPlanned} steps"))
+        append(lang.t("You finished ${summary.stepsDone} of ${summary.stepsPlanned} ${if (summary.stepsPlanned == 1) "step" else "steps"}"))
         if (summary.focusMin > 0) append(lang.t(", ${formatMinutes(summary.focusMin.toLong(), lang)} focus"))
         summary.sleepAvgMin?.let { append(lang.t(", sleep averaged ${formatMinutes(it.toLong(), lang)}")) }
         append(if (behind) lang.t(". At that pace the plan finishes late.") else ".")
