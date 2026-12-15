@@ -2,18 +2,16 @@
 
 `docs/media/walkthrough.mp4` is a real recording of the debug Android app on the
 API 35 emulator in airplane mode, with no DeepSeek key and no account names on
-screen. It is 73 seconds, 780 × 1688, 6.2 MB, recorded with:
+screen. It is 2 min 19 s, 780 × 1688, 1.7 MB. It was recorded with
+`adb shell screenrecord --bit-rate 900000` and re-encoded with ffmpeg
+(`tpad=stop_mode=clone:stop_duration=4`, x264 CRF 30). screenrecord writes no
+frames while the screen is still, so the pad keeps the last screen on view.
 
-```sh
-adb shell screenrecord --bit-rate 900000 --size 780x1688 --time-limit 90 /sdcard/walk.mp4
-adb pull /sdcard/walk.mp4 docs/media/walkthrough.mp4
-```
+It shows first run (Welcome, goal, steps, a new step that keeps the time and
+place), Today, Focus, proof and Done for today, Route with the next step
+tomorrow, local Log entries (focus, spending with Undo, the uncertain `bus 3`
+card, sleep), Coach findings, the weekly review, Hard day and Rest today, Life
+in RM, and Your data.
 
-It shows first run (Welcome, FindGoal, FirstSteps), Today, local Log entries
-(focus, spending with Undo, uncertain `bus 3` confirm card, sleep, goal), Today
-and Route, the local Coach findings and questions, the on-device Review draft,
-Life, and Privacy.
-
-`docs/media/walkthrough.vtt` is the matching English caption track. The page
-only requests the video when the reader presses Play recording. The video has
-controls, metadata preload and no autoplay.
+`docs/media/walkthrough.vtt` is the matching English caption track.
+`docs/media/poster.jpg` is the frame at 1 s.
