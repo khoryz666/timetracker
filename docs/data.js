@@ -213,7 +213,7 @@
       tour: {
         active: true,
         step: 0,
-        counts: { goal: 0, focus: 0, spending: 0, sleep: 0, undo: 0, fixed: 0, plan: 0, review: 0, ai: 0, backup: 0 }
+        counts: { goal: 0, plan: 0, step: 0, focus: 0, spending: 0, sleep: 0, undo: 0, fixed: 0, review: 0, rest: 0, ai: 0, backup: 0 }
       }
     };
   }

@@ -132,6 +132,20 @@
       done: function () { return state.tour.counts.goal > 0; }
     },
     {
+      id: 'plan', title: 'Make a plan (goal + steps)', screen: 'route', screenLabel: 'Route',
+      hint: 'On Route, add a small step to your goal.',
+      example: 'Add first step',
+      highlight: ['plan-add', 'tab-route'],
+      done: function () { return state.tour.counts.plan > 0; }
+    },
+    {
+      id: 'step', title: 'Do today\'s step', screen: 'today', screenLabel: 'Today',
+      hint: 'On Today, tap Start, then Finished, then Done for today. The next step waits for tomorrow.',
+      example: 'Start',
+      highlight: ['today-start', 'focus-finish', 'proof-done', 'tab-today'],
+      done: function () { return (state.tour.counts.step || 0) > 0; }
+    },
+    {
       id: 'focus', title: 'Add a focus entry', screen: 'log', screenLabel: 'Log',
       hint: 'Log time spent on your goal.',
       example: '45 min on the small game',
@@ -167,18 +181,18 @@
       done: function () { return state.tour.counts.fixed > 0; }
     },
     {
-      id: 'plan', title: 'Make a plan (goal + steps)', screen: 'route', screenLabel: 'Route',
-      hint: 'On Route, add a small step to your goal.',
-      example: 'Add first step',
-      highlight: ['plan-add', 'tab-route'],
-      done: function () { return state.tour.counts.plan > 0; }
-    },
-    {
       id: 'review', title: 'Make a weekly review', screen: 'coach', screenLabel: 'Coach',
       hint: 'On Coach, tap Your log, then Use this.',
       example: 'Your log, this week',
       highlight: ['coach-log-link', 'tab-coach'],
       done: function () { return state.tour.counts.review > 0; }
+    },
+    {
+      id: 'rest', title: 'Rest on a hard day', screen: 'coach', screenLabel: 'Coach',
+      hint: 'On Coach, tap Hard day, then Rest today. The step moves to tomorrow.',
+      example: 'Rest today',
+      highlight: ['coach-hard-day', 'hard-rest', 'tab-coach'],
+      done: function () { return (state.tour.counts.rest || 0) > 0; }
     },
     {
       id: 'ai', title: 'See where AI is set up', screen: 'privacy', screenLabel: 'Settings',
@@ -211,7 +225,7 @@
   }
   function bump(key) {
     if (!state.tour.active) return;
-    if (Object.prototype.hasOwnProperty.call(state.tour.counts, key)) state.tour.counts[key]++;
+    state.tour.counts[key] = (state.tour.counts[key] || 0) + 1;
   }
   function advanceTour() {
     if (!state.tour.active) return;
@@ -232,7 +246,9 @@
     var next = state.tour.step < TOUR_STEPS.length ? TOUR_STEPS[state.tour.step] : null;
     if (!next) return false;
     if (next.id === 'plan' && ui.screen === 'log') { save(); go('route'); return true; }
-    if (next.id === 'review' && ui.screen === 'route') { save(); go('coach'); return true; }
+    if (next.id === 'step' && ui.screen === 'route') { save(); go('today'); return true; }
+    if (next.id === 'focus' && ui.screen === 'today') { save(); go('log'); return true; }
+    if (next.id === 'review' && ui.screen === 'log') { save(); go('coach'); return true; }
     return false;
   }
 
@@ -709,7 +725,7 @@
           (cue ? '<p class="body on-ink">' + e(cue) + '</p>' : '') +
           (isTomorrow ? '<p class="body on-ink">Tomorrow</p>' : '') +
           '</div>' +
-          '<button type="button" class="btn primary" data-action="today-start" data-id="' + step.id + '">Start</button>' +
+          '<button type="button" class="btn primary' + tourHl('today-start') + '" data-action="today-start" data-id="' + step.id + '">Start</button>' +
           '</section>';
       }
       if (allDone && !doneToday) {
@@ -790,7 +806,7 @@
       '<div class="focus-bottom">' +
       '<div class="row gap-12 top"><span class="on-ink">' + icon('phone', 22) + '</span>' +
       '<p class="body-lg on-ink">Phone face down until it buzzes.</p></div>' +
-      '<button type="button" class="btn primary" data-action="focus-finish">Finished</button>' +
+      '<button type="button" class="btn primary' + tourHl('focus-finish') + '" data-action="focus-finish">Finished</button>' +
       '<button id="focus-stop-label" type="button" class="btn ghost-on-ink" data-action="focus-finish">Stop, keep ' + keep + ' min</button>' +
       '</div></main>';
   }
@@ -1150,7 +1166,7 @@
     }
     html += '</div>' +
       (ui.proof.error ? errorBox(ui.proof.error) : '') +
-      '<button type="button" class="btn ink" data-action="proof-done">Done for today</button>' +
+      '<button type="button" class="btn ink' + tourHl('proof-done') + '" data-action="proof-done">Done for today</button>' +
       '</main>';
     return html;
   }
@@ -1339,7 +1355,7 @@
       '<button type="button" class="btn outline" data-action="coach-ask" data-q="ON_TRACK">Am I on track?</button>' +
       '<button type="button" class="btn outline" data-action="coach-ask" data-q="WHAT_GOT_IN_WAY">What got in the way?</button>' +
       '<button type="button" class="btn outline" data-action="coach-ask" data-q="WHAT_TO_CHANGE">What should I change?</button>' +
-      '<div class="row-end"><button type="button" class="btn-text" data-action="nav" data-screen="hardDay" data-from="coach">Hard day</button></div>' +
+      '<div class="row-end"><button type="button" class="btn-text' + tourHl('coach-hard-day') + '" data-action="nav" data-screen="hardDay" data-from="coach">Hard day</button></div>' +
       '</main>';
     return html;
   }
@@ -1690,7 +1706,7 @@
     }
     html += '<p class="danger-line">' + danger + '</p>' +
       '<div class="spacer"></div>' +
-      '<button type="button" class="btn ink" data-action="hard-rest">Rest today</button>' +
+      '<button type="button" class="btn ink' + tourHl('hard-rest') + '" data-action="hard-rest">Rest today</button>' +
       '<p class="body-sm muted center">The step moves to tomorrow.</p>' +
       '</main>';
     return html;
@@ -2079,7 +2095,7 @@
       return;
     }
     if (action === 'tour-restart') {
-      state.tour = { active: true, step: 0, counts: { goal: 0, focus: 0, spending: 0, sleep: 0, undo: 0, fixed: 0, plan: 0, review: 0, ai: 0, backup: 0 } };
+      state.tour = { active: true, step: 0, counts: { goal: 0, plan: 0, step: 0, focus: 0, spending: 0, sleep: 0, undo: 0, fixed: 0, review: 0, rest: 0, ai: 0, backup: 0 } };
       save();
       go('log');
       return;
@@ -2216,6 +2232,7 @@
         pstep.doneAt = Date.now();
         pstep.doneDate = D.todayIso();
         pstep.reviewDue = true;
+        tourBump('step');
         if (state.settings.nudges.proofOfWork && ui.proof.kind && (ui.proof.value || '').trim()) {
           pstep.savedProof = { kind: ui.proof.kind, value: ui.proof.value.trim() };
         }
@@ -2437,7 +2454,9 @@
     }
     if (action === 'hard-rest') {
       var restStep = openStepToday();
-      if (restStep) { restStep.scheduledFor = D.addDays(D.todayIso(), 1); save(); }
+      if (restStep) restStep.scheduledFor = D.addDays(D.todayIso(), 1);
+      tourBump('rest');
+      save();
       go('today');
       return;
     }
