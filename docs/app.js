@@ -126,70 +126,70 @@
   var TOUR_STEPS = [
     {
       id: 'goal', title: 'Add a goal entry', screen: 'log', screenLabel: 'Log',
-      hint: 'Open Log, type the example and tap Read entry. A confident entry saves and offers Undo.',
+      hint: 'Write what you\'re working towards. Waypoint reads plain words.',
       example: 'goal: publish one small game',
       highlight: ['log-input', 'log-submit', 'tab-log'],
       done: function () { return state.tour.counts.goal > 0; }
     },
     {
       id: 'focus', title: 'Add a focus entry', screen: 'log', screenLabel: 'Log',
-      hint: 'Type minutes on a goal and tap Read entry.',
+      hint: 'Log time spent on your goal.',
       example: '45 min on the small game',
       highlight: ['log-input', 'log-submit', 'tab-log'],
       done: function () { return state.tour.counts.focus > 0; }
     },
     {
       id: 'spending', title: 'Add a spending entry', screen: 'log', screenLabel: 'Log',
-      hint: 'Type an amount with RM and tap Read entry.',
+      hint: 'Log what you spent.',
       example: 'lunch RM 9.50',
       highlight: ['log-input', 'log-submit', 'tab-log'],
       done: function () { return state.tour.counts.spending > 0; }
     },
     {
       id: 'sleep', title: 'Add a sleep entry', screen: 'log', screenLabel: 'Log',
-      hint: 'Type a bed and wake time and tap Read entry.',
+      hint: 'Log last night\'s sleep.',
       example: 'slept 11pm to 6:30',
       highlight: ['log-input', 'log-submit', 'tab-log'],
       done: function () { return state.tour.counts.sleep > 0; }
     },
     {
       id: 'undo', title: 'Undo one entry', screen: 'log', screenLabel: 'Log',
-      hint: 'Save any entry, then tap Undo on the Saved card. Undo removes exactly that row.',
+      hint: 'Save an entry, then tap Undo. Only that entry is removed.',
       example: 'lunch RM 4',
       highlight: ['log-input', 'log-submit', 'log-undo', 'tab-log'],
       done: function () { return state.tour.counts.undo > 0; }
     },
     {
       id: 'fix', title: 'Fix an uncertain entry', screen: 'log', screenLabel: 'Log',
-      hint: 'Type the example. It opens the confirm card; check the fields and tap Save.',
+      hint: 'When Waypoint isn\'t sure, it asks before saving. Check the fields and tap Save.',
       example: 'bus 3',
       highlight: ['log-input', 'log-submit', 'tab-log'],
       done: function () { return state.tour.counts.fixed > 0; }
     },
     {
       id: 'plan', title: 'Make a plan (goal + steps)', screen: 'route', screenLabel: 'Route',
-      hint: 'Open Route and add a small step to the goal. A plan is a goal with at least one step.',
+      hint: 'On Route, add a small step to your goal.',
       example: 'Add first step',
       highlight: ['plan-add', 'tab-route'],
       done: function () { return state.tour.counts.plan > 0; }
     },
     {
       id: 'review', title: 'Make a weekly review', screen: 'coach', screenLabel: 'Coach',
-      hint: 'Open Coach, tap "Your log" to open Review, then tap Use this.',
+      hint: 'On Coach, tap Your log, then Use this.',
       example: 'Your log, this week',
       highlight: ['coach-log-link', 'tab-coach'],
       done: function () { return state.tour.counts.review > 0; }
     },
     {
       id: 'ai', title: 'See where AI is set up', screen: 'privacy', screenLabel: 'Settings',
-      hint: 'Open Settings from Today, then tap Turn AI on to see the AI screen. AI actions say "Only in the Android app".',
+      hint: 'In settings, tap Turn AI on. AI runs only in the Android app.',
       example: 'Turn AI on',
       highlight: ['privacy-ai'],
       done: function () { return state.tour.counts.ai > 0; }
     },
     {
       id: 'backup', title: 'See where backup is set up', screen: 'privacy', screenLabel: 'Settings',
-      hint: 'Back in Your data, tap Set up backup to see the Backup screen.',
+      hint: 'In Your data, tap Set up backup.',
       example: 'Set up backup',
       highlight: ['privacy-backup'],
       done: function () { return state.tour.counts.backup > 0; }
@@ -350,65 +350,53 @@
     if (!el) return;
     var tour = state.tour;
     var active = tour.active;
-    var complete = active && tour.step >= TOUR_STEPS.length;
+    var total = TOUR_STEPS.length;
+    var complete = active && tour.step >= total;
     var step = currentTourStep();
-    var items = TOUR_STEPS.map(function (s, i) {
-      var done = active ? i < tour.step : s.done();
-      var current = active && i === tour.step;
-      return '<li class="step-item' + (done ? ' done' : '') + (current ? ' current' : '') + '">' +
-        '<span class="step-dot" aria-hidden="true">' + (done ? '✓' : (i + 1)) + '</span>' +
-        '<span class="step-name">' + e(s.title) + '</span>' +
-        '<span class="sr-only">' + (done ? 'done' : (current ? 'current' : 'not yet')) + '</span></li>';
-    }).join('');
-    var detail = '';
+    var guide;
     if (!active) {
-      detail = '<div class="step-detail"><p class="detail-kicker">Free use</p><p>Explore any screen. Entries, plan and review still save in this browser. Resume or restart the tour when ready.</p></div>';
+      guide = '<h2>Explore freely</h2>' +
+        '<p>Tap around the phone. What you add stays in this browser.</p>' +
+        '<button type="button" class="btn primary" data-action="tour-free">Resume the tour</button>';
     } else if (complete) {
-      detail = '<div class="step-detail"><p class="detail-kicker">Walkthrough complete</p><p>You added all four entry types, undid one, fixed an uncertain entry, made a plan and a weekly review, and found the AI and backup screens.</p></div>';
-    } else if (step) {
-      detail = '<div class="step-detail">' +
-        '<p class="detail-kicker">Step ' + (tour.step + 1) + ' of ' + TOUR_STEPS.length + '</p>' +
-        '<h3>' + e(step.title) + '</h3>' +
+      guide = '<div class="guide-bar" aria-hidden="true"><span style="width:100%"></span></div>' +
+        '<h2>That\'s Waypoint.</h2>' +
+        '<p>Logging, undo, plans, review, AI and backup: you\'ve tried them all.</p>' +
+        '<a class="btn primary" href="https://github.com/khoryz666/waypoint/releases/latest">Download for Android</a>' +
+        '<div class="guide-nav"><button type="button" class="link-btn" data-action="tour-restart">Start over</button>' +
+        '<button type="button" class="link-btn" data-action="tour-free">Explore freely</button></div>';
+    } else {
+      var typing = step.screen === 'log';
+      guide = '<div class="guide-meta"><span>Step ' + (tour.step + 1) + ' of ' + total + '</span></div>' +
+        '<div class="guide-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + tour.step + '">' +
+        '<span style="width:' + Math.round(tour.step / total * 100) + '%"></span></div>' +
+        '<h2>' + e(step.title) + '</h2>' +
         '<p>' + e(step.hint) + '</p>' +
-        '<p class="example-line">Try: <code>' + e(step.example) + '</code></p>' +
-        '<button type="button" class="btn outline small" data-action="tour-go">Open ' + e(step.screenLabel) + '</button>' +
-        '</div>';
+        (typing ? '<code>' + e(step.example) + '</code>' : '') +
+        '<button type="button" class="btn primary" data-action="tour-go">' + (typing ? 'Type it for me' : 'Open ' + e(step.screenLabel)) + '</button>' +
+        '<div class="guide-nav">' +
+        '<button type="button" class="link-btn" data-action="tour-back"' + (tour.step > 0 ? '' : ' disabled') + '>← Back</button>' +
+        '<button type="button" class="link-btn" data-action="tour-skip">Skip →</button></div>';
     }
-    var navButtons = '<div class="tour-buttons">' +
-      '<button type="button" class="btn outline small" data-action="tour-back"' + (active && tour.step > 0 ? '' : ' disabled') + '>Back</button>' +
-      '<button type="button" class="btn outline small" data-action="tour-skip"' + (active && !complete ? '' : ' disabled') + '>Skip</button>' +
-      '<button type="button" class="btn outline small" data-action="tour-restart">Restart</button>' +
-      '<button type="button" class="btn ' + (active ? 'outline' : 'primary') + ' small" data-action="tour-free">' + (active ? 'Free use' : 'Resume tour') + '</button>' +
-      '</div>';
     var checkinOff = !state.settings.nudges.eveningCheckIn;
     el.innerHTML =
-      '<div class="panel-head"><p class="eyebrow">Guided walkthrough</p>' +
-      '<h2>Learn Waypoint by using it</h2>' +
-      '<p class="panel-note">This is a web copy of the Android app, not the app itself. Data stays in this browser.</p></div>' +
-      '<ol class="step-list">' + items + '</ol>' + detail + navButtons +
-      '<div class="panel-section">' +
-      '<p class="eyebrow">Data</p>' +
-      '<div class="tour-buttons">' +
-      '<button type="button" class="btn outline small" data-action="load-sample">Load sample data</button>' +
-      '<button type="button" class="btn outline small" data-action="reset-data">Reset</button>' +
-      '</div>' +
-      (state.sample ? '<p class="sample-note">Sample data loaded: the small-game story from the wireframes.</p>' : '<p class="sample-note">Starts empty.</p>') +
-      '</div>' +
-      '<div class="panel-section">' +
-      '<p class="eyebrow">Twin controls</p>' +
-      '<p class="panel-note">Screens that open from Android notifications or first run are reachable here in the web copy.</p>' +
-      '<div class="tour-buttons">' +
-      '<button type="button" class="btn outline small" data-action="open-first-run">First run</button>' +
-      '<button type="button" class="btn outline small" data-action="open-pause"' + (checkinOff ? ' disabled title="Evening check-in is off in Nudges"' : '') + '>Pause check-in</button>' +
-      '<button type="button" class="btn outline small" data-action="open-today">Open Today</button>' +
-      '</div>' +
-      '<label class="check-line"><input type="checkbox" data-change="previewError"' + (ui.previewError ? ' checked' : '') + '> Show error states</label>' +
-      '<label class="check-line">Hard day region ' +
-      '<select data-change="profile.region" aria-label="Hard day region">' +
+      '<section class="guide" aria-live="polite">' + guide + '</section>' +
+      '<details class="options"' + (ui.optionsOpen ? ' open' : '') + '><summary>Options</summary><div class="options-body">' +
+      '<button type="button" class="chip" data-action="load-sample">Load sample data</button>' +
+      '<button type="button" class="chip" data-action="reset-data">Clear everything</button>' +
+      '<button type="button" class="chip" data-action="open-first-run">First run</button>' +
+      '<button type="button" class="chip" data-action="open-pause"' + (checkinOff ? ' disabled title="Evening check-in is off in Nudges"' : '') + '>Evening check-in</button>' +
+      (active && !complete ? '<button type="button" class="chip" data-action="tour-free">Exit tour</button>' +
+        '<button type="button" class="chip" data-action="tour-restart">Restart tour</button>' : '') +
+      '<label class="opt-line">Show error states <input type="checkbox" data-change="previewError"' + (ui.previewError ? ' checked' : '') + '></label>' +
+      '<label class="opt-line">Hard day region ' +
+      '<select data-change="profile.region">' +
       '<option value="MY"' + (state.profile.region === 'MY' ? ' selected' : '') + '>Malaysia</option>' +
       '<option value="OTHER"' + (state.profile.region !== 'MY' ? ' selected' : '') + '>Other</option>' +
       '</select></label>' +
-      '</div>';
+      '</div></details>';
+    var det = el.querySelector('.options');
+    det.addEventListener('toggle', function () { ui.optionsOpen = det.open; });
   }
 
   /* ---------- main render ---------- */
@@ -2063,6 +2051,7 @@
     }
     if (action === 'tour-go') {
       var ts = currentTourStep();
+      if (ts && ts.screen === 'log') { ui.logInput = ts.example; ui.logError = null; }
       if (ts) go(ts.screen);
       return;
     }
@@ -2126,12 +2115,6 @@
     if (action === 'open-pause') {
       if (!state.settings.nudges.eveningCheckIn) return;
       go('pause');
-      return;
-    }
-    if (action === 'open-today') {
-      if (!state.onboarded) state.onboarded = true;
-      save();
-      go('today');
       return;
     }
 
