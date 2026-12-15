@@ -167,7 +167,7 @@ fun localReviewDraft(
     val worked = when {
         backedByLog && summary.stepsDone > 0 ->
             lang.t(
-                "You finished ${summary.stepsDone} of ${summary.stepsPlanned} steps.",
+                "You finished ${summary.stepsDone} of ${summary.stepsPlanned} ${if (summary.stepsPlanned == 1) "step" else "steps"}.",
             )
         backedByLog -> lang.t("You logged ${summary.entries} entries.")
         else -> lang.t("No log entries back this week up.")
