@@ -77,7 +77,7 @@ def flow():
     proof = p.box('Add proof', C[5], R[0], color=BLUE)
     for a, b in [(welcome, goal), (goal, steps), (steps, today), (today, focus), (focus, proof)]:
         p.edge(a, b, ports='exitX=1;exitY=0.5;entryX=0;entryY=0.5;')
-    p.edge(proof, today, 'done, next step', 'exitX=0.5;exitY=0;entryX=0.5;entryY=0;', [(C[5] + 80, R[0] - 30), (C[3] + 80, R[0] - 30)])
+    p.edge(proof, today, 'done, next step tomorrow', 'exitX=0.5;exitY=0;entryX=0.5;entryY=0;', [(C[5] + 80, R[0] - 30), (C[3] + 80, R[0] - 30)])
 
     log = p.box('Log an entry', C[1], R[1], color=PURPLE)
     clear = p.box('Clear?', C[1] + 20, R[2] - 10, 120, 76, PURPLE, 'rhombus;')
@@ -87,6 +87,8 @@ def flow():
     route = p.box('Route\nedit or split steps', C[3], R[1], color=BLUE)
     coach = p.box('Coach', C[4], R[1], color=GREEN)
     review = p.box('Weekly review', C[4], R[2], color=GREEN)
+    hard = p.box('Hard day\nrest, step moves on', C[4], R[3], color=GREEN)
+    life = p.box('Life\nsleep and spending', C[5], R[1], color=SKY)
 
     mid = R[0] + 56 + 40
     p.edge(today, log, 'Log', 'exitX=0.25;exitY=1;entryX=0.5;entryY=0;', [(C[3] + 40, mid), (C[1] + 80, mid)])
@@ -98,6 +100,8 @@ def flow():
     p.edge(card, saved, 'Save', 'exitX=1;exitY=0.5;entryX=0.5;entryY=1;', [(C[2] + 80, R[3] + 28)])
     p.edge(ai, card, '', 'exitX=1;exitY=0.5;entryX=0;entryY=0.5;', dashed=True)
     p.edge(coach, review, '', 'exitX=0.5;exitY=1;entryX=0.5;entryY=0;')
+    p.edge(coach, hard, '', 'exitX=1;exitY=0.5;entryX=1;entryY=0.5;', [(C[4] + 180, R[1] + 28), (C[4] + 180, R[3] + 28)])
+    p.edge(today, life, '', 'exitX=0.9;exitY=1;entryX=0.5;entryY=0;', [(C[3] + 144, mid - 16), (C[5] + 80, mid - 16)])
     p.write(os.path.join(OUT, 'waypoint-flow.drawio'))
 
 
