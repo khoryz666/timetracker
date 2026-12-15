@@ -30,7 +30,16 @@ class WeekSummaryRepository(
             balance = db.balance().live(),
             now = clock.now(),
         )
-        return buildWeekSummary(input, clock)
+        val summary = buildWeekSummary(input, clock)
+        if (summary.entries > 0) return summary
+        // New local entry types live in sessions, sleep_records and balance_events rather than
+        // logs; count those Room rows as evidence so Coach and Review do not say "too little".
+        val evidence = buildList {
+            input.sessions.forEach { add(it.id) }
+            input.sleep.forEach { add(it.id) }
+            input.balance.filter { it.deletedAt == null && it.occurredAt >= range.start && it.occurredAt < range.end }.forEach { add(it.id) }
+        }
+        return if (evidence.isEmpty()) summary else summary.copy(entries = evidence.size, logIds = evidence)
     }
 
     /** The current week for the profile's week start. */
