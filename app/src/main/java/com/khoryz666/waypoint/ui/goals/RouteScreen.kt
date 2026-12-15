@@ -207,19 +207,25 @@ fun RouteScreen(
                                     )
                                 } else {
                                     val ordered = units.sortedBy { it.order }
+                                    // One step a day: once a step is done today, the next one waits for tomorrow, as on Today.
+                                    val doneToday = units.any { u -> isStepDone(u) && u.doneAt?.let { c.clock.dateOf(it) } == today }
                                     Column(Modifier.padding(top = 8.dp)) {
                                         ordered.forEachIndexed { index, unit ->
                                             RouteStepRow(
                                                 unit = unit,
                                                 isCurrent = unit.id == current?.id,
                                                 isLast = index == ordered.lastIndex,
-                                                timing = stepTimingLabel(
-                                                    unit = unit,
-                                                    isCurrent = unit.id == current?.id,
-                                                    today = today,
-                                                    doneDate = unit.doneAt?.let { c.clock.dateOf(it) },
-                                                    lang = lang,
-                                                ),
+                                                timing = if (unit.id == current?.id && doneToday) {
+                                                    lang.t("Tomorrow")
+                                                } else {
+                                                    stepTimingLabel(
+                                                        unit = unit,
+                                                        isCurrent = unit.id == current?.id,
+                                                        today = today,
+                                                        doneDate = unit.doneAt?.let { c.clock.dateOf(it) },
+                                                        lang = lang,
+                                                    )
+                                                },
                                                 onClick = { editingId = unit.id },
                                             )
                                         }
