@@ -13,11 +13,17 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.khoryz666.waypoint.R
 import com.khoryz666.waypoint.domain.formatMoney
+import com.khoryz666.waypoint.domain.parseHm
 import com.khoryz666.waypoint.ui.design.WpEmpty
 import com.khoryz666.waypoint.ui.design.WpError
 import com.khoryz666.waypoint.ui.design.WpHairline
@@ -48,6 +55,7 @@ fun LifeScreen(
 ) {
     val state by vm.state.collectAsState()
     val lang = uiLang()
+    var edit by remember { mutableStateOf(false) }
     val locale = LocalConfiguration.current.locales[0]
 
     Column(
@@ -126,7 +134,57 @@ fun LifeScreen(
         }
 
         WpOutlineButton(stringResource(R.string.a_life_add_entry), onClick = onLog)
+        WpOutlineButton(stringResource(R.string.extra_edit_targets), onClick = { edit = true })
     }
+    if (edit) {
+        EditTargetsDialog(state, lang, onDismiss = { edit = false }) { sMin, sMax, budget, name, savings ->
+            vm.updateTargets(sMin, sMax, budget, name, savings)
+            edit = false
+        }
+    }
+}
+
+@Composable
+private fun EditTargetsDialog(
+    state: LifeState,
+    lang: com.khoryz666.waypoint.domain.Lang,
+    onDismiss: () -> Unit,
+    onSave: (Int, Int, Long?, String?, Long?) -> Unit,
+) {
+    var sleepMin by remember { mutableStateOf("%d:%02d".format(state.targetMin / 60, state.targetMin % 60)) }
+    var sleepMax by remember { mutableStateOf("%d:%02d".format(state.targetMaxMin / 60, state.targetMaxMin % 60)) }
+    var budget by remember { mutableStateOf(state.monthBudgetMinor?.let { (it / 100.0).toString() } ?: "") }
+    var savingsName by remember { mutableStateOf(state.savingsName.orEmpty()) }
+    var savingsAmount by remember { mutableStateOf(state.savingsGoalMinor?.let { (it / 100.0).toString() } ?: "") }
+    var bad by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.extra_edit_targets)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(sleepMin, { sleepMin = it }, label = { Text(stringResource(R.string.extra_sleep_min)) }, singleLine = true)
+                OutlinedTextField(sleepMax, { sleepMax = it }, label = { Text(stringResource(R.string.extra_sleep_max)) }, singleLine = true)
+                OutlinedTextField(budget, { budget = it }, label = { Text(stringResource(R.string.extra_month_budget)) }, singleLine = true)
+                OutlinedTextField(savingsName, { savingsName = it }, label = { Text(stringResource(R.string.extra_savings_name)) }, singleLine = true)
+                OutlinedTextField(savingsAmount, { savingsAmount = it }, label = { Text(stringResource(R.string.extra_savings_amount)) }, singleLine = true)
+                if (bad) Text(stringResource(R.string.extra_bad_number), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val mn = parseHm(sleepMin)
+                val mx = parseHm(sleepMax)
+                val b = budget.trim().let { if (it.isEmpty()) null else it.toDoubleOrNull()?.let { d -> (d * 100).toLong().takeIf { v -> v > 0 } } }
+                val sv = savingsAmount.trim().let { if (it.isEmpty()) null else it.toDoubleOrNull()?.let { d -> (d * 100).toLong().takeIf { v -> v > 0 } } }
+                if (mn == null || mx == null || (budget.isNotBlank() && b == null) || (savingsAmount.isNotBlank() && sv == null)) {
+                    bad = true
+                } else {
+                    onSave(mn, mx, b, savingsName, sv)
+                }
+            }) { Text(stringResource(R.string.extra_save)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.extra_cancel)) } },
+    )
 }
 
 @Composable

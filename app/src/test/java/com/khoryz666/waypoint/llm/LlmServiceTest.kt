@@ -31,8 +31,9 @@ class LlmServiceTest {
            "usage":{"prompt_cache_hit_tokens":1000000,"prompt_cache_miss_tokens":0,"completion_tokens":1000000}}""",
     )
 
-    private fun kotlinx.coroutines.test.TestScope.service(): LlmService {
+    private suspend fun kotlinx.coroutines.test.TestScope.service(): LlmService {
         val settings = testSettings(backgroundScope, tmp.root)
+        settings.update { it.copy(aiEnabled = true, aiAgeConfirmed = true) }
         val client = DeepSeekClient({ "sk" }, server.url("").toString().trimEnd('/'), backoffMs = 1)
         return LlmService(client, prompts, settings, usage, clock)
     }
@@ -70,6 +71,7 @@ class LlmServiceTest {
     @Test
     fun `402 flags the settings so the queue pauses, success clears it`() = runTest {
         val settings = testSettings(backgroundScope, tmp.root)
+        settings.update { it.copy(aiEnabled = true, aiAgeConfirmed = true) }
         settings.setApiKey("sk")
         val s = LlmService(DeepSeekClient({ "sk" }, server.url("").toString().trimEnd('/'), backoffMs = 1), prompts, settings, usage, clock)
         server.enqueue(MockResponse().setResponseCode(402))
@@ -83,9 +85,18 @@ class LlmServiceTest {
     @Test
     fun `no key fails the call without flagging the key as invalid`() = runTest {
         val settings = testSettings(backgroundScope, tmp.root)
+        settings.update { it.copy(aiEnabled = true, aiAgeConfirmed = true) }
         val s = LlmService(DeepSeekClient({ null }, server.url("").toString().trimEnd('/'), backoffMs = 1), prompts, settings, usage, clock)
         assertTrue(runCatching { s.text("commit_summary", listOf(Part.Text("x")), 200) }.exceptionOrNull() is ApiException.NoKey)
         assertEquals(null, settings.settings.first().apiProblem)
         assertEquals(0, server.requestCount)
     }
+    @Test
+    fun `AI off refuses without calling the server`() = runTest {
+        val settings = testSettings(backgroundScope, tmp.root)
+        val s = LlmService(DeepSeekClient({ "sk" }, server.url("").toString().trimEnd('/'), backoffMs = 1), prompts, settings, usage, clock)
+        assertTrue(runCatching { s.text("commit_summary", listOf(Part.Text("x")), 200) }.exceptionOrNull() is ApiException.NoKey)
+        assertEquals(0, server.requestCount)
+    }
+
 }

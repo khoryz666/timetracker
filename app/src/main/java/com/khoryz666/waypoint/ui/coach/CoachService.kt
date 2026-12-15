@@ -11,7 +11,7 @@ import com.khoryz666.waypoint.domain.CoachQuestion
 import com.khoryz666.waypoint.domain.CoachReply
 import com.khoryz666.waypoint.domain.CoachRole
 import com.khoryz666.waypoint.domain.CoachSuggestion
-import com.khoryz666.waypoint.domain.DistressCheck
+import com.khoryz666.waypoint.domain.CareGate
 import com.khoryz666.waypoint.domain.Lang
 import com.khoryz666.waypoint.domain.ReviewSource
 import com.khoryz666.waypoint.domain.RoomSummary
@@ -160,7 +160,7 @@ class CoachService(
                 createdAt = nextAt(),
             ),
         )
-        if (DistressCheck.matches(clean)) return CoachTurn(hardDay = true)
+        if (CareGate.shouldOpenHardDay(clean)) return CoachTurn(hardDay = true)
 
         val summary = weeks.currentWeek()
         val aiOn = s.aiEnabled && s.hasApiKey

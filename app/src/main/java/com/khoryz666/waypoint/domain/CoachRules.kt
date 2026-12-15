@@ -192,7 +192,8 @@ fun localCoachReply(
         body += if (shortNight) lang.t("You missed $day after a short night.", "你在 $day 没做完，前一晚睡得少。")
         else lang.t("You missed $day.", "你在 $day 没做完。")
     } else if (behind) {
-        body += lang.t("${summary.stepsPlanned - summary.stepsDone} planned steps are still open.", "还有 ${summary.stepsPlanned - summary.stepsDone} 个计划步骤没做。")
+        val open = summary.stepsPlanned - summary.stepsDone
+        body += lang.t("$open planned ${if (open == 1) "step is" else "steps are"} still open.", "还有 $open 个计划步骤没做。")
     }
 
     return CoachReply(

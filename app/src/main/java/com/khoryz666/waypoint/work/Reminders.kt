@@ -39,10 +39,8 @@ enum class Reminder {
 /** Fires one [Reminder] and schedules its next occurrence. */
 class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        val c = applicationContext.appContainer
-        val reminder = inputData.getString(KEY)?.let { runCatching { Reminder.valueOf(it) }.getOrNull() } ?: return Result.success()
-        if (c.settings.current().onboarded) runCatching { fire(c, reminder) }
-        schedule(applicationContext, c, reminder)
+        // Retired in 4.0.0: old jobs that survive an upgrade must neither notify nor reschedule.
+        cancelAll(applicationContext)
         return Result.success()
     }
 
@@ -69,8 +67,14 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
     companion object {
         private const val KEY = "reminder"
 
+        /** Legacy reminders are retired; every nudge is listed on 14-Nudges (rule 9). */
         suspend fun scheduleAll(context: Context, c: AppContainer) {
-            Reminder.entries.forEach { schedule(context, c, it) }
+            cancelAll(context)
+        }
+
+        fun cancelAll(context: Context) {
+            val wm = WorkManager.getInstance(context)
+            Reminder.entries.forEach { wm.cancelUniqueWork("reminder-${it.name}") }
         }
 
         private suspend fun schedule(context: Context, c: AppContainer, reminder: Reminder) {

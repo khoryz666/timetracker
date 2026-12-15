@@ -8,7 +8,7 @@ v2 (`timer`) history is in git before the `feat/waypoint-v3` branch.
 
 ## [4.0.0] - 2026-12-15
 
-The offline-first redesign. Every feature works with no AI key and no network.
+The offline-first redesign. Every feature except Drive backup works with no AI key and no network.
 
 - New look from the approved wireframes: Instrument Sans, ink and accent tokens, five tabs
   (Today, Route, Log, Coach, Life), welcome flow that turns a wish into a goal with small

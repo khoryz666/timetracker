@@ -3,4 +3,13 @@
     <string name="extra_more_settings">更多设置</string>
     <string name="extra_end_of_day">结束今天</string>
     <string name="extra_weekly_review">每周复盘</string>
+    <string name="extra_edit_targets">编辑目标</string>
+    <string name="extra_sleep_min">睡眠下限 (h:mm)</string>
+    <string name="extra_sleep_max">睡眠上限 (h:mm)</string>
+    <string name="extra_month_budget">每月支出上限</string>
+    <string name="extra_savings_name">储蓄名称</string>
+    <string name="extra_savings_amount">储蓄目标</string>
+    <string name="extra_bad_number">请填数字，如 8:00 或 42.50。</string>
+    <string name="extra_save">保存</string>
+    <string name="extra_cancel">取消</string>
 </resources>

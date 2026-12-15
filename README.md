@@ -86,7 +86,7 @@ A night is stored under its wake date. Logging the same wake date again replaces
 - **Proof:** choose Photo, Camera, File, Link or Line and add one, or add none. **Done for today** marks the step done and shows the next step under **Tomorrow**. Proof files stay in app-private storage.
 - **Recall:** open from Route. Review due steps from memory and grade Solid, Partly or Weak, or Skip.
 - **Coach:** without AI the screen shows on-device findings and three questions (Am I on track?, What got in the way?, What should I change?). A reply links **Your log, …** to Review and can show **Try this** with **Add it** (applies the step change) or **I disagree** (recorded and not repeated). With AI on and a key saved, type in **Ask or push back**; the reply is worded from the week summary and checked for invented numbers. Errors fall back to the local reply.
-- **Weekly review:** open from a Coach reply's **Your log, …** row or the weekly review reminder. The table shows each day's Day, Step, Focus and Slept, with Done, Missed or Free and week totals. Fill or edit **What worked**, **What got in the way** and **This week**.
+- **Weekly review:** open from the **Weekly review** link at the bottom of Coach, or a Coach reply's **Your log, …** row. The table shows each day's Day, Step, Focus and Slept, with Done, Missed or Free and week totals. Fill or edit **What worked**, **What got in the way** and **This week**. On **Life**, **Edit targets** changes the sleep target, monthly spending limit and savings goal.
   - Without AI the review is labelled **Written on this phone · date**; with AI it is **DeepSeek AI · date**. Both are generated from Room and editable before saving; AI drafts are checked for invented numbers.
   - **Edit** opens the fields; **Cancel** in edit mode reverts them. **Use this** saves to Room and returns to Today. Reopening the review loads the saved text.
   - Too little data shows **Too little in your log this week to write a review.** and invents nothing.
@@ -101,7 +101,7 @@ AI is off until you turn it on. Everything else works without it.
 
 - The key field is masked. After saving, the screen shows only the last four characters: **Key saved. Ends in XXXX.**
 - The key is encrypted on the phone with an Android Keystore key (AES-256-GCM). It is not in logs, backups, exports or Android auto-backup.
-- The model shown and used is `deepseek-flash`, defined in one place: [`llm/AiClient.kt`](app/src/main/java/com/khoryz666/waypoint/llm/AiClient.kt).
+- The default fast model is `deepseek-flash`; the constant lives in [`llm/AiClient.kt`](app/src/main/java/com/khoryz666/waypoint/llm/AiClient.kt) and the editable model names live in [`data/Settings.kt`](app/src/main/java/com/khoryz666/waypoint/data/Settings.kt).
 - AI is used only for Uncertain/Unparsed entry fallback, Coach replies and the weekly review draft. Entry fallback sends the entry text plus today's date and currency. Coach sends your message and the week summary. Review sends the week summary. Photos, the key and the backup passphrase are not sent. Nothing from AI is saved without your confirmation.
 
 ## Optional Drive backup and restore

@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -88,6 +89,25 @@ class LifeViewModel(private val c: AppContainer) : ViewModel() {
             hasSpending = balance.isNotEmpty(),
         )
     }
+
+    /** Saves sleep target, monthly spending cap and savings goal edited from Life. */
+    fun updateTargets(sleepMin: Int, sleepMax: Int, monthlyBudgetMinor: Long?, savingsName: String?, savingsAmountMinor: Long?) =
+        viewModelScope.launch {
+            c.settings.update { s ->
+                val sleep = s.profile.sleep.copy(
+                    minTotalMin = sleepMin.coerceIn(60, 900),
+                    maxTotalMin = sleepMax.coerceIn(sleepMin.coerceIn(60, 900), 1440),
+                )
+                s.copy(
+                    profile = s.profile.copy(
+                        sleep = sleep,
+                        monthlySpendingMinor = monthlyBudgetMinor,
+                        savingsName = savingsName?.trim()?.takeIf { it.isNotEmpty() },
+                        savings = savingsAmountMinor?.takeIf { it > 0 }?.let { com.khoryz666.waypoint.domain.SavingsGoal(it, s.profile.savings?.by) },
+                    ),
+                )
+            }
+        }
 
     private fun missedNextStep(day: LocalDate, units: List<TrackUnit>): Boolean {
         if (units.any { it.scheduledFor != null }) {

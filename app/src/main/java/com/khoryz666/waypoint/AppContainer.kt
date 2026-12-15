@@ -125,6 +125,7 @@ class AppContainer(context: Context) {
         BackupWorker.scheduleDaily(app)
         com.khoryz666.waypoint.work.CommitSyncWorker.schedule(app)
         // The evening check-in is the only timed nudge; every nudge lives on 14-Nudges (rule 9).
+        com.khoryz666.waypoint.work.ReminderWorker.cancelAll(app)
         scope.launch { com.khoryz666.waypoint.work.CheckInScheduler.scheduleAll(app, this@AppContainer) }
     }
 
