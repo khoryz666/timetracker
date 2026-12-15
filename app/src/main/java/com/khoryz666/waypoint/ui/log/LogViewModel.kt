@@ -58,7 +58,7 @@ data class LogUiState(
     val error: LogError? = null,
     val saved: SavedNotice? = null,
     val busy: Boolean = false,
-    val currency: String = "USD",
+    val currency: String = "MYR",
     val goals: List<String> = emptyList(),
     val today: LocalDate = LocalDate.now(),
     val aiLoading: Boolean = false,

@@ -17,7 +17,7 @@ data class SpendingHistoryState(
     val loading: Boolean = true,
     val loadError: Boolean = false,
     val records: List<BalanceEvent> = emptyList(),
-    val currency: String = "USD",
+    val currency: String = "MYR",
     val opError: HistoryError? = null,
 )
 

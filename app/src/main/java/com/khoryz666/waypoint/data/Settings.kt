@@ -17,7 +17,7 @@ data class UserProfile(
     val language: Lang = Lang.EN,
     val timezoneOverride: ZoneId? = null,
     val weekStart: DayOfWeek = DayOfWeek.MONDAY,
-    val currency: String = "USD",
+    val currency: String = "MYR",
     val sleep: SleepTargets = SleepTargets(),
     val sleepAppHint: String? = null,
     val savings: SavingsGoal? = null,

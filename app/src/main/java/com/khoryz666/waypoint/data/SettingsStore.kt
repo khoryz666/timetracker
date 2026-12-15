@@ -66,7 +66,7 @@ class SettingsStore(private val store: DataStore<Preferences>, private val secre
             language = Lang.of(p[K.language] ?: java.util.Locale.getDefault().toLanguageTag()),
             timezoneOverride = p[K.timezone]?.let { runCatching { ZoneId.of(it) }.getOrNull() },
             weekStart = p[K.weekStart]?.let(DayOfWeek::of) ?: DayOfWeek.MONDAY,
-            currency = p[K.currency] ?: defaultCurrency(),
+            currency = p[K.currency] ?: "MYR",
             sleep = SleepTargets(
                 minTotalMin = p[K.sleepMin] ?: 420,
                 maxTotalMin = p[K.sleepMax] ?: 510,
@@ -174,9 +174,6 @@ class SettingsStore(private val store: DataStore<Preferences>, private val secre
     private fun <T> MutablePreferences.putOrRemove(key: Preferences.Key<T>, value: T?) {
         if (value == null) remove(key) else this[key] = value
     }
-
-    private fun defaultCurrency(): String =
-        runCatching { java.util.Currency.getInstance(java.util.Locale.getDefault()).currencyCode }.getOrDefault("USD")
 
     private object K {
         val onboarded = booleanPreferencesKey("onboarded")
