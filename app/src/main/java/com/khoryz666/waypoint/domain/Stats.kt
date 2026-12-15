@@ -152,7 +152,7 @@ data class KeyLine(val label: String, val value: String, val detail: String)
 data class ReviewSummary(val tracks: List<TrackLine>, val sleep: KeyLine, val money: KeyLine) {
     /** Plain lines for prompts. */
     fun lines(lang: Lang): List<String> =
-        tracks.map { "${it.title} · " + lang.t("time ${it.time} · done ${it.done} · logs ${it.logs}", "时间 ${it.time} · 完成 ${it.done} · 记录 ${it.logs}") } +
+        tracks.map { "${it.title} · " + lang.t("time ${it.time} · done ${it.done} · logs ${it.logs}") } +
             listOf(sleep, money).map { "${it.label} · ${it.value} · ${it.detail}" }
 }
 
@@ -162,14 +162,14 @@ data class ReviewSummary(val tracks: List<TrackLine>, val sleep: KeyLine, val mo
  */
 fun reviewSummary(stats: ReviewStats, previous: ReviewStats?, period: ReviewPeriod, lang: Lang): ReviewSummary {
     val last = when (period) {
-        ReviewPeriod.WEEK -> lang.t("last week", "上周")
-        ReviewPeriod.MONTH -> lang.t("the month before", "上个月")
-        ReviewPeriod.YEAR -> lang.t("the year before", "去年")
+        ReviewPeriod.WEEK -> lang.t("last week")
+        ReviewPeriod.MONTH -> lang.t("the month before")
+        ReviewPeriod.YEAR -> lang.t("the year before")
     }
     val now = when (period) {
-        ReviewPeriod.WEEK -> lang.t("this week", "本周")
-        ReviewPeriod.MONTH -> lang.t("this month", "本月")
-        ReviewPeriod.YEAR -> lang.t("this year", "今年")
+        ReviewPeriod.WEEK -> lang.t("this week")
+        ReviewPeriod.MONTH -> lang.t("this month")
+        ReviewPeriod.YEAR -> lang.t("this year")
     }
     fun count(n: Int) = if (n > 0) n.toString() else DASH
     val tracks = stats.tracks.filter { it.status == TrackStatus.ACTIVE || it.focusMinutes > 0 || it.logs > 0 || it.unitsDone > 0 }.map { t ->
@@ -183,17 +183,17 @@ fun reviewSummary(stats: ReviewStats, previous: ReviewStats?, period: ReviewPeri
     }
     val sl = stats.sleep
     val sleep = KeyLine(
-        label = lang.t("Sleep", "睡眠"),
+        label = lang.t("Sleep"),
         value = sl.averageMin?.let { formatMinutes(it.toLong(), lang) } ?: DASH,
-        detail = if (sl.recorded == 0) lang.t("No nights recorded", "没有记录")
+        detail = if (sl.recorded == 0) lang.t("No nights recorded")
         else listOfNotNull(
-            lang.t("${sl.inRange}/${sl.recorded} nights in range", "${sl.inRange}/${sl.recorded} 晚达标"),
+            lang.t("${sl.inRange}/${sl.recorded} nights in range"),
             previous?.sleep?.averageMin?.let { "$last ${formatMinutes(it.toLong(), lang)}" },
         ).joinToString(SEP),
     )
     val b = stats.balance
     val money = KeyLine(
-        label = lang.t("Money", "钱"),
+        label = lang.t("Money"),
         value = formatMoney(b.endMinor, b.currency),
         detail = listOfNotNull(
             "${formatMoneyDelta(b.netMinor, b.currency)} $now",

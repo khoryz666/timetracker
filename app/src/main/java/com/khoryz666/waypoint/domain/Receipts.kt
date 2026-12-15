@@ -21,63 +21,63 @@ object Receipts {
     /** "Rust book: ch.8 done · 9/20 · this week 3 (last week 1) ↑" */
     fun learning(track: Track, units: List<TrackUnit>, doneNow: List<TrackUnit>, doneThisWeek: Int, doneLastWeek: Int, firstLog: Boolean, lang: Lang): String {
         val parts = mutableListOf<String>()
-        val head = if (doneNow.isEmpty()) track.title else "${track.title}: ${doneNow.joinToString(", ") { it.title }} ${lang.t("done", "完成")}"
+        val head = if (doneNow.isEmpty()) track.title else "${track.title}: ${doneNow.joinToString(", ") { it.title }} ${lang.t("done")}"
         parts += head
         if (units.isNotEmpty()) parts += "${units.count { it.status == UnitStatus.DONE || it.status == UnitStatus.WEAK }}/${units.size}"
-        parts += if (firstLog) lang.t("first record", "第一次记录")
-        else lang.t("this week $doneThisWeek (last week $doneLastWeek) ", "本周 $doneThisWeek 个（上周 $doneLastWeek 个）") + trend(doneThisWeek, doneLastWeek)
+        parts += if (firstLog) lang.t("first record")
+        else lang.t("this week $doneThisWeek (last week $doneLastWeek) ") + trend(doneThisWeek, doneLastWeek)
         return parts.joinToString(SEP)
     }
 
     /** "Focus today 2h 03m · at least: ✓" (no streaks: rule 9). */
     fun focus(focusTodayMs: Long, minimumMet: Boolean?, lang: Lang): String = listOfNotNull(
-        lang.t("Focus today ", "今日专注 ") + formatDuration(focusTodayMs, lang),
-        minimumMet?.let { lang.t("at least: ", "至少: ") + if (it) "✓" else "✗" },
+        lang.t("Focus today ") + formatDuration(focusTodayMs, lang),
+        minimumMet?.let { lang.t("at least: ") + if (it) "✓" else "✗" },
     ).joinToString(SEP)
 
     /** "Balance RM 4,210 · 30 days +RM 620 · RM 5,790 to goal · RM 970/month" */
     fun balance(balance: Long, net7: Long, net30: Long, goal: SavingsProgress?, currency: String, firstEntry: Boolean, lang: Lang): String {
         val locale = Locale.getDefault()
-        val parts = mutableListOf(lang.t("Balance ", "余额 ") + formatMoney(balance, currency, locale))
+        val parts = mutableListOf(lang.t("Balance ") + formatMoney(balance, currency, locale))
         if (firstEntry) {
-            parts += lang.t("first record", "第一次记录")
+            parts += lang.t("first record")
         } else {
-            parts += lang.t("7 days ", "7 天 ") + formatMoneyDelta(net7, currency, locale)
-            parts += lang.t("30 days ", "30 天 ") + formatMoneyDelta(net30, currency, locale)
+            parts += lang.t("7 days ") + formatMoneyDelta(net7, currency, locale)
+            parts += lang.t("30 days ") + formatMoneyDelta(net30, currency, locale)
         }
         if (goal != null) {
-            parts += if (goal.remainingMinor == 0L) lang.t("goal reached", "目标已达成")
-            else lang.t("", "距目标 ") + formatMoney(goal.remainingMinor, currency, locale) + lang.t(" to goal", "") +
-                (goal.requiredPerMonthMinor?.let { lang.t(" · ", "，每月需 ") + formatMoney(it, currency, locale) + lang.t("/month", "") } ?: "")
+            parts += if (goal.remainingMinor == 0L) lang.t("goal reached")
+            else lang.t("") + formatMoney(goal.remainingMinor, currency, locale) + lang.t(" to goal") +
+                (goal.requiredPerMonthMinor?.let { lang.t(" · ") + formatMoney(it, currency, locale) + lang.t("/month") } ?: "")
         }
         return parts.joinToString(SEP)
     }
 
     /** "Sleep 6h 40m · week average 7h 05m · in range 4/6 nights" */
     fun sleep(totalMin: Int, week: SleepWeek, lang: Lang): String = listOfNotNull(
-        lang.t("Sleep ", "睡眠 ") + formatMinutes(totalMin.toLong(), lang),
-        week.averageMin?.let { lang.t("week average ", "本周均值 ") + formatMinutes(it.toLong(), lang) },
-        lang.t("in range ${week.nightsInRange}/${week.recorded} nights", "目标内 ${week.nightsInRange}/${week.recorded} 晚"),
+        lang.t("Sleep ") + formatMinutes(totalMin.toLong(), lang),
+        week.averageMin?.let { lang.t("week average ") + formatMinutes(it.toLong(), lang) },
+        lang.t("in range ${week.nightsInRange}/${week.recorded} nights"),
     ).joinToString(SEP)
 
     /** "3 sessions this week (last week 2) ↑ · Goblet squat best 12 kg × 10 (last week 10 kg × 10)" */
     fun exercise(sessionsThisWeek: Int, sessionsLastWeek: Int, best: List<BestSet>, closest: GoalCriterion?, firstLog: Boolean, lang: Lang): String {
         val parts = mutableListOf<String>()
-        parts += if (firstLog) lang.t("first record", "第一次记录")
-        else lang.t("workouts this week: $sessionsThisWeek (last week $sessionsLastWeek) ", "本周运动 $sessionsThisWeek 次（上周 $sessionsLastWeek 次）") + trend(sessionsThisWeek, sessionsLastWeek)
+        parts += if (firstLog) lang.t("first record")
+        else lang.t("workouts this week: $sessionsThisWeek (last week $sessionsLastWeek) ") + trend(sessionsThisWeek, sessionsLastWeek)
         best.take(3).forEach { b ->
-            parts += "${b.name} ${b.now.describe()}" + (b.lastWeek?.let { lang.t(" (last week ", "（上周 ") + it.describe() + lang.t(")", "）") } ?: "")
+            parts += "${b.name} ${b.now.describe()}" + (b.lastWeek?.let { lang.t(" (last week ") + it.describe() + lang.t(")") } ?: "")
         }
-        closest?.let { parts += lang.t("next checkpoint: ", "下一个检查点: ") + it.label }
+        closest?.let { parts += lang.t("next checkpoint: ") + it.label }
         return parts.joinToString(SEP)
     }
 
     /** "Project today 1h 20m · this week 6h · 3 commits today · milestones 2/7" */
     fun project(track: Track, focusTodayMs: Long, focusWeekMs: Long, commitsToday: Int, milestonesDone: Int, milestones: Int, lang: Lang): String = listOfNotNull(
-        "${track.title} ${lang.t("today", "今天")} ${formatDuration(focusTodayMs, lang)}",
-        lang.t("this week ", "本周 ") + formatDuration(focusWeekMs, lang),
-        lang.t("$commitsToday commits today", "今天 $commitsToday 个 commit").takeIf { track.githubRepos.isNotEmpty() },
-        (lang.t("milestones ", "里程碑 ") + "$milestonesDone/$milestones").takeIf { milestones > 0 },
+        "${track.title} ${lang.t("today")} ${formatDuration(focusTodayMs, lang)}",
+        lang.t("this week ") + formatDuration(focusWeekMs, lang),
+        lang.t("$commitsToday commits today").takeIf { track.githubRepos.isNotEmpty() },
+        (lang.t("milestones ") + "$milestonesDone/$milestones").takeIf { milestones > 0 },
     ).joinToString(SEP)
 }
 

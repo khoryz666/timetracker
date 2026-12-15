@@ -205,7 +205,7 @@ class CoachService(
             CoachMessage(
                 role = CoachRole.COACH,
                 kind = CoachKind.MESSAGE,
-                text = lang.t("Added to your route.", "已加入你的路线。"),
+                text = lang.t("Added to your route."),
                 source = ReviewSource.LOCAL,
                 createdAt = nextAt(),
             ),
@@ -221,7 +221,7 @@ class CoachService(
             CoachMessage(
                 role = CoachRole.USER,
                 kind = CoachKind.DISAGREEMENT,
-                text = lang.t("I disagree", "我不同意"),
+                text = lang.t("I disagree"),
                 source = ReviewSource.LOCAL,
                 createdAt = nextAt(),
             ),
@@ -230,7 +230,7 @@ class CoachService(
             CoachMessage(
                 role = CoachRole.COACH,
                 kind = CoachKind.MESSAGE,
-                text = lang.t("Noted. I won't repeat it.", "记下了。不再重复这一点。"),
+                text = lang.t("Noted. I won't repeat it."),
                 source = ReviewSource.LOCAL,
                 createdAt = nextAt(),
             ),

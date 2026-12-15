@@ -48,7 +48,7 @@ fun defaultSplit(step: TrackUnit, lang: Lang): StepSplit {
         firstAfter = step.after,
         firstPlace = step.place,
         firstMinutes = firstMinutes,
-        secondTitle = lang.t("${step.title} (part 2)", "${step.title}（第 2 部分）"),
+        secondTitle = lang.t("${step.title} (part 2)"),
         secondProof = step.proof,
         secondAfter = step.after,
         secondPlace = step.place,
@@ -82,10 +82,8 @@ fun splitUnit(step: TrackUnit, split: StepSplit): Pair<TrackUnit, TrackUnit> {
     return first to second
 }
 
-/** Dates on goal screens: "10 January" in English, "1月10日" in Chinese. */
-fun formatGoalDate(date: LocalDate, lang: Lang): String =
-    if (lang == Lang.ZH) DateTimeFormatter.ofPattern("M月d日", Locale.SIMPLIFIED_CHINESE).format(date)
-    else DateTimeFormatter.ofPattern("d MMMM", Locale.ENGLISH).format(date)
+/** Dates on goal screens: "10 January". */
+fun formatGoalDate(date: LocalDate, lang: Lang): String = DateTimeFormatter.ofPattern("d MMMM", Locale.ENGLISH).format(date)
 
 /**
  * Timing label under a route step, truthful to Room: Today/Yesterday/Tomorrow, weekday or date.
@@ -101,20 +99,20 @@ fun stepTimingLabel(
     fun relative(date: LocalDate): String {
         val days = ChronoUnit.DAYS.between(today, date)
         return when (days) {
-            0L -> lang.t("Today", "今天")
-            -1L -> lang.t("Yesterday", "昨天")
-            1L -> lang.t("Tomorrow", "明天")
-            in 2..6 -> DateTimeFormatter.ofPattern("EEEE", if (lang == Lang.ZH) Locale.SIMPLIFIED_CHINESE else Locale.ENGLISH).format(date)
+            0L -> lang.t("Today")
+            -1L -> lang.t("Yesterday")
+            1L -> lang.t("Tomorrow")
+            in 2..6 -> DateTimeFormatter.ofPattern("EEEE", Locale.ENGLISH).format(date)
             else -> formatGoalDate(date, lang)
         }
     }
     return when {
-        isStepDone(unit) -> (doneDate ?: unit.scheduledFor)?.let(::relative) ?: lang.t("Done", "已完成")
+        isStepDone(unit) -> (doneDate ?: unit.scheduledFor)?.let(::relative) ?: lang.t("Done")
         isCurrent -> when {
-            unit.scheduledFor == null -> lang.t("Today", "今天")
-            unit.scheduledFor.isBefore(today) -> lang.t("Late", "逾期")
+            unit.scheduledFor == null -> lang.t("Today")
+            unit.scheduledFor.isBefore(today) -> lang.t("Late")
             else -> relative(unit.scheduledFor)
         }
-        else -> unit.scheduledFor?.let(::relative) ?: lang.t("Later", "之后")
+        else -> unit.scheduledFor?.let(::relative) ?: lang.t("Later")
     }
 }

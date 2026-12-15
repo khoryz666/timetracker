@@ -21,7 +21,8 @@ The offline-first redesign. Every feature except Drive backup works with no AI k
   switches and a plain data/privacy screen.
 - Schema v2 keeps every existing goal, step, log, sleep night, balance entry and review.
 - Sleep and spending history open from Life; recall quizzes open from Route.
-- Digital twin in pages/ and operating guide in README with three diagrams.
+- Digital twin in docs/ (served by GitHub Pages) and operating guide in README with three diagrams.
+- English-only UI and website; Chinese translation files and pages removed.
 
 
 ## [3.1.1] - 2026-10-31
@@ -30,7 +31,6 @@ The offline-first redesign. Every feature except Drive backup works with no AI k
 - Simpler setup: no time zone box, steps count from 1, and notifications are asked for after setup.
 - Anything you can fill in says **Set** instead of "None" or "—".
 - A goal's page labels its final status, starting point and deadline.
-- In Chinese, times read as 3小时36分.
 - A cleaner app icon: the whale tail now rises out of the wave.
 - The keyboard no longer pushes the screen up; the input box sits right above it.
 - Dates read naturally everywhere (Oct 31, 2026), and counts read right for one ("To check: 1").
@@ -57,4 +57,4 @@ Waypoint replaces the v2 timer app. It's a new app, so nothing carries over from
 - Foundation tab for sleep and money, with sleep and savings goals.
 - A short weekly review with questions DeepSeek writes from your tracks.
 - Encrypted backup to your own Google Drive.
-- English and Simplified Chinese.
+- English only.

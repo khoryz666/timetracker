@@ -20,4 +20,4 @@ The "log" object has a "type" field and the fields for that type:
 Only use unit ids from the outline you were given. Leave fields you cannot fill as null or empty; never guess numbers.
 
 Example output:
-{"trackId": 3, "confidence": 0.92, "log": {"type": "fundamental", "unitsDone": [41], "unitsStarted": [], "newUnits": [], "usedHint": null, "minutes": null, "notes": "读完 ch8，做了 hashmap 练习"}}
+{"trackId": 3, "confidence": 0.92, "log": {"type": "fundamental", "unitsDone": [41], "unitsStarted": [], "newUnits": [], "usedHint": null, "minutes": null, "notes": "finished ch8, did hashmap exercises"}}

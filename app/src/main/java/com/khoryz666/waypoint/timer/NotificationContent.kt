@@ -31,15 +31,15 @@ data class NotificationContent(
             val byId = tracks.associateBy { it.id }
             val running = status.running
             val title = when {
-                running == null -> lang.t("Timer off", "未计时")
-                else -> byId[running.trackId]?.title ?: lang.t("Focus", "专注")
+                running == null -> lang.t("Timer off")
+                else -> byId[running.trackId]?.title ?: lang.t("Focus")
             }
-            val minimum = status.minimum.takeIf { it.lines.isNotEmpty() }?.let { lang.t("at least: ", "至少: ") + if (it.met) "✓" else "${(it.fraction * 100).toInt()}%" }
-            val text = listOfNotNull(lang.t("Focus ", "专注 ") + formatDuration(status.time.totalFocusMs, lang), minimum).joinToString(" · ")
+            val minimum = status.minimum.takeIf { it.lines.isNotEmpty() }?.let { lang.t("at least: ") + if (it.met) "✓" else "${(it.fraction * 100).toInt()}%" }
+            val text = listOfNotNull(lang.t("Focus ") + formatDuration(status.time.totalFocusMs, lang), minimum).joinToString(" · ")
             val focusTargets = (recentFocus.filter { it in byId && byId.getValue(it).status.name.let { s -> s == "ACTIVE" || s == "PAUSED" } } +
                 status.activeTracks.map { it.id }).distinct().take(3)
             val switches = focusTargets.filter { it != running?.trackId }.map { QuickAction.Switch(it, byId.getValue(it).title) }
-            val actions = listOfNotNull(QuickAction.Stop(lang.t("Stop", "停止")).takeIf { running != null }) + switches
+            val actions = listOfNotNull(QuickAction.Stop(lang.t("Stop")).takeIf { running != null }) + switches
             return NotificationContent(title, text, null, running?.startAt, actions)
         }
     }

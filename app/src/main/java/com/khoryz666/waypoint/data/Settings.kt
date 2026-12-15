@@ -56,7 +56,7 @@ data class Settings(
     val weeklyReviewTime: LocalTime = LocalTime.of(20, 0),
     val waking: WakingHours = WakingHours(),
     val readingRecall: Boolean = false,
-    /** "明天最重要的一件事" from the daily close, shown on Today on [tomorrowTopDate]. */
+    /** "Tomorrow's most important thing" from the daily close, shown on Today on [tomorrowTopDate]. */
     val tomorrowTop: String? = null,
     val tomorrowTopDate: LocalDate? = null,
     val lastNudgeAt: Long? = null,

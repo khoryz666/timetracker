@@ -1,5 +1,5 @@
 ## Profile
 Name: H
 Now: 2026-10-30 Fri 21:15 (Asia/Kuala_Lumpur)
-UI language: zh-CN
+UI language: en
 Sleep app hint: Huawei Health

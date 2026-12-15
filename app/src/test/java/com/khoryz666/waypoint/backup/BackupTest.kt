@@ -34,10 +34,10 @@ class BackupTest {
     @Test
     fun `encrypt then decrypt round-trips, the file starts with the magic`() {
         val key = BackupCrypto.deriveKey("correct horse battery".toCharArray(), iterations = iterations)
-        val sealed = BackupCrypto.seal("hello 你好".toByteArray(), key)
+        val sealed = BackupCrypto.seal("hello world".toByteArray(), key)
         assertArrayEquals("WPB1".toByteArray(), sealed.copyOfRange(0, 4))
         assertArrayEquals(key.salt, sealed.copyOfRange(4, 20))
-        assertEquals("hello 你好", BackupCrypto.open(sealed, "correct horse battery".toCharArray(), iterations).decodeToString())
+        assertEquals("hello world", BackupCrypto.open(sealed, "correct horse battery".toCharArray(), iterations).decodeToString())
     }
 
     @Test

@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="nav_route">路线</string>
-    <string name="nav_log">记录</string>
-    <string name="nav_coach">教练</string>
-</resources>

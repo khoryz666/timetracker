@@ -51,7 +51,7 @@ class BalanceTest {
         assertEquals(MoneyShortcut(BalanceKind.SET, 4_210_00, null), parseMoneyShortcut("=4,210", "MYR"))
         assertEquals(MoneyShortcut(BalanceKind.DELTA, 1200, null), parseMoneyShortcut("+1200", "JPY"))
         assertNull(parseMoneyShortcut("-42.505 too precise", "MYR"))
-        assertNull(parseMoneyShortcut("今天收到 1200 稿费", "CNY"))
+        assertNull(parseMoneyShortcut("received 1200 today", "CNY"))
         assertNull(parseMoneyShortcut("- not a number", "MYR"))
     }
 

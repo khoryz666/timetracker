@@ -46,7 +46,6 @@ import androidx.compose.ui.unit.dp
 import com.khoryz666.waypoint.AppContainer
 import com.khoryz666.waypoint.R
 import com.khoryz666.waypoint.backup.MIN_PASSPHRASE
-import com.khoryz666.waypoint.domain.Lang
 import com.khoryz666.waypoint.domain.ModelPrice
 import com.khoryz666.waypoint.ui.Banner
 import com.khoryz666.waypoint.ui.ChoiceChip
@@ -92,9 +91,6 @@ fun SettingsScreen(vm: SettingsViewModel, c: AppContainer, onBack: () -> Unit, o
             message?.let { item { Banner(it, stringResource(R.string.ok)) { vm.message.value = null } } }
             item {
                 SectionCard(title = stringResource(R.string.profile)) {
-                    LabeledRow(stringResource(R.string.language)) {
-                        ChoiceChip(if (s.profile.language == Lang.ZH) "简体中文" else "English", Lang.entries, { if (it == Lang.ZH) "简体中文" else "English" }, { vm.setLanguage(it, activity) })
-                    }
                     Row(stringResource(R.string.display_name), s.profile.displayName ?: stringResource(R.string.set)) { edit = Edit(it, s.profile.displayName.orEmpty()) { v -> vm.update { st -> st.copy(profile = st.profile.copy(displayName = v.ifBlank { null })) } } }
                     Row(stringResource(R.string.timezone), s.profile.timezoneOverride?.id ?: stringResource(R.string.device_zone, ZoneId.systemDefault().id)) {
                         edit = Edit(it, s.profile.timezoneOverride?.id.orEmpty()) { v -> vm.update { st -> st.copy(profile = st.profile.copy(timezoneOverride = v.trim().takeIf { z -> z.isNotEmpty() }?.let { z -> runCatching { ZoneId.of(z) }.getOrNull() })) } }

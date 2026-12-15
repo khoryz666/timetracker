@@ -5,7 +5,7 @@ When I say "finalize", output only the block below.
 
 Domain: FUNDAMENTAL
 Title: Rust book
-Current status: 读过 1-3 章
+Current status: read ch 1-3
 Additional context: I have the PDF
 Previous stage goal: g
 Previous stage result: f

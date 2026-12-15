@@ -7,38 +7,38 @@ import java.time.LocalDate
 
 class HandoffTest {
     private val paste = """
-        好的，定稿如下：
+        Final plan:
         <<<WAYPOINT_TRACK
         {
           "domain": "FUNDAMENTAL",
           "title": " Rust book ",
-          "initialState": "读过 1-3 章",
-          "goal": "读完 20 章并完成练习",
-          "checkpoints": [{"title": "读完前 10 章", "by": "2027-01-15"}, {"title": "  "}, {"title": "练习过半", "by": "null"}],
+          "initialState": "read chapters 1-3",
+          "goal": "finish 20 chapters and the exercises",
+          "checkpoints": [{"title": "finish first 10 chapters", "by": "2027-01-15"}, {"title": "  "}, {"title": "halfway through exercises", "by": "null"}],
           "targetDate": "2027-03-01",
           "units": [{"title": "Ch 1"}, {"title": "Ch 2"}, {"title": "Ch 1"}, {"title": " "}],
-          "planNotes": "每周 3 章"
+          "planNotes": "3 chapters a week"
         }
         WAYPOINT_TRACK>>>
-        祝你顺利！
+        Good luck!
     """.trimIndent()
 
     @Test
     fun `a well-formed paste parses, trims and de-duplicates`() {
-        val draft = (parseHandoff(paste, Domain.FUNDAMENTAL, Lang.ZH) as HandoffResult.Ok).draft
+        val draft = (parseHandoff(paste, Domain.FUNDAMENTAL, Lang.EN) as HandoffResult.Ok).draft
         assertEquals("Rust book", draft.title)
         assertEquals(listOf("Ch 1", "Ch 2"), draft.units)
-        assertEquals(listOf(GoalCriterion("读完前 10 章", target = "2027-01-15"), GoalCriterion("练习过半")), draft.goalCriteria)
+        assertEquals(listOf(GoalCriterion("finish first 10 chapters", target = "2027-01-15"), GoalCriterion("halfway through exercises")), draft.goalCriteria)
         assertEquals(LocalDate.of(2027, 3, 1), draft.targetDate)
-        assertEquals("每周 3 章", draft.planNotes)
+        assertEquals("3 chapters a week", draft.planNotes)
         assertTrue(draft.warnings.isEmpty())
     }
 
     @Test
     fun `old pastes with goalCriteria still parse`() {
-        val old = "<<<WAYPOINT_TRACK {\"title\": \"x\", \"goal\": \"g\", \"goalCriteria\": [{\"label\": \"20 章\", \"target\": \"20\"}]} WAYPOINT_TRACK>>>"
+        val old = "<<<WAYPOINT_TRACK {\"title\": \"x\", \"goal\": \"g\", \"goalCriteria\": [{\"label\": \"20 chapters\", \"target\": \"20\"}]} WAYPOINT_TRACK>>>"
         val draft = (parseHandoff(old, Domain.READING, Lang.EN) as HandoffResult.Ok).draft
-        assertEquals(listOf(GoalCriterion("20 章", target = "20")), draft.goalCriteria)
+        assertEquals(listOf(GoalCriterion("20 chapters", target = "20")), draft.goalCriteria)
     }
 
     @Test
@@ -59,7 +59,7 @@ class HandoffTest {
     @Test
     fun `units cap at 200 and a placeholder date is left empty`() {
         val units = (1..250).joinToString(",") { "{\"title\": \"P$it\"}" }
-        val json = "<<<WAYPOINT_TRACK {\"title\": \"NC\", \"goal\": \"g\", \"targetDate\": \"YYYY-MM-DD 或 null\", \"units\": [$units]} WAYPOINT_TRACK>>>"
+        val json = "<<<WAYPOINT_TRACK {\"title\": \"NC\", \"goal\": \"g\", \"targetDate\": \"YYYY-MM-DD or null\", \"units\": [$units]} WAYPOINT_TRACK>>>"
         val draft = (parseHandoff(json, Domain.FUNDAMENTAL, Lang.EN) as HandoffResult.Ok).draft
         assertEquals(200, draft.units.size)
         assertEquals(null, draft.targetDate)

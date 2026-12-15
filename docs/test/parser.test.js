@@ -1,5 +1,5 @@
 // Dependency-free Node test for the JS port of LocalEntryParser and DistressCheck.
-// Run from the repo root: node pages/test/parser.test.js
+// Run from the repo root: node docs/test/parser.test.js
 'use strict';
 
 const assert = require('node:assert');

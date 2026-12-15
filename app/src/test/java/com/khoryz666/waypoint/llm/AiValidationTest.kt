@@ -27,7 +27,7 @@ class AiValidationTest {
     fun `numbers that appear in the summary pass`() {
         val prose = "You finished 2 of 5 steps, focused 90 minutes, and spent 9 today."
         assertEquals(AiResult.Ok(prose), checkRoomNumbers(prose, summary))
-        assertEquals(AiResult.Ok("本周完成 2 步，计划 5 步。"), checkRoomNumbers("本周完成 2 步，计划 5 步。", summary))
+        assertEquals(AiResult.Ok("You finished 2 of 5 steps."), checkRoomNumbers("You finished 2 of 5 steps.", summary))
     }
 
     @Test

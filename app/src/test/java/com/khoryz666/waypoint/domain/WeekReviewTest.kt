@@ -96,8 +96,6 @@ class WeekReviewTest {
         assertEquals("7 to 13 December", formatWeekRange(LocalDate.of(2026, 12, 7), LocalDate.of(2026, 12, 13), Lang.EN))
         assertEquals("30 November to 6 December", formatWeekRange(LocalDate.of(2026, 11, 30), LocalDate.of(2026, 12, 6), Lang.EN))
         assertEquals("Mon", shortWeekday(LocalDate.of(2026, 12, 7), Lang.EN))
-        assertEquals("周三", shortWeekday(LocalDate.of(2026, 12, 9), Lang.ZH))
-        assertEquals("12月7日至13日", formatWeekRange(LocalDate.of(2026, 12, 7), LocalDate.of(2026, 12, 13), Lang.ZH))
     }
 
     @Test

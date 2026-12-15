@@ -98,66 +98,44 @@ fun buildWeekSummary(input: WeekSummaryInput, clock: AppClock): RoomSummary {
     )
 }
 
-/** "7 to 13 December" (English) or "12月7日至13日" (Chinese); [to] is inclusive. */
-fun formatWeekRange(from: LocalDate, to: LocalDate, lang: Lang): String = when (lang) {
-    Lang.EN -> {
-        val month = to.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
-        when {
-            from.year == to.year && from.month == to.month -> "${from.dayOfMonth} to ${to.dayOfMonth} $month"
-            from.year == to.year -> "${from.dayOfMonth} ${from.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH)} to ${to.dayOfMonth} $month"
-            else -> "${DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH).format(from)} to ${DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH).format(to)}"
-        }
-    }
-    Lang.ZH -> if (from.month == to.month) {
-        "${from.monthValue}月${from.dayOfMonth}日至${to.dayOfMonth}日"
-    } else {
-        "${from.monthValue}月${from.dayOfMonth}日至${to.monthValue}月${to.dayOfMonth}日"
+/** "7 to 13 December"; [to] is inclusive. */
+fun formatWeekRange(from: LocalDate, to: LocalDate, lang: Lang): String {
+    val month = to.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
+    return when {
+        from.year == to.year && from.month == to.month -> "${from.dayOfMonth} to ${to.dayOfMonth} $month"
+        from.year == to.year -> "${from.dayOfMonth} ${from.month.getDisplayName(TextStyle.FULL, Locale.ENGLISH)} to ${to.dayOfMonth} $month"
+        else -> "${DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH).format(from)} to ${DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH).format(to)}"
     }
 }
 
-/** Short weekday for the review table: Mon..Sun or 周一..周日. */
-fun shortWeekday(date: LocalDate, lang: Lang): String = when (lang) {
-    Lang.EN -> date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
-    Lang.ZH -> "周" + "一二三四五六日"[date.dayOfWeek.value - 1]
-}
+/** Short weekday for the review table: Mon..Sun. */
+fun shortWeekday(date: LocalDate, lang: Lang): String = date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
 
-/** Full weekday for prose: Monday or 星期一. */
-fun longWeekday(date: LocalDate, lang: Lang): String = when (lang) {
-    Lang.EN -> date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
-    Lang.ZH -> "星期" + "一二三四五六日"[date.dayOfWeek.value - 1]
-}
+/** Full weekday for prose: Monday. */
+fun longWeekday(date: LocalDate, lang: Lang): String = date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.ENGLISH)
 
-/** "15 December" or "12月15日". */
-fun formatReviewDate(date: LocalDate, lang: Lang): String = when (lang) {
-    Lang.EN -> DateTimeFormatter.ofPattern("d MMMM", Locale.ENGLISH).format(date)
-    Lang.ZH -> "${date.monthValue}月${date.dayOfMonth}日"
-}
+/** "15 December". */
+fun formatReviewDate(date: LocalDate, lang: Lang): String = DateTimeFormatter.ofPattern("d MMMM", Locale.ENGLISH).format(date)
 
 private val numberWords = listOf(
     "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
     "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty",
 )
 
-/** Big review title: "Four of five" in English, localized count in Chinese. */
-fun reviewHeadline(done: Int, planned: Int, lang: Lang): String = when (lang) {
-    Lang.EN -> when {
-        planned == 0 -> "No steps planned"
-        done in numberWords.indices && planned in numberWords.indices ->
-            numberWords[done].replaceFirstChar(Char::uppercase) + " of " + numberWords[planned]
-        else -> "$done of $planned"
-    }
-    Lang.ZH -> when {
-        planned == 0 -> "未安排步骤"
-        else -> "$planned 步中完成 $done 步"
-    }
+/** Big review title: "Four of five". */
+fun reviewHeadline(done: Int, planned: Int, lang: Lang): String = when {
+    planned == 0 -> "No steps planned"
+    done in numberWords.indices && planned in numberWords.indices ->
+        numberWords[done].replaceFirstChar(Char::uppercase) + " of " + numberWords[planned]
+    else -> "$done of $planned"
 }
 
 /** Wording when a week has too little in Room to judge or summarise. */
 fun thinDataMessage(lang: Lang): String =
-    lang.t("Too little in your log this week yet.", "本周记录还太少。")
+    lang.t("Too little in your log this week yet.")
 
 fun thinReviewMessage(lang: Lang): String =
-    lang.t("Too little in your log this week to write a review.", "本周记录太少，无法生成回顾。")
+    lang.t("Too little in your log this week to write a review.")
 
 /** The local, fixed-rule review draft shown before the user taps Use this. */
 data class ReviewDraft(
@@ -190,28 +168,27 @@ fun localReviewDraft(
         backedByLog && summary.stepsDone > 0 ->
             lang.t(
                 "You finished ${summary.stepsDone} of ${summary.stepsPlanned} steps.",
-                "你完成了 ${summary.stepsPlanned} 步中的 ${summary.stepsDone} 步。",
             )
-        backedByLog -> lang.t("You logged ${summary.entries} entries.", "你记录了 ${summary.entries} 条。")
-        else -> lang.t("No log entries back this week up.", "本周没有记录可作依据。")
+        backedByLog -> lang.t("You logged ${summary.entries} entries.")
+        else -> lang.t("No log entries back this week up.")
     }
     val gotInWay = when {
         missed.isNotEmpty() -> {
             val day = longWeekday(missed.first().date, lang)
             val shortNight = missed.first().sleepMin?.let { it < 420 } == true
-            if (shortNight) lang.t("You missed $day after a short night.", "你在 $day 没做完，前一晚睡得少。")
-            else lang.t("You missed $day.", "你在 $day 没做完。")
+            if (shortNight) lang.t("You missed $day after a short night.")
+            else lang.t("You missed $day.")
         }
         summary.rows.any { it.sleepMin != null && it.sleepMin < 420 } -> {
             val short = summary.rows.first { it.sleepMin != null && it.sleepMin < 420 }
-            lang.t("One short night on ${longWeekday(short.date, lang)}.", "${longWeekday(short.date, lang)} 睡得少。")
+            lang.t("One short night on ${longWeekday(short.date, lang)}.")
         }
-        else -> lang.t("Nothing got in the way.", "没有明显阻碍。")
+        else -> lang.t("Nothing got in the way.")
     }
     val suggestion = generateCoachSuggestion(summary, openUnits, currentStep, today, lang)
     val change = suggestion?.text ?: when {
-        doneRows.isNotEmpty() && summary.stepsDone >= summary.stepsPlanned -> lang.t("Keep the same plan.", "保持现在的计划。")
-        else -> lang.t("Keep the plan and log again next week.", "保持计划，下周继续记录。")
+        doneRows.isNotEmpty() && summary.stepsDone >= summary.stepsPlanned -> lang.t("Keep the same plan.")
+        else -> lang.t("Keep the plan and log again next week.")
     }
     return ReviewDraft(worked, gotInWay, change, thin = false)
 }

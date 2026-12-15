@@ -18,7 +18,7 @@ import com.khoryz666.waypoint.domain.Lang
 enum class Destination { TODAY, INPUT, DAILY_CLOSE, REVIEW, SLEEP_INPUT, SETTINGS }
 
 /**
- * Every notification the app posts: the persistent timer, the "做了什么?" prompt, the idle nudge
+ * Every notification the app posts: the persistent timer, the "What did you do?" prompt, the idle nudge
  * and the reminders (daily close, sleep screenshot, weekly review, backup). Texts follow the
  * profile language; [lang] is read when each one is posted.
  */
@@ -29,10 +29,10 @@ class Notifications(private val context: Context, private val lang: () -> Lang) 
         val l = lang()
         manager.createNotificationChannels(
             listOf(
-                NotificationChannel(TIMER, l.t("Timer", "计时"), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) },
-                NotificationChannel(PROMPTS, l.t("What did you do?", "做了什么?"), NotificationManager.IMPORTANCE_DEFAULT),
-                NotificationChannel(NUDGES, l.t("Nudges", "提醒"), NotificationManager.IMPORTANCE_LOW),
-                NotificationChannel(REMINDERS, l.t("Reminders", "定时提醒"), NotificationManager.IMPORTANCE_DEFAULT),
+                NotificationChannel(TIMER, l.t("Timer"), NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) },
+                NotificationChannel(PROMPTS, l.t("What did you do?"), NotificationManager.IMPORTANCE_DEFAULT),
+                NotificationChannel(NUDGES, l.t("Nudges"), NotificationManager.IMPORTANCE_LOW),
+                NotificationChannel(REMINDERS, l.t("Reminders"), NotificationManager.IMPORTANCE_DEFAULT),
             ),
         )
     }
@@ -91,30 +91,30 @@ class Notifications(private val context: Context, private val lang: () -> Lang) 
             ASK_ID,
             NotificationCompat.Builder(context, PROMPTS)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle(l.t("What did you do?", "做了什么?"))
+                .setContentTitle(l.t("What did you do?"))
                 .setContentText(trackTitle)
                 .setContentIntent(intent)
-                .addAction(0, l.t("Log it", "记录"), intent)
+                .addAction(0, l.t("Log it"), intent)
                 .setAutoCancel(true)
                 .build(),
         )
     }
 
-    fun nudge() = post(NUDGE_ID, NUDGES, lang().t("Nothing logged for 3 hours", "3 小时没有记录"), lang().t("A 25-minute session still counts.", "25 分钟也算数。"), Destination.TODAY)
+    fun nudge() = post(NUDGE_ID, NUDGES, lang().t("Nothing logged for 3 hours"), lang().t("A 25-minute session still counts."), Destination.TODAY)
 
-    fun dailyClose(summary: String) = post(DAILY_ID, REMINDERS, lang().t("Today", "今天"), summary, Destination.DAILY_CLOSE)
+    fun dailyClose(summary: String) = post(DAILY_ID, REMINDERS, lang().t("Today"), summary, Destination.DAILY_CLOSE)
 
-    fun sleepReminder() = post(SLEEP_ID, REMINDERS, lang().t("Share last night's sleep screenshot", "分享昨晚的睡眠截图"), null, Destination.SLEEP_INPUT)
+    fun sleepReminder() = post(SLEEP_ID, REMINDERS, lang().t("Share last night's sleep screenshot"), null, Destination.SLEEP_INPUT)
 
     fun weeklyReview(late: Boolean) = post(
         REVIEW_ID, REMINDERS,
-        if (late) lang().t("Last week isn't reviewed yet", "上周未复盘") else lang().t("Weekly review", "每周复盘"),
-        lang().t("The numbers are filled in; it needs your judgment.", "数字已经填好，只差你的判断。"), Destination.REVIEW,
+        if (late) lang().t("Last week isn't reviewed yet") else lang().t("Weekly review"),
+        lang().t("The numbers are filled in; it needs your judgment."), Destination.REVIEW,
     )
 
     fun periodReview(title: String) = post(REVIEW_ID + 1, REMINDERS, title, null, Destination.REVIEW)
 
-    fun backupFailed(message: String) = post(BACKUP_ID, REMINDERS, lang().t("Backup failed", "备份失败"), message, Destination.SETTINGS)
+    fun backupFailed(message: String) = post(BACKUP_ID, REMINDERS, lang().t("Backup failed"), message, Destination.SETTINGS)
 
     fun cancelAsk() = manager.cancel(ASK_ID)
 

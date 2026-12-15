@@ -1,47 +1,24 @@
-name: Pages
+name: Twin test
 
 on:
   push:
     branches: [main]
     paths:
-      - 'pages/**'
+      - 'docs/**'
       - 'testdata/**'
   workflow_dispatch:
 
 permissions:
-  contents: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
+  contents: read
 
 jobs:
-  publish:
-    name: Test parser and publish pages/
+  test:
+    name: Test twin parser
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: main
-
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-
       - name: Run shared parser cases
-        run: node pages/test/parser.test.js
-
-      - name: Publish pages/ into docs/twin (served by Pages from /docs)
-        run: |
-          rm -rf docs/twin
-          mkdir -p docs/twin
-          cp -a pages/. docs/twin/
-          if [ -n "$(git status --porcelain docs/twin)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add docs/twin
-            git commit -m "chore: publish digital twin from pages/"
-            git push
-          else
-            echo "docs/twin is already up to date"
-          fi
+        run: node docs/test/parser.test.js

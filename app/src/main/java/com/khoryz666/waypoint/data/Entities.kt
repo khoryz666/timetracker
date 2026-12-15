@@ -49,7 +49,7 @@ data class Track(
     /** Confirmed logs since the summary was last written (spec 8.4: refresh every 10). */
     val logsSinceSummary: Int = 0,
     val githubRepos: List<String> = emptyList(),
-    /** Last HTTP failure of the commit sync, shown as "同步失败" (spec 10.1). Null when fine. */
+    /** Last HTTP failure of the commit sync, shown as "sync failed" (spec 10.1). Null when fine. */
     val syncError: String? = null,
     val lastSyncAt: Long? = null,
     val createdAt: Long,
@@ -98,7 +98,7 @@ data class LogEntry(
     val parseStatus: ParseStatus = ParseStatus.PENDING,
     /** Routing confidence from parse_input; below 0.7 the card asks for the track. */
     val confidence: Double? = null,
-    /** The FOCUS session this log answers ("做了什么?", 5.5). */
+    /** The FOCUS session this log answers ("What did you do?", 5.5). */
     val sessionId: Long? = null,
     val parseError: String? = null,
     val deletedAt: Long? = null,

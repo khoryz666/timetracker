@@ -80,8 +80,7 @@ fun asksProhibitedAdvice(text: String?): Boolean {
 /** Rule 7: the honest answer should not cave when the user asks for reassurance the log lacks. */
 fun wantsVerdict(text: String?): Boolean {
     val t = text?.lowercase().orEmpty()
-    return Regex("""\b(on track|right\?|doing (well|ok|okay)|good week|on pace|ok\?|okay\?)\b""").containsMatchIn(t) ||
-        t.contains("跟上了吗") || t.contains("还好吗") || t.contains("算好吗") || t.contains("对吗")
+    return Regex("""\b(on track|right\?|doing (well|ok|okay)|good week|on pace|ok\?|okay\?)\b""").containsMatchIn(t)
 }
 
 /** Picks one typed step change and avoids repeating a point the user already disagreed with. */
@@ -102,7 +101,7 @@ fun generateCoachSuggestion(
             add(
                 CoachSuggestion(
                     kind = SuggestionKind.SPARE_DAY,
-                    text = lang.t("Keep Saturday as a spare day.", "把周六留作空档。"),
+                    text = lang.t("Keep Saturday as a spare day."),
                     action = CoachAction.SpareDay(saturday),
                 ),
             )
@@ -113,7 +112,7 @@ fun generateCoachSuggestion(
             add(
                 CoachSuggestion(
                     kind = SuggestionKind.MOVE_STEP,
-                    text = lang.t("Move \"${overdue.title}\" to today.", "把“${overdue.title}”移到今天。"),
+                    text = lang.t("Move \"${overdue.title}\" to today."),
                     action = CoachAction.MoveStep(overdue.id, today),
                 ),
             )
@@ -122,7 +121,7 @@ fun generateCoachSuggestion(
             add(
                 CoachSuggestion(
                     kind = SuggestionKind.MAKE_SMALLER,
-                    text = lang.t("Make \"${currentStep.title}\" smaller.", "把“${currentStep.title}”拆小。"),
+                    text = lang.t("Make \"${currentStep.title}\" smaller."),
                     action = CoachAction.MakeSmaller(currentStep.id),
                 ),
             )
@@ -144,17 +143,17 @@ fun localCoachReply(
 ): CoachReply {
     if (asksProhibitedAdvice(userText)) {
         return CoachReply(
-            headline = lang.t("I can't help with that.", "这个我帮不了。"),
-            body = listOf(lang.t("I can't give medical, legal or investment advice.", "我不能给医疗、法律或投资建议。")),
+            headline = lang.t("I can't help with that."),
+            body = listOf(lang.t("I can't give medical, legal or investment advice.")),
             refs = emptyList(),
             suggestion = null,
         )
     }
     if (tooThinForCoach(summary)) {
         val count = summary.entries
-        val detail = if (count > 0) lang.t("Only $count log entry this week.", "本周只有 $count 条记录。") else thinDataMessage(lang)
+        val detail = if (count > 0) lang.t("Only $count log entry this week.") else thinDataMessage(lang)
         return CoachReply(
-            headline = lang.t("Too little to judge.", "还看不清。"),
+            headline = lang.t("Too little to judge."),
             body = listOf(detail),
             refs = summary.logIds,
             suggestion = null,
@@ -164,36 +163,33 @@ fun localCoachReply(
     val behind = summary.stepsPlanned > 0 && summary.stepsDone < summary.stepsPlanned
     val intentAsksVerdict = question == CoachQuestion.ON_TRACK || wantsVerdict(userText)
     val headline = when {
-        behind -> lang.t("Not quite.", "还不算。")
-        intentAsksVerdict && summary.stepsPlanned > 0 -> lang.t("Yes.", "是的。")
-        summary.stepsPlanned > 0 -> lang.t("On track.", "跟上了。")
-        else -> lang.t("This week.", "这周。")
+        behind -> lang.t("Not quite.")
+        intentAsksVerdict && summary.stepsPlanned > 0 -> lang.t("Yes.")
+        summary.stepsPlanned > 0 -> lang.t("On track.")
+        else -> lang.t("This week.")
     }
 
     val backedByLog = summary.logIds.isNotEmpty() && summary.entries > 0
     val body = mutableListOf<String>()
     if (backedByLog && summary.stepsDone > 0) {
-        body += lang.t("${summary.stepsDone} steps done is real work.", "完成 ${summary.stepsDone} 步是实实在在的进展。")
+        body += lang.t("${summary.stepsDone} steps done is real work.")
     }
     val evidence = buildString {
-        append(lang.t(
-            "You finished ${summary.stepsDone} of ${summary.stepsPlanned} steps",
-            "你完成了 ${summary.stepsPlanned} 步中的 ${summary.stepsDone} 步",
-        ))
-        if (summary.focusMin > 0) append(lang.t(", ${formatMinutes(summary.focusMin.toLong(), lang)} focus", "，专注 ${formatMinutes(summary.focusMin.toLong(), lang)}"))
-        summary.sleepAvgMin?.let { append(lang.t(", sleep averaged ${formatMinutes(it.toLong(), lang)}", "，平均睡眠 ${formatMinutes(it.toLong(), lang)}")) }
-        append(if (behind) lang.t(". At that pace the plan finishes late.", "。照这个速度计划会延后。") else ".")
+        append(lang.t("You finished ${summary.stepsDone} of ${summary.stepsPlanned} steps"))
+        if (summary.focusMin > 0) append(lang.t(", ${formatMinutes(summary.focusMin.toLong(), lang)} focus"))
+        summary.sleepAvgMin?.let { append(lang.t(", sleep averaged ${formatMinutes(it.toLong(), lang)}")) }
+        append(if (behind) lang.t(". At that pace the plan finishes late.") else ".")
     }
     body += evidence
     val missed = summary.rows.firstOrNull { it.status == "missed" }
     if (missed != null) {
         val day = longWeekday(missed.date, lang)
         val shortNight = missed.sleepMin != null && missed.sleepMin < 420
-        body += if (shortNight) lang.t("You missed $day after a short night.", "你在 $day 没做完，前一晚睡得少。")
-        else lang.t("You missed $day.", "你在 $day 没做完。")
+        body += if (shortNight) lang.t("You missed $day after a short night.")
+        else lang.t("You missed $day.")
     } else if (behind) {
         val open = summary.stepsPlanned - summary.stepsDone
-        body += lang.t("$open planned ${if (open == 1) "step is" else "steps are"} still open.", "还有 $open 个计划步骤没做。")
+        body += lang.t("$open planned ${if (open == 1) "step is" else "steps are"} still open.")
     }
 
     return CoachReply(

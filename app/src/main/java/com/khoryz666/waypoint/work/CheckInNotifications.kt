@@ -17,7 +17,7 @@ object CheckInNotifications {
         manager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
-                lang.t("Evening check-in", "晚间提醒"),
+                lang.t("Evening check-in"),
                 NotificationManager.IMPORTANCE_DEFAULT,
             ),
         )
@@ -26,9 +26,9 @@ object CheckInNotifications {
             .setContentTitle(title)
             .setContentText(stepTitle)
             .setContentIntent(CheckInIntents.openPause(context, stepId))
-            .addAction(0, lang.t("Start", "开始"), CheckInIntents.action(context, CheckInIntents.ACTION_START, stepId, 201))
-            .addAction(0, lang.t("Tomorrow", "明天"), CheckInIntents.action(context, CheckInIntents.ACTION_TOMORROW, stepId, 202))
-            .addAction(0, lang.t("Not tonight", "今晚不用"), CheckInIntents.action(context, CheckInIntents.ACTION_NOT_TONIGHT, stepId, 203))
+            .addAction(0, lang.t("Start"), CheckInIntents.action(context, CheckInIntents.ACTION_START, stepId, 201))
+            .addAction(0, lang.t("Tomorrow"), CheckInIntents.action(context, CheckInIntents.ACTION_TOMORROW, stepId, 202))
+            .addAction(0, lang.t("Not tonight"), CheckInIntents.action(context, CheckInIntents.ACTION_NOT_TONIGHT, stepId, 203))
             .setAutoCancel(true)
             .build()
         manager.notify(NOTIFICATION_ID, notification)

@@ -59,9 +59,9 @@ fun extractHandoffJson(pasted: String): String? {
 /** Parses and validates a paste (spec 4, validation rules). [chosen] is the domain picked in step 1. */
 fun parseHandoff(pasted: String, chosen: Domain, lang: Lang): HandoffResult {
     val json = extractHandoffJson(pasted)
-        ?: return HandoffResult.Failed(lang.t("Markers $HANDOFF_START … $HANDOFF_END not found", "没找到 $HANDOFF_START … $HANDOFF_END 标记"))
+        ?: return HandoffResult.Failed(lang.t("Markers $HANDOFF_START … $HANDOFF_END not found"))
     val draft = runCatching { WaypointJson.decodeFromString(TrackDraft.serializer(), json) }
-        .getOrElse { return HandoffResult.Failed(lang.t("JSON error: ", "JSON 错误: ") + (it.message?.lineSequence()?.firstOrNull() ?: "")) }
+        .getOrElse { return HandoffResult.Failed(lang.t("JSON error: ") + (it.message?.lineSequence()?.firstOrNull() ?: "")) }
     return validateDraft(draft, chosen, lang)
 }
 
@@ -69,17 +69,17 @@ fun validateDraft(draft: TrackDraft, chosen: Domain, lang: Lang): HandoffResult 
     val warnings = mutableListOf<String>()
     val title = draft.title.trim()
     val goal = draft.goal.trim()
-    if (title.isEmpty()) return HandoffResult.Failed(lang.t("title is empty", "title 为空"))
-    if (goal.isEmpty()) return HandoffResult.Failed(lang.t("goal is empty", "goal 为空"))
+    if (title.isEmpty()) return HandoffResult.Failed(lang.t("title is empty"))
+    if (goal.isEmpty()) return HandoffResult.Failed(lang.t("goal is empty"))
     val pastedDomain = draft.domain?.trim()?.uppercase()
     if (pastedDomain != null && pastedDomain != chosen.name) {
-        warnings += lang.t("Domain $pastedDomain differs from ${chosen.name}; keeping ${chosen.name}", "领域 $pastedDomain 与所选 ${chosen.name} 不一致，保留 ${chosen.name}")
+        warnings += lang.t("Domain $pastedDomain differs from ${chosen.name}; keeping ${chosen.name}")
     }
     val units = draft.units.map { it.title.trim() }.filter { it.isNotEmpty() }.distinct()
-    if (units.size > MAX_UNITS) warnings += lang.t("${units.size} steps, keeping the first $MAX_UNITS", "${units.size} 个步骤，只保留前 $MAX_UNITS 个")
+    if (units.size > MAX_UNITS) warnings += lang.t("${units.size} steps, keeping the first $MAX_UNITS")
     val date = draft.targetDate?.trim()?.takeIf { it.isNotEmpty() && it != "null" }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
     if (draft.targetDate != null && draft.targetDate.trim() !in listOf("", "null") && date == null) {
-        warnings += lang.t("targetDate \"${draft.targetDate}\" isn't YYYY-MM-DD; left empty", "targetDate \"${draft.targetDate}\" 不是 YYYY-MM-DD，已留空")
+        warnings += lang.t("targetDate \"${draft.targetDate}\" isn't YYYY-MM-DD; left empty")
     }
     return HandoffResult.Ok(
         ValidDraft(

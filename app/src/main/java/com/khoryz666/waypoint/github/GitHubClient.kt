@@ -10,7 +10,7 @@ import java.io.IOException
 import java.time.Instant
 import java.util.concurrent.TimeUnit
 
-/** A GitHub call that failed with an HTTP status, shown on the track as "同步失败" (spec 10.1). */
+/** A GitHub call that failed with an HTTP status, shown on the track as "sync failed" (spec 10.1). */
 class GitHubException(val code: Int, message: String) : Exception(message)
 
 data class RemoteCommit(val sha: String, val committedAt: Long, val message: String)

@@ -36,10 +36,10 @@ enum class CommentState { STREAMING, DONE, SKIPPED_BUDGET, NO_API, FAILED }
 /** The feedback shown after a save: the instant receipt, then the comment as it streams in. */
 data class FeedbackCard(val logId: Long, val receipt: String, val comment: String = "", val state: CommentState = CommentState.STREAMING)
 
-/** The "今天做不了" reasons (spec 6.1). */
-enum class SkipReason(val en: String, val zh: String, val restOnly: Boolean = false) {
-    TIRED("tired", "累"), PAIN("pain", "痛", true), NO_TIME("no time", "没时间"), NO_EQUIPMENT("no equipment", "没器材"),
-    NO_POOL("no pool", "没泳池"), ILL("ill", "生病", true),
+/** The "can't today" reasons (spec 6.1). */
+enum class SkipReason(val en: String, val restOnly: Boolean = false) {
+    TIRED("tired"), PAIN("pain", true), NO_TIME("no time"), NO_EQUIPMENT("no equipment"),
+    NO_POOL("no pool"), ILL("ill", true),
 }
 
 /**
@@ -170,7 +170,7 @@ class FeedbackEngine(
      */
     suspend fun exerciseNext(track: Track, reason: SkipReason?, note: String?): ExerciseOutput {
         val lang = settings.current().profile.language
-        val mode = if (reason == null) "mode: next" else "mode: fallback\nReason: ${lang.t(reason.en, reason.zh)}${if (reason.restOnly) " (rest or mobility only, no progression)" else ""}" + (note?.let { "\nUser note: $it" } ?: "")
+        val mode = if (reason == null) "mode: next" else "mode: fallback\nReason: ${lang.t(reason.en)}${if (reason.restOnly) " (rest or mobility only, no progression)" else ""}" + (note?.let { "\nUser note: $it" } ?: "")
         val recent = db.logs().recentConfirmed(track.id, 5)
         val text = context.fit(context.profile(settings.current().profile), { context.track(track, null) }, { context.track(track, null, false) }, recent, mode)
         val out = llm.json("exercise_next", listOf(Part.Text(text)), 500, ExerciseOutput.serializer())
@@ -208,7 +208,7 @@ class FeedbackEngine(
             llm.json("recall_question", listOf(Part.Text(text)), 300, QuestionsOutput.serializer()).questions.take(max)
         } catch (e: Exception) {
             // Without the API, revision still works with a plain question and self-grading.
-            if (source == RecallSource.REVIEW) listOf(lang.t("Explain \"${unit.title}\" from memory, without notes.", "不看笔记，解释一下「${unit.title}」。")) else emptyList()
+            if (source == RecallSource.REVIEW) listOf(lang.t("Explain \"${unit.title}\" from memory, without notes.")) else emptyList()
         }
         val now = clock.now()
         return questions.filter { it.isNotBlank() }.map { q ->
