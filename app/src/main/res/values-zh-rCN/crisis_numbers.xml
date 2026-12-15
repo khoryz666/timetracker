@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- All crisis numbers live in values/crisis_numbers.xml (rule 8). Update the last-checked date when reviewed. -->
+<resources>
+    <string name="k_crisis_last_checked">2026-12-15</string>
+    <string name="k_crisis_befrienders_kl_name">Befrienders KL</string>
+    <string name="k_crisis_befrienders_kl_number">03-7627 2929</string>
+    <string name="k_crisis_befrienders_kl_detail">%1$s，24 小时，免费</string>
+    <string name="k_crisis_emergency_number">999</string>
+    <string name="k_crisis_findahelpline_url">https://findahelpline.com</string>
+</resources>

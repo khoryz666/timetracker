@@ -3,6 +3,7 @@ package com.khoryz666.waypoint.ui.today
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.khoryz666.waypoint.AppContainer
+import com.khoryz666.waypoint.R
 import com.khoryz666.waypoint.data.BalanceEvent
 import com.khoryz666.waypoint.data.Session
 import com.khoryz666.waypoint.data.Settings
@@ -40,7 +41,7 @@ data class TodayStepView(
     val isTomorrow: Boolean,
 )
 
-data class TodayLogged(val label: String, val value: String)
+data class TodayLogged(val label: String, val value: String, val labelRes: Int? = null, val valueRes: Int? = null)
 
 data class TodayHomeState(
     val loading: Boolean = true,
@@ -113,17 +114,18 @@ class TodayHomeViewModel(private val c: AppContainer) : ViewModel() {
 
         val logged = buildList {
             b.sleep.filter { it.date == date }.forEach {
-                add(Triple(c.clock.startOf(date), 0, TodayLogged(lang.t("Sleep", "睡眠"), formatSpacedMinutes(it.totalMin.toLong(), lang))))
+                add(Triple(c.clock.startOf(date), 0, TodayLogged("", formatSpacedMinutes(it.totalMin.toLong(), lang), labelRes = R.string.a_today_sleep)))
             }
             b.balance.filter { it.kind == BalanceKind.DELTA && it.amount < 0 && c.clock.dateOf(it.occurredAt) == date }.forEach {
-                add(Triple(it.occurredAt, 1, TodayLogged(displayLabel(it.note) ?: lang.t("Spending", "花费"), formatMoney(-it.amount, s.profile.currency))))
+                val note = displayLabel(it.note)
+                add(Triple(it.occurredAt, 1, TodayLogged(note.orEmpty(), formatMoney(-it.amount, s.profile.currency), labelRes = if (note == null) R.string.a_today_spending else null)))
             }
             sessions.filter { c.clock.dateOf(it.endOrNow(now)) == date }.forEach { session ->
                 val title = b.tracks.find { it.id == session.trackId }?.title
-                add(Triple(session.endOrNow(now), 2, TodayLogged(title ?: lang.t("Focus", "专注"), formatSpacedDuration(session.durationMs(now), lang))))
+                add(Triple(session.endOrNow(now), 2, TodayLogged(title.orEmpty(), formatSpacedDuration(session.durationMs(now), lang), labelRes = if (title == null) R.string.a_today_focus else null)))
             }
             b.tracks.filter { c.clock.dateOf(it.createdAt) == date }.forEach {
-                add(Triple(it.createdAt, 3, TodayLogged(it.title, lang.t("Goal", "目标"))))
+                add(Triple(it.createdAt, 3, TodayLogged(it.title, "", valueRes = R.string.a_today_goal)))
             }
         }.sortedWith(compareBy({ it.first }, { it.second })).map { it.third }
 

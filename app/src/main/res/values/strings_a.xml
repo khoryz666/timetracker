@@ -10,8 +10,6 @@
     <string name="a_undo">Undo</string>
     <string name="a_saved">Saved.</string>
     <string name="a_delete">Delete</string>
-    <string name="a_remove">Remove</string>
-    <string name="a_ok">OK</string>
     <string name="a_today_word">Today</string>
 
     <string name="a_log_title">Log</string>
@@ -23,7 +21,6 @@
     <string name="a_log_remove_images">Remove photos</string>
     <string name="a_log_is_this_right">Is this right?</string>
     <string name="a_log_not_saved">Not saved yet.</string>
-    <string name="a_log_entry_type">Entry type</string>
     <string name="a_log_goal">Goal</string>
     <string name="a_log_focus">Focus</string>
     <string name="a_log_spending">Spending</string>
@@ -91,8 +88,6 @@
     <string name="a_life_pattern_thin">Too few nights to see a pattern.</string>
     <string name="a_life_add_entry">Add entry</string>
     <string name="a_life_error">Couldn\'t load life.</string>
-    <string name="a_life_sleep_history">Sleep history</string>
-    <string name="a_life_spending_history">Spending history</string>
 
     <string name="a_history_sleep_title">Sleep</string>
     <string name="a_history_spending_title">Spending</string>
@@ -110,6 +105,9 @@
     <string name="a_history_error">Couldn\'t load history.</string>
     <string name="a_history_save_error">Couldn\'t save. Try again.</string>
     <string name="a_history_delete_error">Couldn\'t delete. Try again.</string>
-    <string name="a_history_sleep">Sleep</string>
     <string name="a_history_spending">Spending</string>
+    <string name="a_history_set_value">= %1$s</string>
+    <string name="a_life_dash">—</string>
+    <string name="a_life_empty">No sleep or spending yet.</string>
+    <string name="a_life_empty_hint">Add an entry to start.</string>
 </resources>

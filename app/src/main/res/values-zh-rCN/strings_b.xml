@@ -32,4 +32,7 @@
     <string name="b_ai_err_network">连不上 DeepSeek，请检查网络。</string>
     <string name="b_ai_err_bad_response">DeepSeek 回复格式异常。</string>
     <string name="b_ai_save_failed">保存密钥失败。</string>
+    <string name="b_ai_budget_placeholder">50</string>
+    <string name="b_ai_load_error">无法加载 AI 设置。</string>
+    <string name="b_ai_action_failed">保存失败，请重试。</string>
 </resources>

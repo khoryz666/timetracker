@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -172,14 +173,19 @@ fun FindGoalScreen(
                         )
                     }
                     if (targetDate != null) {
-                        Text(
-                            stringResource(R.string.j_clear_date),
+                        Box(
                             Modifier
+                                .heightIn(min = 48.dp)
                                 .clickable(role = Role.Button) { targetDate = null }
-                                .padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                                .padding(start = 12.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                stringResource(R.string.j_clear_date),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             }
@@ -207,7 +213,7 @@ private fun FinishOptionRow(text: String, selected: Boolean, onClick: () -> Unit
             .clip(RoundedCornerShape(14.dp))
             .background(if (selected) AccentTint else SurfaceWhite)
             .border(if (selected) 2.dp else 1.dp, if (selected) Ink else Line, RoundedCornerShape(14.dp))
-            .clickable(role = Role.RadioButton, onClick = onClick)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 14.dp),
         contentAlignment = Alignment.CenterStart,
     ) {

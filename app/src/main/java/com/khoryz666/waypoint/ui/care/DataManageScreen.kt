@@ -118,6 +118,7 @@ fun DataManageScreen(
                 onClick = { confirmDelete = true },
             )
         }
+        if (busy) WpMuted(stringResource(R.string.k_loading))
         error?.let { WpError(it) }
     }
 

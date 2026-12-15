@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,6 +47,7 @@ fun WelcomeScreen(onChooseGoal: () -> Unit, onRestore: () -> Unit) {
             .fillMaxSize()
             .background(Ink)
             .systemBarsPadding()
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp)
             .padding(top = 16.dp, bottom = 20.dp),
     ) {
@@ -69,7 +72,7 @@ fun WelcomeScreen(onChooseGoal: () -> Unit, onRestore: () -> Unit) {
             style = MaterialTheme.typography.bodyLarge,
             color = OnInk,
         )
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(36.dp))
         WpPrimaryButton(stringResource(R.string.j_choose_goal), onChooseGoal)
         Spacer(Modifier.height(10.dp))
         Box(

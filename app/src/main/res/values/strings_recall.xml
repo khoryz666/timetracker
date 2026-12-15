@@ -9,4 +9,8 @@
     <string name="r_partial">Partly</string>
     <string name="r_weak">Weak</string>
     <string name="r_skip">Skip</string>
+    <string name="r_loading">Loading…</string>
+    <string name="r_error">Couldn\'t load recall.</string>
+    <string name="r_action_error">Couldn\'t update recall.</string>
+    <string name="r_retry">Try again</string>
 </resources>

@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -98,7 +99,7 @@ fun LogScreen(vm: LogViewModel, onBack: (() -> Unit)? = null, onHardDay: (() -> 
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) {
                 Box(
-                    Modifier.size(48.dp).clip(RoundedCornerShape(24.dp)).clickable(onClick = onBack),
+                    Modifier.size(48.dp).clip(RoundedCornerShape(24.dp)).clickable(role = Role.Button, onClick = onBack),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(BackIcon, contentDescription = stringResource(R.string.a_back), tint = Ink, modifier = Modifier.size(22.dp))
@@ -150,7 +151,7 @@ fun LogScreen(vm: LogViewModel, onBack: (() -> Unit)? = null, onHardDay: (() -> 
                     .size(60.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(if (canSubmit) Ink else Ink.copy(alpha = 0.4f))
-                    .clickable(enabled = canSubmit, onClick = vm::submit),
+                    .clickable(enabled = canSubmit, role = Role.Button, onClick = vm::submit),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(ArrowUpIcon, contentDescription = stringResource(R.string.a_log_read), tint = Color.White, modifier = Modifier.size(22.dp))
@@ -164,9 +165,13 @@ fun LogScreen(vm: LogViewModel, onBack: (() -> Unit)? = null, onHardDay: (() -> 
                     stringResource(R.string.a_log_remove_images),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Muted,
-                    modifier = Modifier.heightIn(min = 48.dp).clickable(onClick = vm::removeImages).padding(vertical = 12.dp),
+                    modifier = Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = vm::removeImages).padding(vertical = 12.dp),
                 )
             }
+        }
+
+        if (state.busy) {
+            Text(stringResource(R.string.a_loading), style = MaterialTheme.typography.bodyMedium, color = Muted)
         }
 
         state.error?.let { error ->
@@ -230,7 +235,7 @@ fun LogScreen(vm: LogViewModel, onBack: (() -> Unit)? = null, onHardDay: (() -> 
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
-                        .clickable { vm.setInput(example) }
+                        .clickable(role = Role.Button) { vm.setInput(example) }
                         .padding(vertical = 12.dp),
                 )
             }
@@ -259,7 +264,7 @@ private fun TypeTabs(selected: EntryType, onPick: (EntryType) -> Unit) {
                     .heightIn(min = 48.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(if (active) Ink else MaterialTheme.colorScheme.background)
-                    .clickable { onPick(type) },
+                    .clickable(role = Role.Tab) { onPick(type) },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -315,7 +320,7 @@ private fun DayField(card: LogConfirm, today: java.time.LocalDate, onChange: (ja
                 .clip(RoundedCornerShape(12.dp))
                 .background(Ground)
                 .border(1.dp, Line, RoundedCornerShape(12.dp))
-                .clickable { open = true }
+                .clickable(role = Role.Button) { open = true }
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             contentAlignment = Alignment.CenterEnd,
         ) {

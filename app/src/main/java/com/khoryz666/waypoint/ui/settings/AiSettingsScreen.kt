@@ -20,8 +20,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -48,6 +48,8 @@ import com.khoryz666.waypoint.ui.design.WpInfoRow
 import com.khoryz666.waypoint.ui.design.WpMuted
 import com.khoryz666.waypoint.ui.design.WpOutlineButton
 import com.khoryz666.waypoint.ui.design.WpPrimaryButton
+import com.khoryz666.waypoint.ui.care.SettingsLoadState
+import com.khoryz666.waypoint.ui.care.rememberSettingsLoad
 import com.khoryz666.waypoint.ui.theme.Accent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -62,18 +64,26 @@ private sealed interface KeyStatus {
 /** Settings for optional DeepSeek AI: off by default, 18+/guardian check, encrypted key, budget. */
 @Composable
 fun AiSettingsScreen(c: AppContainer, onBack: () -> Unit) {
-    val s by c.settings.settings.collectAsState(initial = Settings())
     val scope = rememberCoroutineScope()
+    var retryKey by remember { mutableIntStateOf(0) }
+    val load by rememberSettingsLoad(c, retryKey)
     var keyInput by remember { mutableStateOf("") }
     var testing by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf<KeyStatus?>(null) }
     var agePrompt by remember { mutableStateOf(false) }
     var budgetText by remember { mutableStateOf<String?>(null) }
     var budgetError by remember { mutableStateOf(false) }
+    var actionError by remember { mutableStateOf<String?>(null) }
+    val failedSave = stringResource(R.string.b_ai_action_failed)
 
-    fun turnOn() {
-        scope.launch { c.settings.update { it.copy(aiEnabled = true) } }
+    fun updateSettings(change: (Settings) -> Settings) {
+        scope.launch {
+            actionError = null
+            runCatching { c.settings.update(change) }.onFailure { actionError = failedSave }
+        }
     }
+
+    fun turnOn() = updateSettings { it.copy(aiEnabled = true) }
 
     fun saveKey() {
         val key = keyInput.trim()
@@ -141,106 +151,119 @@ fun AiSettingsScreen(c: AppContainer, onBack: () -> Unit) {
     ) {
         WpHeader(stringResource(R.string.b_ai_title), onBack = onBack)
 
-        if (!s.aiEnabled) {
-            WpCard {
-                Text(stringResource(R.string.b_ai_off_title), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    stringResource(R.string.b_ai_off_body),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (agePrompt) {
-                    Text(stringResource(R.string.b_ai_age_title), style = MaterialTheme.typography.titleSmall)
-                    Text(
-                        stringResource(R.string.b_ai_age_body),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    WpPrimaryButton(stringResource(R.string.b_ai_age_confirm), onClick = {
-                        agePrompt = false
-                        scope.launch { c.settings.update { it.copy(aiEnabled = true, aiAgeConfirmed = true) } }
-                    })
-                    WpOutlineButton(stringResource(R.string.b_ai_cancel), onClick = { agePrompt = false })
-                } else {
-                    WpPrimaryButton(stringResource(R.string.b_ai_turn_on), onClick = {
-                        if (s.aiAgeConfirmed) turnOn() else agePrompt = true
-                    })
-                }
+        when (val state = load) {
+            SettingsLoadState.Loading -> Text(
+                stringResource(R.string.a_loading),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            is SettingsLoadState.Failed -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                WpError(stringResource(R.string.b_ai_load_error))
+                WpOutlineButton(stringResource(R.string.k_retry), onClick = { retryKey++ })
             }
-        } else {
-            WpCard {
-                Text(stringResource(R.string.b_ai_on_title), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    stringResource(R.string.b_ai_privacy),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                WpOutlineButton(stringResource(R.string.b_ai_turn_off), onClick = {
-                    scope.launch { c.settings.update { it.copy(aiEnabled = false) } }
-                })
-            }
-
-            WpCard {
-                Text(
-                    if (s.hasApiKey) stringResource(R.string.b_ai_key_saved, s.apiKeyHint.orEmpty())
-                    else stringResource(R.string.b_ai_key_none),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                SecretField(
-                    value = keyInput,
-                    onValueChange = { keyInput = it },
-                    label = stringResource(R.string.b_ai_key_label),
-                    placeholder = stringResource(R.string.b_ai_key_placeholder),
-                )
-                WpPrimaryButton(stringResource(R.string.b_ai_save), onClick = ::saveKey)
-                WpOutlineButton(
-                    if (testing) stringResource(R.string.b_ai_testing) else stringResource(R.string.b_ai_test),
-                    onClick = ::testKey,
-                    enabled = !testing,
-                )
-                if (s.hasApiKey) {
-                    WpOutlineButton(stringResource(R.string.b_ai_remove), onClick = ::removeKey, enabled = !testing)
-                }
-                when (val st = status) {
-                    is KeyStatus.Failed -> WpError(st.error.label())
-                    KeyStatus.Saved -> Text(
-                        stringResource(R.string.b_ai_save_done),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.tertiary,
-                    )
-                    KeyStatus.Works -> Text(
-                        stringResource(R.string.b_ai_test_ok),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.tertiary,
-                    )
-                    KeyStatus.SaveFailed -> WpError(stringResource(R.string.b_ai_save_failed))
-                    null -> Unit
-                }
-                WpMuted(stringResource(R.string.b_ai_key_hint))
-            }
-
-            WpCard {
-                WpInfoRow(stringResource(R.string.b_ai_model), DEEPSEEK_MODEL)
-                WpField(
-                    value = budgetText ?: formatBudget(s.monthlyBudgetCny),
-                    onValueChange = { raw ->
-                        budgetText = raw
-                        val budget = raw.trim().toDoubleOrNull()
-                        budgetError = budget == null || budget < 0
-                        if (budget != null && budget >= 0) {
-                            scope.launch { c.settings.update { it.copy(monthlyBudgetCny = budget) } }
+            is SettingsLoadState.Ready -> {
+                val s = state.settings
+                if (!s.aiEnabled) {
+                    WpCard {
+                        Text(stringResource(R.string.b_ai_off_title), style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            stringResource(R.string.b_ai_off_body),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        if (agePrompt) {
+                            Text(stringResource(R.string.b_ai_age_title), style = MaterialTheme.typography.titleSmall)
+                            Text(
+                                stringResource(R.string.b_ai_age_body),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            WpPrimaryButton(stringResource(R.string.b_ai_age_confirm), onClick = {
+                                agePrompt = false
+                                updateSettings { it.copy(aiEnabled = true, aiAgeConfirmed = true) }
+                            })
+                            WpOutlineButton(stringResource(R.string.b_ai_cancel), onClick = { agePrompt = false })
+                        } else {
+                            WpPrimaryButton(stringResource(R.string.b_ai_turn_on), onClick = {
+                                if (s.aiAgeConfirmed) turnOn() else agePrompt = true
+                            })
                         }
-                    },
-                    label = stringResource(R.string.b_ai_budget),
-                    placeholder = "50",
-                    keyboardType = KeyboardType.Decimal,
-                )
-                if (budgetError) WpError(stringResource(R.string.b_ai_budget_invalid))
+                    }
+                } else {
+                    WpCard {
+                        Text(stringResource(R.string.b_ai_on_title), style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            stringResource(R.string.b_ai_privacy),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        WpOutlineButton(stringResource(R.string.b_ai_turn_off), onClick = { updateSettings { it.copy(aiEnabled = false) } })
+                    }
+
+                    WpCard {
+                        Text(
+                            if (s.hasApiKey) stringResource(R.string.b_ai_key_saved, s.apiKeyHint.orEmpty())
+                            else stringResource(R.string.b_ai_key_none),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        SecretField(
+                            value = keyInput,
+                            onValueChange = { keyInput = it },
+                            label = stringResource(R.string.b_ai_key_label),
+                            placeholder = stringResource(R.string.b_ai_key_placeholder),
+                        )
+                        WpPrimaryButton(stringResource(R.string.b_ai_save), onClick = ::saveKey)
+                        WpOutlineButton(
+                            if (testing) stringResource(R.string.b_ai_testing) else stringResource(R.string.b_ai_test),
+                            onClick = ::testKey,
+                            enabled = !testing,
+                        )
+                        if (s.hasApiKey) {
+                            WpOutlineButton(stringResource(R.string.b_ai_remove), onClick = ::removeKey, enabled = !testing)
+                        }
+                        when (val st = status) {
+                            is KeyStatus.Failed -> WpError(st.error.label())
+                            KeyStatus.Saved -> Text(
+                                stringResource(R.string.b_ai_save_done),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.tertiary,
+                            )
+                            KeyStatus.Works -> Text(
+                                stringResource(R.string.b_ai_test_ok),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.tertiary,
+                            )
+                            KeyStatus.SaveFailed -> WpError(stringResource(R.string.b_ai_save_failed))
+                            null -> Unit
+                        }
+                        WpMuted(stringResource(R.string.b_ai_key_hint))
+                    }
+
+                    WpCard {
+                        WpInfoRow(stringResource(R.string.b_ai_model), DEEPSEEK_MODEL)
+                        WpField(
+                            value = budgetText ?: formatBudget(s.monthlyBudgetCny),
+                            onValueChange = { raw ->
+                                budgetText = raw
+                                val budget = raw.trim().toDoubleOrNull()
+                                budgetError = budget == null || budget < 0
+                                if (budget != null && budget >= 0) {
+                                    updateSettings { it.copy(monthlyBudgetCny = budget) }
+                                }
+                            },
+                            label = stringResource(R.string.b_ai_budget),
+                            placeholder = stringResource(R.string.b_ai_budget_placeholder),
+                            keyboardType = KeyboardType.Decimal,
+                        )
+                        if (budgetError) WpError(stringResource(R.string.b_ai_budget_invalid))
+                    }
+                }
+                actionError?.let { WpError(it) }
+                WpMuted(stringResource(R.string.b_ai_fallback))
+                WpMuted(stringResource(R.string.k_privacy_rule9))
             }
         }
-
-        WpMuted(stringResource(R.string.b_ai_fallback))
     }
 }
 

@@ -23,11 +23,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.khoryz666.waypoint.R
 import com.khoryz666.waypoint.domain.formatMoney
+import com.khoryz666.waypoint.ui.design.WpEmpty
 import com.khoryz666.waypoint.ui.design.WpError
 import com.khoryz666.waypoint.ui.design.WpHairline
 import com.khoryz666.waypoint.ui.design.WpOutlineButton
@@ -68,9 +70,10 @@ fun LifeScreen(
             state.loading -> Text(stringResource(R.string.a_loading), style = MaterialTheme.typography.bodyMedium, color = Muted)
             state.error -> WpError(stringResource(R.string.a_life_error))
             else -> {
+                val dash = stringResource(R.string.a_life_dash)
                 val sleepRows = listOf(
-                    stringResource(R.string.a_life_last_night) to (state.lastNightMin?.let { formatSpacedMinutes(it.toLong(), lang) } ?: "—"),
-                    stringResource(R.string.a_life_weekly_average) to (state.weeklyAvgMin?.let { formatSpacedMinutes(it.toLong(), lang) } ?: "—"),
+                    stringResource(R.string.a_life_last_night) to (state.lastNightMin?.let { formatSpacedMinutes(it.toLong(), lang) } ?: dash),
+                    stringResource(R.string.a_life_weekly_average) to (state.weeklyAvgMin?.let { formatSpacedMinutes(it.toLong(), lang) } ?: dash),
                     stringResource(R.string.a_life_target) to targetText(state.targetMin, state.targetMaxMin, lang),
                 )
                 LifeCard(stringResource(R.string.a_life_sleep), sleepRows, onSleepHistory)
@@ -99,7 +102,12 @@ fun LifeScreen(
                 LifeCard(stringResource(R.string.a_life_spending), spendingRows, onSpendingHistory)
 
                 Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (state.patternNights >= 2) {
+                    if (!state.hasSleep && !state.hasSpending) {
+                        WpEmpty(
+                            title = stringResource(R.string.a_life_empty),
+                            hint = stringResource(R.string.a_life_empty_hint),
+                        )
+                    } else if (state.patternNights >= 2) {
                         Text(
                             stringResource(R.string.a_life_pattern_short),
                             style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, lineHeight = 24.sp),
@@ -134,7 +142,7 @@ private fun LifeCard(title: String, rows: List<Pair<String, String>>, onClick: (
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 8.dp),
     ) {
         Text(

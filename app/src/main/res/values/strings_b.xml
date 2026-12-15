@@ -32,4 +32,7 @@
     <string name="b_ai_err_network">Can\'t reach DeepSeek. Check your connection.</string>
     <string name="b_ai_err_bad_response">DeepSeek sent an unexpected reply.</string>
     <string name="b_ai_save_failed">Couldn\'t save the key.</string>
+    <string name="b_ai_budget_placeholder">50</string>
+    <string name="b_ai_load_error">Couldn\'t load AI settings.</string>
+    <string name="b_ai_action_failed">Couldn\'t save. Try again.</string>
 </resources>

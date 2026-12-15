@@ -61,6 +61,7 @@ fun FirstStepsScreen(
     val vm: GoalViewModel = viewModel { GoalViewModel(c) }
     val busy by vm.busy.collectAsState()
     val vmError by vm.error.collectAsState()
+    val genericError = stringResource(R.string.a_error_generic)
     val locale = LocalConfiguration.current.locales[0]
     val lang = Lang.of(locale.toLanguageTag())
     val initial = remember(goalTitle, finishLine, lang) { GoalTemplates.steps("$goalTitle $finishLine", lang) }
@@ -171,7 +172,16 @@ fun FirstStepsScreen(
                 }
             }
         }
-        (validation?.let { stringResource(it) } ?: vmError)?.let { WpError(it) }
+        (validation?.let { stringResource(it) } ?: vmError?.ifBlank { genericError })?.let { WpError(it) }
+        if (busy) {
+            Text(
+                stringResource(R.string.a_loading),
+                Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
         Text(
             stringResource(R.string.j_written_on_phone_edit),
             Modifier.fillMaxWidth().padding(bottom = 10.dp),

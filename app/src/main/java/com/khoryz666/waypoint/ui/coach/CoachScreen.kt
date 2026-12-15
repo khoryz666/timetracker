@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,6 +53,7 @@ import com.khoryz666.waypoint.ui.design.WpCard
 import com.khoryz666.waypoint.ui.design.WpError
 import com.khoryz666.waypoint.ui.design.WpErrorRow
 import com.khoryz666.waypoint.ui.design.WpHairline
+import com.khoryz666.waypoint.ui.design.WpInkButton
 import com.khoryz666.waypoint.ui.design.WpMuted
 import com.khoryz666.waypoint.ui.design.WpOutlineButton
 import com.khoryz666.waypoint.ui.design.WpPrimaryButton
@@ -71,6 +73,9 @@ fun CoachScreen(
     val state by vm.state.collectAsState()
     val hardDayTick by vm.hardDayTick.collectAsState()
     val scroll = rememberScrollState()
+    val primarySuggestionId = remember(state.messages) {
+        state.messages.lastOrNull { it.role != CoachRole.USER && it.kind == CoachKind.SUGGESTION && it.accepted == null }?.id
+    }
 
     LaunchedEffect(hardDayTick) {
         if (hardDayTick > 0) onHardDay()
@@ -114,12 +119,16 @@ fun CoachScreen(
         ) {
             when {
                 state.loading -> Text(stringResource(R.string.d_coach_loading), style = MaterialTheme.typography.bodyMedium, color = Muted)
-                state.loadError -> WpError(stringResource(R.string.d_coach_load_error))
+                state.loadError -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    WpError(stringResource(R.string.d_coach_load_error))
+                    WpOutlineButton(stringResource(R.string.d_retry), onClick = vm::retry)
+                }
                 state.messages.isEmpty() -> WpMuted(stringResource(R.string.d_coach_empty))
                 else -> state.messages.forEach { msg ->
                     CoachMessageItem(
                         msg = msg,
                         logLabel = if (msg.refs.isNotEmpty()) stringResource(R.string.d_coach_your_log, vm.logRange(msg.createdAt)) else null,
+                        primary = msg.id == primarySuggestionId,
                         onOpenReview = onOpenReview,
                         onAccept = { vm.acceptSuggestion(msg) },
                         onDisagree = { vm.disagree(msg) },
@@ -231,6 +240,7 @@ private fun QuestionChip(label: String, busy: Boolean, onAsk: (String) -> Unit) 
 private fun CoachMessageItem(
     msg: CoachMessage,
     logLabel: String?,
+    primary: Boolean,
     onOpenReview: () -> Unit,
     onAccept: () -> Unit,
     onDisagree: () -> Unit,
@@ -249,7 +259,11 @@ private fun CoachMessageItem(
                     )
                     Text(visible, style = MaterialTheme.typography.titleMedium)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        WpPrimaryButton(stringResource(R.string.d_coach_add_it), onClick = onAccept, modifier = Modifier.weight(1f))
+                        if (primary) {
+                            WpPrimaryButton(stringResource(R.string.d_coach_add_it), onClick = onAccept, modifier = Modifier.weight(1f))
+                        } else {
+                            WpInkButton(stringResource(R.string.d_coach_add_it), onClick = onAccept, modifier = Modifier.weight(1f))
+                        }
                         WpOutlineButton(stringResource(R.string.d_coach_disagree), onClick = onDisagree, modifier = Modifier.weight(1f))
                     }
                 }

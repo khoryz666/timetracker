@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="c_title">备份</string>
-    <string name="c_back">返回</string>
     <string name="c_cancel">取消</string>
     <string name="c_dismiss">关闭</string>
     <string name="c_backup_off_title">备份未开启</string>
@@ -58,4 +57,5 @@
     <string name="c_replace_data">替换手机数据</string>
     <string name="c_replace">替换</string>
     <string name="c_restore_done">备份已恢复。</string>
+    <string name="c_selected">已选择</string>
 </resources>

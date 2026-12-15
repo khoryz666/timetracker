@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -77,7 +78,7 @@ fun TodayHomeScreen(
                 }
             }
             Box(
-                Modifier.size(48.dp).clip(RoundedCornerShape(24.dp)).clickable(onClick = onSettings),
+                Modifier.size(48.dp).clip(RoundedCornerShape(24.dp)).clickable(role = Role.Button, onClick = onSettings),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(SettingsIcon, contentDescription = stringResource(R.string.a_settings), tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(22.dp))
@@ -161,7 +162,7 @@ fun TodayHomeScreen(
                 .heightIn(min = 56.dp)
                 .clip(RoundedCornerShape(16.dp))
                 .background(SurfaceWhite)
-                .clickable(onClick = onLog)
+                .clickable(role = Role.Button, onClick = onLog)
                 .padding(start = 18.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -185,8 +186,17 @@ fun TodayHomeScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Text(entry.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium), color = MaterialTheme.colorScheme.onBackground)
-                        Text(entry.value, style = MaterialTheme.typography.bodyMedium, color = Muted)
+                        Text(
+                            entry.labelRes?.let { stringResource(it) } ?: entry.label,
+                            Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                        Text(
+                            entry.valueRes?.let { stringResource(it) } ?: entry.value,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Muted,
+                        )
                     }
                     if (index != state.logged.lastIndex) WpHairline()
                 }

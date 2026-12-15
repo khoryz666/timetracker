@@ -46,4 +46,10 @@
     <string name="d_review_use_this">就用这个</string>
     <string name="d_review_edit">编辑</string>
     <string name="d_review_cancel">取消</string>
+    <string name="d_review_steps_of">%1$d / %2$d</string>
+    <string name="d_review_minutes">%1$d分钟</string>
+    <string name="d_review_hours">%1$d小时</string>
+    <string name="d_review_hours_minutes">%1$d小时%2$d分</string>
+    <string name="d_review_avg">平均 %1$s</string>
+    <string name="d_retry">重试</string>
 </resources>

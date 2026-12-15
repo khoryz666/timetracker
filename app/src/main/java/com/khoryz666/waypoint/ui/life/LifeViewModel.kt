@@ -39,6 +39,8 @@ data class LifeState(
     val savingsBalanceMinor: Long = 0,
     val currency: String = "USD",
     val patternNights: Int = 0,
+    val hasSleep: Boolean = false,
+    val hasSpending: Boolean = false,
 )
 
 /** 13 Life: sleep, spending and savings totals from Room, with an honest pattern line. */
@@ -82,6 +84,8 @@ class LifeViewModel(private val c: AppContainer) : ViewModel() {
             savingsBalanceMinor = balanceAt(balance).coerceAtLeast(0),
             currency = s.profile.currency,
             patternNights = matching,
+            hasSleep = sleep.isNotEmpty(),
+            hasSpending = balance.isNotEmpty(),
         )
     }
 
