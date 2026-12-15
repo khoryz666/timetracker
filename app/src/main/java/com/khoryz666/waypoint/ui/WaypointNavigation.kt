@@ -280,14 +280,14 @@ private fun MainNav(c: AppContainer, destination: MutableStateFlow<Destination?>
                         c = c,
                         stepId = stepId,
                         onBack = { nav.popBackStack() },
-                        onDone = { nav.switchTab(Routes.TODAY) },
+                        onDone = { nav.popBackStack(Routes.TODAY, false) },
                     )
                 }
                 composable(Routes.REVIEW) {
                     ReviewV4Screen(
                         vm = viewModel { ReviewV4ViewModel(c) },
                         onBack = { nav.popBackStack() },
-                        onDone = { nav.switchTab(Routes.TODAY) },
+                        onDone = { nav.popBackStack(Routes.TODAY, false) },
                     )
                 }
                 composable(

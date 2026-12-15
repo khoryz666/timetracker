@@ -2,4 +2,5 @@
 <resources>
     <string name="extra_more_settings">More settings</string>
     <string name="extra_end_of_day">End of day</string>
+    <string name="extra_weekly_review">Weekly review</string>
 </resources>

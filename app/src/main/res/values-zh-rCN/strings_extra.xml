@@ -2,4 +2,5 @@
 <resources>
     <string name="extra_more_settings">更多设置</string>
     <string name="extra_end_of_day">结束今天</string>
+    <string name="extra_weekly_review">每周复盘</string>
 </resources>

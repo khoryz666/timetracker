@@ -216,7 +216,16 @@ fun CoachScreen(
                     vm.ask(CoachQuestion.WHAT_TO_CHANGE, it)
                 }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(
+                    stringResource(R.string.extra_weekly_review),
+                    Modifier
+                        .heightIn(min = 48.dp)
+                        .clickable(role = Role.Button, onClick = onOpenReview)
+                        .padding(horizontal = 8.dp, vertical = 14.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Muted,
+                )
                 Text(
                     stringResource(R.string.d_coach_hard_day),
                     Modifier

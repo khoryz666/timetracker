@@ -189,7 +189,7 @@ Lost passphrase: cannot be recovered. Backups stay encrypted; local data on the 
 - **Permission:** Android 13 and newer asks for notification permission after setup. If you denied it, open Android **Settings → Apps → Waypoint → Notifications** and allow it. Channels: Timer, What did you do?, Nudges, Reminders, Evening check-in.
 - **Evening check-in does not appear:** check **Your data → How Waypoint nudges you**: switch on, chosen time (default 21:00), and the step still open. It fires once a day and stays silent when today's step is done. **Not tonight** dismisses it; **Tomorrow** moves the step; **Start** opens Focus. No app-usage or overlay permission is used. Android may delay background work slightly under battery saving.
 - **Focus timer notification missing:** allow notifications, then start Focus from Today. Stopping early keeps the minutes. The timer keeps time from Room, so closing the app or restarting the phone does not reset it.
-- **Reminders:** daily close, sleep, weekly/late review and monthly/yearly reminders are scheduled jobs. Weekly review opens Review. Check the Reminders channel and **More settings** if a reminder time is wrong.
+- **Only timed notification:** the evening check-in is the only scheduled nudge. The old idle nudge and automatic reminder notifications were retired so every nudge is listed on **Your data → How Waypoint nudges you**. **End of day** and **Weekly review** stay reachable by hand from **Your data** and **Coach**.
 
 ## Building and testing
 
@@ -205,7 +205,7 @@ CI runs `./gradlew lintDebug testDebugUnitTest assembleRelease`. Debug builds ad
 - **Code layout:** `domain/` (plain Kotlin rules and `LocalEntryParser`), `data/` (Room, settings, encrypted secrets), `llm/`, `ingest/`, `timer/`, `backup/`, `github/`, `ui/` and `work/`.
 - **Shared parser cases:** [`testdata/parser-cases.json`](testdata/parser-cases.json) fixes "now", time zone, currency, input, expected result and fields. The Kotlin parser and the JS port in the digital twin are both tested against it. Cover all four types, ambiguous, out-of-range and nonsense input.
 - **Tests:** `./gradlew testDebugUnitTest` runs parser cases, the Room 1→2 migration test, backup round-trip, wrong-passphrase and tamper tests, AI MockWebServer tests, and coach/review numeric validation. DeepSeek live checks use `fixtures/` only when run by hand: [fixtures/README.md](fixtures/README.md).
-- **Strings:** shared strings live in `tools/strings_table.py`; run `python3 tools/strings.py` from the repo root to regenerate `app/src/main/res/values/strings.xml` and `values-zh-rCN/strings.xml` (it also reports missing/unused keys). Slice strings are edited directly in `app/src/main/res/values/strings_{a,b,c,d,f,j,k,nav,recall}.xml` and their `values-zh-rCN/` copies.
+- **Strings:** shared strings live in `tools/strings_table.py`; run `python3 tools/strings.py` from the repo root to regenerate `app/src/main/res/values/strings.xml` and `values-zh-rCN/strings.xml` (it also reports missing/unused keys). Slice strings are edited directly in `app/src/main/res/values/strings_{a,b,c,d,f,j,k,nav,recall,extra}.xml` and their `values-zh-rCN/` copies; `values/crisis_numbers.xml` holds the crisis numbers and their last-checked date.
 - **Design and notes:** approved screens are in [`docs/wireframes/`](docs/wireframes/); the upgrade brief and baseline are in [`docs/BRIEF.md`](docs/BRIEF.md) and [`docs/UPGRADE.md`](docs/UPGRADE.md).
 
 ### Room schema

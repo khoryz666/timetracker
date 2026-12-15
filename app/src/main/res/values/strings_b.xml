@@ -3,8 +3,8 @@
     <string name="b_ai_title">AI</string>
     <string name="b_ai_off_title">AI is off</string>
     <string name="b_ai_on_title">AI is on</string>
-    <string name="b_ai_off_body">Everything works without it. Turn it on to send a message and a short summary to DeepSeek. Never photos or your full log.</string>
-    <string name="b_ai_privacy">Your message and a short summary. Never photos or your full log.</string>
+    <string name="b_ai_off_body">Everything works without it. Turn it on to send a message, recent logs and short summaries to DeepSeek. Photos only when you attach them.</string>
+    <string name="b_ai_privacy">Your message, recent logs and short summaries. Photos only when you attach them.</string>
     <string name="b_ai_turn_on">Turn AI on</string>
     <string name="b_ai_turn_off">Turn AI off</string>
     <string name="b_ai_age_title">Before turning on AI</string>
