@@ -222,7 +222,7 @@ Solid lines are Room foreign keys (`units.trackId` to `tracks.id`, `proofs.stepI
 
 ### Digital twin
 
-The [digital twin in pages/](pages/) is a static web copy of the finished app, not the Android app itself. It reproduces the screens, saves in browser storage, runs the shared parser cases in Node, and includes the captioned recording of the real app on the emulator in airplane mode. DeepSeek and Drive actions in the twin say they work only in the Android app.
+The [digital twin in pages/](pages/) is a static web copy of the finished app, not the Android app itself. GitHub Pages serves it from [`docs/twin/`](docs/twin/) at <https://khoryz666.github.io/waypoint/twin/>; the `Pages` workflow tests the parser and syncs `pages/` into `docs/twin/` because Pages is enabled on `main` `/docs`. It reproduces the screens, saves in browser storage, runs the shared parser cases in Node, and includes the captioned recording of the real app on the emulator in airplane mode. DeepSeek and Drive actions in the twin say they work only in the Android app.
 
 ### Release
 
