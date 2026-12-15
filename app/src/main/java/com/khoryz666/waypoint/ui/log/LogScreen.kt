@@ -30,6 +30,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import com.khoryz666.waypoint.R
 import com.khoryz666.waypoint.domain.EntryType
+import com.khoryz666.waypoint.llm.AiError
 import com.khoryz666.waypoint.ui.AttachIcon
 import com.khoryz666.waypoint.ui.CameraIcon
 import com.khoryz666.waypoint.ui.DateDialog
@@ -71,8 +73,9 @@ import java.time.format.DateTimeFormatter
 
 /** 05 Log: local parser first, save + Undo when confident, editable confirm card otherwise. */
 @Composable
-fun LogScreen(vm: LogViewModel, onBack: (() -> Unit)? = null) {
+fun LogScreen(vm: LogViewModel, onBack: (() -> Unit)? = null, onHardDay: (() -> Unit)? = null) {
     val state by vm.state.collectAsState()
+    LaunchedEffect(onHardDay) { onHardDay?.let(vm::setHardDayListener) }
     val context = LocalContext.current
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(7)) { picked ->
         if (picked.isNotEmpty()) vm.addImages(picked)
@@ -185,6 +188,9 @@ fun LogScreen(vm: LogViewModel, onBack: (() -> Unit)? = null) {
                     Text(stringResource(R.string.a_log_is_this_right), style = MaterialTheme.typography.titleLarge)
                     Text(stringResource(R.string.a_log_not_saved), style = MaterialTheme.typography.bodyMedium, color = Muted)
                 }
+                if (state.aiLoading) {
+                    Text(stringResource(R.string.f_ai_loading), style = MaterialTheme.typography.bodySmall, color = Muted)
+                }
                 TypeTabs(selected = card.type, onPick = vm::setCardType)
                 when (card.type) {
                     EntryType.GOAL -> ConfirmField(stringResource(R.string.a_log_title_field), card.title, { v -> vm.updateCard { it.copy(title = v) } })
@@ -205,6 +211,7 @@ fun LogScreen(vm: LogViewModel, onBack: (() -> Unit)? = null) {
                     }
                 }
                 state.error?.let { WpErrorRow(logErrorText(it)) }
+                state.aiError?.let { WpErrorRow(aiErrorText(it)) }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     WpPrimaryButton(stringResource(R.string.a_save), onClick = vm::saveCard, enabled = !state.busy, modifier = Modifier.weight(1f))
                     WpOutlineButton(stringResource(R.string.a_discard), onClick = vm::discardCard, modifier = Modifier.weight(1f))
@@ -332,6 +339,17 @@ private fun logErrorText(error: LogError): String = stringResource(
         LogError.BED_WAKE -> R.string.a_log_error_bed_wake
         LogError.DATE -> R.string.a_log_error_date
         LogError.SAVE_FAILED -> R.string.a_error_generic
+    },
+)
+
+@Composable
+private fun aiErrorText(error: AiError): String = stringResource(
+    when (error) {
+        AiError.NO_KEY -> R.string.f_ai_error_no_key
+        AiError.INVALID_KEY -> R.string.f_ai_error_invalid_key
+        AiError.RATE_LIMIT -> R.string.f_ai_error_rate_limit
+        AiError.NETWORK -> R.string.f_ai_error_network
+        AiError.BAD_RESPONSE -> R.string.f_ai_error_bad_response
     },
 )
 
