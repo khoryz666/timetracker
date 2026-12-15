@@ -80,7 +80,7 @@
     <string name="k_export_failed">Couldn\'t export your data.</string>
     <string name="k_delete_button">Delete everything</string>
     <string name="k_delete_title">Delete everything?</string>
-    <string name="k_delete_body">This permanently deletes every goal, step, log, proof, sleep night, spending entry, review, coach message and private note on this phone. It also removes your DeepSeek key, GitHub token and backup passphrase, and resets the app to first run.</string>
+    <string name="k_delete_body">This permanently deletes every goal, step, log, proof, sleep night, spending entry, review, coach message and private note on this phone. It also removes your DeepSeek key and backup passphrase, and resets the app to first run.</string>
     <string name="k_delete_confirm">Delete everything</string>
     <string name="k_delete_failed">Couldn\'t delete everything.</string>
     <string name="k_deleting">Deleting…</string>

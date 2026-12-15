@@ -25,7 +25,6 @@
     <string name="b_ai_model">Model</string>
     <string name="b_ai_budget">Monthly budget (CNY)</string>
     <string name="b_ai_budget_invalid">Enter a number 0 or more.</string>
-    <string name="b_ai_fallback">Everything else still works without AI.</string>
     <string name="b_ai_err_no_key">Add a DeepSeek key first.</string>
     <string name="b_ai_err_invalid_key">That key isn\'t valid.</string>
     <string name="b_ai_err_rate_limit">DeepSeek is busy. Try again shortly.</string>

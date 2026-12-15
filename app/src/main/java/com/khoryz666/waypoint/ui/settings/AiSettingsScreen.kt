@@ -260,7 +260,6 @@ fun AiSettingsScreen(c: AppContainer, onBack: () -> Unit) {
                     }
                 }
                 actionError?.let { WpError(it) }
-                WpMuted(stringResource(R.string.b_ai_fallback))
                 WpMuted(stringResource(R.string.k_privacy_rule9))
             }
         }

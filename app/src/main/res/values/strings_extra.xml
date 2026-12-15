@@ -2,8 +2,8 @@
 <resources>
     <string name="extra_weekly_review">Weekly review</string>
     <string name="extra_edit_targets">Edit targets</string>
-    <string name="extra_sleep_min">Sleep at least (h:mm)</string>
-    <string name="extra_sleep_max">Sleep at most (h:mm)</string>
+    <string name="extra_sleep_min">Sleep at least</string>
+    <string name="extra_sleep_max">Sleep at most</string>
     <string name="extra_month_budget">Monthly spending limit</string>
     <string name="extra_savings_name">Savings name</string>
     <string name="extra_savings_amount">Savings goal</string>

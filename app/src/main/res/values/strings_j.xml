@@ -88,7 +88,6 @@
     <string name="j_split_title">Make today smaller</string>
     <string name="j_split_first">First step</string>
     <string name="j_split_second">Second step</string>
-    <string name="j_split_hint">Edit both halves before saving.</string>
     <string name="j_split_confirm">Save split</string>
     <string name="j_start_focus">Start focus</string>
     <string name="j_finish_step">Finish step</string>
