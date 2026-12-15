@@ -1,6 +1,8 @@
 package com.khoryz666.waypoint.llm
 
 import com.khoryz666.waypoint.data.SettingsStore
+import kotlinx.coroutines.CancellationException
+import java.io.IOException
 import java.io.InterruptedIOException
 import java.net.SocketTimeoutException
 
@@ -44,7 +46,7 @@ fun Throwable.toAiError(): AiError = when (this) {
         in 500..599 -> AiError.NETWORK
         else -> AiError.BAD_RESPONSE
     }
-    is SocketTimeoutException, is InterruptedIOException -> AiError.NETWORK
+    is SocketTimeoutException, is InterruptedIOException, is IOException -> AiError.NETWORK
     else -> AiError.BAD_RESPONSE
 }
 
@@ -72,18 +74,22 @@ class DeepSeekAiClient(
         )
         if (result.content.isBlank()) AiResult.Err(AiError.BAD_RESPONSE, "empty reply")
         else AiResult.Ok(result.content)
-    } catch (e: ApiException) {
-        AiResult.Err(e.toAiError(), e.message)
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: Exception) {
         AiResult.Err(e.toAiError(), e.message)
     }
 
-    override suspend fun testKey(key: String): AiResult<Unit> = try {
-        client.models(key)
-        AiResult.Ok(Unit)
-    } catch (e: ApiException) {
-        AiResult.Err(e.toAiError(), e.message)
-    } catch (e: Exception) {
-        AiResult.Err(e.toAiError(), e.message)
+    override suspend fun testKey(key: String): AiResult<Unit> {
+        val trimmed = key.trim()
+        if (trimmed.isEmpty()) return AiResult.Err(AiError.NO_KEY, "empty key")
+        return try {
+            client.models(trimmed)
+            AiResult.Ok(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            AiResult.Err(e.toAiError(), e.message)
+        }
     }
 }
