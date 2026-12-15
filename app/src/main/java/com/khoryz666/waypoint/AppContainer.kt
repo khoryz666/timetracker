@@ -95,7 +95,7 @@ class AppContainer(context: Context) {
     val googleAuth by lazy { GoogleAuth(app) }
     val backup by lazy { BackupManager(db, DriveClient(), settings, clock, BuildConfig.VERSION_NAME) }
 
-    /** Shared text, screenshots or a "做了什么?" tap waiting for the input box. */
+    /** Shared text, screenshots or a "What did you do?" tap waiting for the input box. */
     val inbox = kotlinx.coroutines.flow.MutableStateFlow<com.khoryz666.waypoint.ingest.Inbox?>(null)
     val pendingRoute = MutableStateFlow<PendingRoute?>(null)
 

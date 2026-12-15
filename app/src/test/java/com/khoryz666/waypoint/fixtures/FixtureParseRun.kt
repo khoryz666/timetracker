@@ -62,7 +62,7 @@ class FixtureParseRun {
             s.copy(
                 fastModel = System.getenv("DEEPSEEK_FAST_MODEL") ?: s.fastModel,
                 profile = s.profile.copy(
-                    language = Lang.of(System.getenv("FIXTURE_LANG") ?: "zh-CN"),
+                    language = Lang.EN,
                     currency = System.getenv("FIXTURE_CURRENCY") ?: s.profile.currency,
                     sleepAppHint = File(root, "sleep-app.txt").takeIf { it.exists() }?.readText()?.trim(),
                 ),

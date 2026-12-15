@@ -20,7 +20,7 @@ object NudgePolicy {
     fun timePlacePrompt(nudges: Nudges, after: String, place: String, lang: Lang): String? {
         if (!nudges.setTimePlace) return null
         val cue = afterPlaceCue(nudges, after, place)
-        return cue ?: lang.t("After what? Where?", "在什么之后？在哪里？")
+        return cue ?: lang.t("After what? Where?")
     }
 
     /** Evening check-in notification and its scheduler. */

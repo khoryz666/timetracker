@@ -77,15 +77,15 @@ class DeepSeekClientTest {
     @Test
     fun `streaming emits deltas and the final usage`() = runTest {
         val sse = listOf(
-            """{"choices":[{"delta":{"content":"本周"}}]}""",
-            """{"choices":[{"delta":{"content":" 3 章"}}]}""",
+            """{"choices":[{"delta":{"content":"this week"}}]}""",
+            """{"choices":[{"delta":{"content":" 3 chapters"}}]}""",
             """{"choices":[],"usage":{"prompt_cache_hit_tokens":5,"prompt_cache_miss_tokens":6,"completion_tokens":7}}""",
         ).joinToString("") { "data: $it\n\n" } + "data: [DONE]\n\n"
         server.enqueue(MockResponse().setBody(sse).setHeader("Content-Type", "text/event-stream"))
         val events = client.stream(request.copy(json = false)).toList()
-        assertEquals(listOf("本周", " 3 章"), events.filterIsInstance<StreamEvent.Delta>().map { it.text })
+        assertEquals(listOf("this week", " 3 chapters"), events.filterIsInstance<StreamEvent.Delta>().map { it.text })
         val done = events.last() as StreamEvent.Done
-        assertEquals("本周 3 章", done.content)
+        assertEquals("this week 3 chapters", done.content)
         assertEquals(Usage(5, 6, 7), done.usage)
         assertTrue(server.takeRequest().body.readUtf8().contains("\"stream_options\":{\"include_usage\":true}"))
     }

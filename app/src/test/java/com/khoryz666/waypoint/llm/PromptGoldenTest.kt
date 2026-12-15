@@ -66,15 +66,14 @@ class PromptGoldenTest {
 
     @Test
     fun `context blocks`() {
-        check("block_profile", context.profile(UserProfile(displayName = "H", language = Lang.ZH, sleepAppHint = "Huawei Health"), sleepHint = true))
+        check("block_profile", context.profile(UserProfile(displayName = "H", language = Lang.EN, sleepAppHint = "Huawei Health"), sleepHint = true))
         check("block_track", context.track(track, units))
         check("block_recent", context.recent(logs))
     }
 
     @Test
     fun `handoff templates`() {
-        val values = mapOf("domain" to "FUNDAMENTAL", "title" to "Rust book", "initialState" to "读过 1-3 章", "notes" to "I have the PDF")
-        check("handoff_track.zh", prompts.render("handoff_track.zh", values))
+        val values = mapOf("domain" to "FUNDAMENTAL", "title" to "Rust book", "initialState" to "read ch 1-3", "notes" to "I have the PDF")
         check("handoff_track.en", prompts.render("handoff_track.en", values + mapOf("predecessor" to true, "prevGoal" to "g", "prevFinalState" to "f", "prevSummary" to "s")))
     }
 

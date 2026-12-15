@@ -7,7 +7,7 @@ import com.khoryz666.waypoint.domain.MINUTE_MS
 
 /** Prompts the tracker posts after a session ends. */
 interface TimerPrompts {
-    /** "做了什么?" after a Focus session of 10+ minutes (spec 5.5). */
+    /** "What did you do?" after a Focus session of 10+ minutes (spec 5.5). */
     fun askWhatWasDone(session: Session, trackTitle: String)
 }
 

@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="f_ai_loading">正在询问 AI…</string>
-    <string name="f_ai_error_no_key">没有 API 密钥。</string>
-    <string name="f_ai_error_invalid_key">API 密钥无效。</string>
-    <string name="f_ai_error_rate_limit">AI 正忙，请重试。</string>
-    <string name="f_ai_error_network">连不上 AI，请检查网络。</string>
-    <string name="f_ai_error_bad_response">AI 回复无法使用。</string>
-</resources>

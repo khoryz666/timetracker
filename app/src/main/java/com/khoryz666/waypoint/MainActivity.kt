@@ -22,7 +22,6 @@ import com.khoryz666.waypoint.work.CheckInNotifications
 import com.khoryz666.waypoint.timer.Destination
 import com.khoryz666.waypoint.timer.Notifications
 import com.khoryz666.waypoint.timer.TimerService
-import com.khoryz666.waypoint.ui.Locales
 import com.khoryz666.waypoint.ui.WaypointNavigation
 import com.khoryz666.waypoint.ui.theme.WaypointTheme
 import com.khoryz666.waypoint.work.CommitSyncWorker
@@ -34,10 +33,6 @@ class MainActivity : ComponentActivity() {
 
     private val requestNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
     private val destination = MutableStateFlow<Destination?>(null)
-
-    override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(Locales.wrap(newBase))
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

@@ -9,8 +9,6 @@ import com.khoryz666.waypoint.backup.NeedsAuthorization
 import com.khoryz666.waypoint.data.Settings
 import com.khoryz666.waypoint.data.UsageRecord
 import com.khoryz666.waypoint.domain.BudgetState
-import com.khoryz666.waypoint.domain.Lang
-import com.khoryz666.waypoint.ui.Locales
 import com.khoryz666.waypoint.work.BackupWorker
 import com.khoryz666.waypoint.work.ParseWorker
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,14 +32,6 @@ class SettingsViewModel(private val c: AppContainer) : ViewModel() {
     }
 
     fun update(change: (Settings) -> Settings) = viewModelScope.launch { c.settings.update(change) }
-
-    fun setLanguage(lang: Lang, activity: Activity?) = viewModelScope.launch {
-        val from = c.settings.current().profile.language
-        c.settings.update { it.copy(profile = it.profile.copy(language = lang)) }
-        c.reviews.translateDefaultQuestions(from, lang)
-        Locales.save(c.appContext, lang.tag)
-        activity?.recreate()
-    }
 
     /** Saves the key, then lists models to pick Flash and Pro from (spec 8.1). */
     fun setApiKey(key: String) = work {

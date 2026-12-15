@@ -24,8 +24,6 @@ class GoalTemplatesTest {
         assertEquals(Domain.PROJECT, GoalTemplates.domainFor("write a blog post"))
         assertEquals(GoalType.PROJECT, GoalTemplates.typeFor("organise my photos"))
         assertEquals(Domain.PROJECT, GoalTemplates.domainFor("organise my photos"))
-        assertEquals(GoalType.GAME, GoalTemplates.typeFor("做一个小游戏"))
-        assertEquals(GoalType.EXERCISE, GoalTemplates.typeFor("开始跑步"))
     }
 
     @Test
@@ -98,7 +96,6 @@ class GoalTemplatesTest {
         assertEquals(1L, currentStep(units)?.id)
         assertEquals("Late", stepTimingLabel(first, isCurrent = true, today = today, doneDate = null, lang = Lang.EN))
         assertEquals("Tomorrow", stepTimingLabel(second, isCurrent = false, today = today, doneDate = null, lang = Lang.EN))
-        assertEquals("逾期", stepTimingLabel(first, isCurrent = true, today = today, doneDate = null, lang = Lang.ZH))
     }
 
     @Test

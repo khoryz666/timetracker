@@ -71,7 +71,7 @@ class CheckInWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             CheckInRunner(c.db, c.settings, c.clock) { step, _, lang ->
                 CheckInNotifications.post(
                     context = applicationContext,
-                    title = lang.t("Five minutes?", "五分钟？"),
+                    title = lang.t("Five minutes?"),
                     stepTitle = step.title,
                     stepId = step.id,
                     lang = lang,

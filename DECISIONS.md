@@ -22,8 +22,8 @@ section 1, "Rules for the implementing agents"). Newest last.
   migration tests spec 10.3 requires (`MigrationTestHelper`).
 - **Dependency: `kotlinx-coroutines-android`.** Part of the allowlisted "Coroutines + Flow";
   provides `Dispatchers.Main` on Android.
-- **English fallback strings, `zh-CN` translation.** `res/values` is English and
-  `res/values-zh-rCN` is Simplified Chinese.
+- **English-only UI strings.** The app ships one English string set; the Chinese
+  translation was removed in the 4.0.1 cleanup.
 - **Room schemas ship in debug assets.** Robolectric reads merged debug assets, not test
   assets, so `MigrationTest` can only find the exported schemas there. Release builds don't
   include them.
@@ -66,8 +66,8 @@ section 1, "Rules for the implementing agents"). Newest last.
   spec 5.5). The unreleased v1 schema was edited in place.
 - **Money is not a track domain** (user's call, departs from spec 3). Like sleep, it lives on
   the Foundation tab, with one optional savings goal (amount, optional date) in the profile.
-  The sleep goal is edited there too. "Fundamentals" is shown as "Basics" (基础知识, so it
-  doesn't clash with the Foundation tab's 基础); the enum keeps its name.
+  The sleep goal is edited there too. "Fundamentals" is shown as "Basics"; the enum keeps its original
+  name.
 - **Sleep:** a night's bed time from 12:00 onwards belongs to the evening before the wake
   date. The noon reminder checks for a record with today's wake date (last night).
 
@@ -99,18 +99,13 @@ section 1, "Rules for the implementing agents"). Newest last.
   then need the old passphrase).
 - **Backup file names use UTC; retention groups days in the device zone.**
 
-### UI and language
+### UI
 - **Compose screens use string resources; notification and receipt text uses `Lang`.**
-  Receipts are built in pure `domain/` code, which can't read resources. Both pick the
-  profile language.
-- **The UI language is applied with a configuration override** (`ui/Locales.kt`), mirrored
-  to SharedPreferences because `attachBaseContext` can't wait for DataStore.
-- **Strings are generated** by `tools/strings.py` from one table, so English and Chinese
-  always have the same keys.
-- **Charts are hand-drawn Compose Canvas** (no chart dependency): single-series bars with a
-  target band for sleep (a year shows weekly averages), a 2 px line for the balance; tap for
-  values.
-
+  Receipts are built in pure `domain/` code, which can't read resources.
+- **The UI is English only.** The old language override (`ui/Locales.kt`) and translation
+  resources were removed.
+- **Strings are generated** by `tools/strings.py` from one English table; slice strings live in
+  their own resource files.
 ### Feedback after 3.0.0 (2026-10-31)
 - **Track setup is goal, current status, breakdown, deadline, checkpoints** (user's call).
   Goal criteria and plan notes are gone from the handoff and the form. Checkpoints are stored
@@ -126,7 +121,7 @@ section 1, "Rules for the implementing agents"). Newest last.
 ### Not verified on a real phone
 Everything above passed unit tests and a walkthrough on an API 35 emulator (onboarding,
 track creation, timer + notification, money shortcut, offline queue, Foundation, Review, Settings,
-Chinese UI). The device checks in spec 10.2 — a real DeepSeek paste, real sleep screenshots,
+UI). The device checks in spec 10.2 — a real DeepSeek paste, real sleep screenshots,
 Drive restore after reinstall, private-repo sync, a week of use — are still open.
 
 ## Upgrade to 4.0.0 (feat/offline-first)
@@ -141,7 +136,7 @@ Drive restore after reinstall, private-repo sync, a week of use — are still op
   `writtenBy`, `whatWorked`, `whatGotInWay`, `change`. One transaction migration 1→2 keeps all
   data; a goal without steps asks for its first step.
 - **Local entry parser** lives in `domain/LocalEntryParser.kt`; its rules and fixed "now" are
-  pinned by `testdata/parser-cases.json`, shared with the JS twin in `pages/`.
+  pinned by `testdata/parser-cases.json`, shared with the JS twin in `docs/`.
 - **DeepSeek model name** lives at `llm/AiClient.kt` (`DEEPSEEK_MODEL = "deepseek-flash"`).
   The AI contract is `llm/AiClient.kt`; the existing `DeepSeekClient` stays the HTTP stack.
 - **AI is off until turned on**, with the 18+ / guardian confirmation stored as booleans (no
@@ -171,3 +166,10 @@ Drive restore after reinstall, private-repo sync, a week of use — are still op
   Instrument Sans weights use FontVariation; currency mismatches become Uncertain cards;
   Coach evidence counts sessions/sleep/spending rows; MigrationTest covers units, logs,
   sleep, balance and reviews; Life edits targets; twin copy/favicon/idle toggle fixed.
+
+- **English only, and the twin lives at docs/ root.** The Chinese UI resources, language
+  picker, locale override, Chinese prompt, docs/zh site and string-table translations were
+  removed; old stored language tags read back as English. Chinese phrase matching in the
+  distress gate stays for safety detection only. GitHub Pages serves docs/ directly, so the
+  digital twin moved from pages/ to docs/ with no mirror copy; the workflow only tests its
+  shared parser cases.

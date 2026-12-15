@@ -59,8 +59,8 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 c.notifications.weeklyReview(late = false)
             }
             Reminder.LATE_REVIEW -> if (c.reviews.lastWeekUnreviewed()) c.notifications.weeklyReview(late = true)
-            Reminder.MONTHLY_REVIEW -> c.notifications.periodReview(lang.t("Monthly review", "月度复盘"))
-            Reminder.YEARLY_REVIEW -> c.notifications.periodReview(lang.t("Yearly review", "年度复盘"))
+            Reminder.MONTHLY_REVIEW -> c.notifications.periodReview(lang.t("Monthly review"))
+            Reminder.YEARLY_REVIEW -> c.notifications.periodReview(lang.t("Yearly review"))
         }
     }
 
@@ -93,10 +93,10 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             val units = day.progress.unitsDone.values.sum()
             val slept = c.db.sleep().onDates(listOf(c.clock.today())).isNotEmpty()
             return listOfNotNull(
-                lang.t("Focus ", "专注 ") + formatDuration(day.time.totalFocusMs, lang),
-                day.minimum.takeIf { it.lines.isNotEmpty() }?.let { lang.t("at least: ", "至少: ") + if (it.met) "✓" else "✗" },
-                lang.t("steps done: $units", "完成 $units 步").takeIf { units > 0 },
-                if (slept) lang.t("sleep logged", "睡眠已记录") else lang.t("no sleep record", "睡眠未记录"),
+                lang.t("Focus ") + formatDuration(day.time.totalFocusMs, lang),
+                day.minimum.takeIf { it.lines.isNotEmpty() }?.let { lang.t("at least: ") + if (it.met) "✓" else "✗" },
+                lang.t("steps done: $units").takeIf { units > 0 },
+                if (slept) lang.t("sleep logged") else lang.t("no sleep record"),
             ).joinToString(" · ")
         }
     }

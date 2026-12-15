@@ -15,7 +15,7 @@ Waypoint turns one goal into a route of small steps. **Today** shows one next st
 - **Hard day:** fixed offline text. Message a trusted contact you choose, call Befrienders KL 03-7627 2929 and 999 in Malaysia (or findahelpline.com elsewhere), keep a private note on the phone, or move the step to tomorrow.
 - **Your data:** AI, backup, nudges, export and delete. Export writes an unencrypted JSON file on the phone and opens the share sheet. Delete asks first, clears every table, saved keys, passphrase and proof files, and resets to first run. Drive backups stay until deleted in Drive.
 
-English and Simplified Chinese are included.
+English only.
 
 Data is stored on your phone. Only what you send to the AI, and encrypted backups you turn on, leave it.
 
@@ -131,7 +131,7 @@ Backup is off until you set a passphrase and connect Google Drive.
 
 Everything below works in airplane mode with no key and no account:
 
-- Welcome, Find a goal, First steps, editing goals and steps, and language, currency and time zone in **More settings**.
+- Welcome, Find a goal, First steps, editing goals and steps, and currency and time zone in **More settings**.
 - Local parser and all four entry types, including Uncertain/Unparsed confirm cards, Save and Undo.
 - Route, Make today smaller, Recall, Focus timer (and its notification), Proof with photo/file/link/line.
 - Coach local findings, fixed question chips, step suggestions and disagreements.
@@ -205,7 +205,7 @@ CI runs `./gradlew lintDebug testDebugUnitTest assembleRelease`. Debug builds ad
 - **Code layout:** `domain/` (plain Kotlin rules and `LocalEntryParser`), `data/` (Room, settings, encrypted secrets), `llm/`, `ingest/`, `timer/`, `backup/`, `github/`, `ui/` and `work/`.
 - **Shared parser cases:** [`testdata/parser-cases.json`](testdata/parser-cases.json) fixes "now", time zone, currency, input, expected result and fields. The Kotlin parser and the JS port in the digital twin are both tested against it. Cover all four types, ambiguous, out-of-range and nonsense input.
 - **Tests:** `./gradlew testDebugUnitTest` runs parser cases, the Room 1→2 migration test, backup round-trip, wrong-passphrase and tamper tests, AI MockWebServer tests, and coach/review numeric validation. DeepSeek live checks use `fixtures/` only when run by hand: [fixtures/README.md](fixtures/README.md).
-- **Strings:** shared strings live in `tools/strings_table.py`; run `python3 tools/strings.py` from the repo root to regenerate `app/src/main/res/values/strings.xml` and `values-zh-rCN/strings.xml` (it also reports missing/unused keys). Slice strings are edited directly in `app/src/main/res/values/strings_{a,b,c,d,f,j,k,nav,recall,extra}.xml` and their `values-zh-rCN/` copies; `values/crisis_numbers.xml` holds the crisis numbers and their last-checked date.
+- **Strings:** shared strings live in `tools/strings_table.py`; run `python3 tools/strings.py` from the repo root to regenerate `app/src/main/res/values/strings.xml` (it also reports missing/unused keys). Slice strings are edited directly in `app/src/main/res/values/strings_{a,b,c,d,f,j,k,nav,recall,extra}.xml`; `values/crisis_numbers.xml` holds the crisis numbers and their last-checked date.
 - **Design and notes:** approved screens are in [`docs/wireframes/`](docs/wireframes/); the upgrade brief and baseline are in [`docs/BRIEF.md`](docs/BRIEF.md) and [`docs/UPGRADE.md`](docs/UPGRADE.md).
 
 ### Room schema
@@ -222,7 +222,7 @@ Solid lines are Room foreign keys (`units.trackId` to `tracks.id`, `proofs.stepI
 
 ### Digital twin
 
-The [digital twin in pages/](pages/) is a static web copy of the finished app, not the Android app itself. GitHub Pages serves it from [`docs/twin/`](docs/twin/) at <https://khoryz666.github.io/waypoint/twin/>; the `Pages` workflow tests the parser and syncs `pages/` into `docs/twin/` because Pages is enabled on `main` `/docs`. It reproduces the screens, saves in browser storage, runs the shared parser cases in Node, and includes the captioned recording of the real app on the emulator in airplane mode. DeepSeek and Drive actions in the twin say they work only in the Android app.
+The [digital twin in docs/](docs/index.html) is a static web copy of the finished app, not the Android app itself. GitHub Pages serves the `docs/` folder at <https://khoryz666.github.io/waypoint/>, and the `Twin test` workflow runs its shared parser cases in Node on changes. It reproduces the screens, saves in browser storage, runs the shared parser cases in Node, and includes the captioned recording of the real app on the emulator in airplane mode. DeepSeek and Drive actions in the twin say they work only in the Android app.
 
 ### Release
 

@@ -41,22 +41,22 @@ fun evaluate(target: DayTarget, progress: DayProgress, activeTracks: List<Track>
     val byId = activeTracks.associateBy { it.id }
     val lines = mutableListOf<TargetLine>()
     val pool = activeTracks.filter { target.anyDomains.isEmpty() || it.domain in target.anyDomains }
-    val poolLabel = if (target.anyDomains.isEmpty()) lang.t("any goal", "任意目标") else target.anyDomains.joinToString("/") { it.name.lowercase() }
+    val poolLabel = if (target.anyDomains.isEmpty()) lang.t("any goal") else target.anyDomains.joinToString("/") { it.name.lowercase() }
     if (target.anyFocusMinutes > 0) {
         val ms = pool.sumOf { progress.time.focusMs(it.id) } + if (target.anyDomains.isEmpty()) progress.time.focusMs[null] ?: 0 else 0
-        lines += TargetLine(lang.t("Focus · $poolLabel", "专注 · $poolLabel"), (ms / MINUTE_MS).toInt(), target.anyFocusMinutes, TargetUnit.MINUTES)
+        lines += TargetLine(lang.t("Focus · $poolLabel"), (ms / MINUTE_MS).toInt(), target.anyFocusMinutes, TargetUnit.MINUTES)
     }
     target.focusMinutes.filter { it.value > 0 && it.key in byId }.forEach { (id, minutes) ->
-        lines += TargetLine(lang.t("Focus · ", "专注 · ") + byId.getValue(id).title, (progress.time.focusMs(id) / MINUTE_MS).toInt(), minutes, TargetUnit.MINUTES)
+        lines += TargetLine(lang.t("Focus · ") + byId.getValue(id).title, (progress.time.focusMs(id) / MINUTE_MS).toInt(), minutes, TargetUnit.MINUTES)
     }
     if (target.anyUnits > 0) {
-        lines += TargetLine(lang.t("Steps · $poolLabel", "步骤 · $poolLabel"), pool.sumOf { progress.unitsDone[it.id] ?: 0 }, target.anyUnits, TargetUnit.UNITS)
+        lines += TargetLine(lang.t("Steps · $poolLabel"), pool.sumOf { progress.unitsDone[it.id] ?: 0 }, target.anyUnits, TargetUnit.UNITS)
     }
     target.unitsDone.filter { it.value > 0 && it.key in byId }.forEach { (id, count) ->
-        lines += TargetLine(lang.t("Steps · ", "步骤 · ") + byId.getValue(id).title, progress.unitsDone[id] ?: 0, count, TargetUnit.UNITS)
+        lines += TargetLine(lang.t("Steps · ") + byId.getValue(id).title, progress.unitsDone[id] ?: 0, count, TargetUnit.UNITS)
     }
     if (target.exercise) {
-        lines += TargetLine(lang.t("Exercise", "运动"), if (progress.exercised) 1 else 0, 1, TargetUnit.CHECK)
+        lines += TargetLine(lang.t("Exercise"), if (progress.exercised) 1 else 0, 1, TargetUnit.CHECK)
     }
     return TargetResult(lines)
 }

@@ -122,7 +122,7 @@ class ReviewRepository(
         db.reviewQuestions().replace(questions)
     }
 
-    private fun defaultQuestions(tracks: List<Track>, lang: Lang) = tracks.take(5).map { lang.t("How did ${it.title} go this week?", "${it.title} 这周怎么样？") }
+    private fun defaultQuestions(tracks: List<Track>, lang: Lang) = tracks.take(5).map { lang.t("How did ${it.title} go this week?") }
 
     /**
      * After a language change, swaps the built-in questions for the same ones in [to]. Questions

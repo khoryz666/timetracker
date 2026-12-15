@@ -89,7 +89,7 @@ class InputPipelineTest {
     fun `text is saved before parsing and routed by the parser`() = runTest {
         val e = env()
         val (trackId, units) = rustTrack()
-        val submitted = e.input.submit("Rust book ch2 读完", emptyList(), null) as InputRepository.Submitted.Queued
+        val submitted = e.input.submit("Rust book ch2 done", emptyList(), null) as InputRepository.Submitted.Queued
         assertEquals(1, scheduled)
         assertEquals(ParseStatus.PENDING, db.logs().get(submitted.logId)!!.parseStatus)
 

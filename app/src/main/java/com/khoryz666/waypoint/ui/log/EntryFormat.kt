@@ -5,22 +5,15 @@ import com.khoryz666.waypoint.domain.MINUTE_MS
 import java.util.Currency
 import java.util.Locale
 
-/** Duration copy matching the wireframes: "7 h 10 min", "45 min", "8 h" (Chinese keeps the compact form). */
+/** Duration copy matching the wireframes: "7 h 10 min", "45 min", "8 h". */
 fun formatSpacedMinutes(totalMinutes: Long, lang: Lang): String {
     val minutes = totalMinutes.coerceAtLeast(0)
     val hours = minutes / 60
     val rest = minutes % 60
-    return when (lang) {
-        Lang.EN -> when {
-            hours == 0L -> "$rest min"
-            rest == 0L -> "$hours h"
-            else -> "$hours h $rest min"
-        }
-        Lang.ZH -> when {
-            hours == 0L -> "${rest}分钟"
-            rest == 0L -> "${hours}小时"
-            else -> "${hours}小时${rest}分"
-        }
+    return when {
+        hours == 0L -> "$rest min"
+        rest == 0L -> "$hours h"
+        else -> "$hours h $rest min"
     }
 }
 

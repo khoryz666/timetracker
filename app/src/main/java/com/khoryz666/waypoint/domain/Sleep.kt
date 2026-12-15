@@ -65,7 +65,7 @@ fun sleepMonth(month: YearMonth, weekStarts: List<LocalDate>, records: List<Slee
     return SleepMonth(month, weeks, inMonth.takeIf { it.isNotEmpty() }?.map { it.totalMin }?.average()?.toInt(), inMonth.size)
 }
 
-/** Nights shown as "5/7 晚有记录": records within [from, until). */
+/** Nights shown as "5/7 nights recorded": records within [from, until). */
 fun recordedNights(records: List<SleepRecord>, from: LocalDate, until: LocalDate) = records.count { it.date >= from && it.date < until }
 
 /**
