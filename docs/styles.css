@@ -68,13 +68,14 @@ body {
     radial-gradient(40% 50% at 0% 100%, rgba(255, 179, 143, 0.08), transparent 70%),
     var(--ink) fixed;
 }
-#app { min-height: 100vh; display: flex; flex-direction: column; }
+#app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
 
 .top {
   max-width: 1040px;
   width: 100%;
   margin: 0 auto;
   padding: 0 20px;
+  flex: 0 0 auto;
   height: 76px;
   display: flex;
   align-items: center;
@@ -93,7 +94,9 @@ body {
   max-width: 1040px;
   width: 100%;
   margin: 0 auto;
-  padding: 24px 20px 64px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 20px 28px;
   display: flex;
   gap: 48px;
   align-items: flex-start;
@@ -105,6 +108,9 @@ body {
   flex: 0 0 auto;
   width: 406px;
   max-width: 100%;
+  height: 100%;
+  max-height: 860px;
+  min-height: 420px;
   padding: 8px;
   border-radius: 38px;
   background: #0A0D22;
@@ -113,7 +119,7 @@ body {
 .phone {
   width: 390px;
   max-width: 100%;
-  height: 844px;
+  height: 100%;
   margin: 0 auto;
   border-radius: 32px;
   overflow: hidden;
@@ -889,8 +895,7 @@ body {
 .sidebar {
   flex: 0 1 400px;
   min-width: 0;
-  position: sticky;
-  top: 24px;
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -915,7 +920,8 @@ body {
   font: 15px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink);
 }
 .guide .btn { margin-top: 6px; }
-.guide-nav { display: flex; justify-content: space-between; }
+.guide-nav { display: flex; justify-content: space-between; gap: 16px; }
+.guide-meta .link-btn { padding: 0; font-size: 14px; }
 .link-btn {
   border: 0; background: none; padding: 6px 0; cursor: pointer;
   font: inherit; font-size: 15px; font-weight: 600; color: var(--muted);
@@ -929,9 +935,11 @@ body {
 .options summary::after { content: " +"; }
 .options[open] summary::after { content: " \2212"; }
 .options summary:hover { color: #FFFFFF; }
+.options { position: relative; }
 .options-body {
+  position: absolute; z-index: 5; left: 0; right: 0; top: 100%;
   margin-top: 4px; padding: 18px; border-radius: 20px;
-  background: rgba(255, 255, 255, 0.06);
+  background: #232A52; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
   display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
 }
 .chip {
@@ -947,19 +955,34 @@ body {
 
 /* ---------- responsive ---------- */
 @media (max-width: 900px) {
-  .workspace { flex-direction: column; align-items: center; gap: 24px; }
-  .sidebar { order: -1; position: static; max-width: 406px; width: 100%; }
+  .workspace { flex-direction: column; align-items: center; gap: 12px; padding-bottom: 12px; }
+  .sidebar { order: -1; flex: 0 0 auto; max-width: 406px; width: 100%; gap: 0; }
+  .phone-frame { flex: 1 1 auto; height: auto; min-height: 220px; }
+  /* compact guide: the button types the example, so the example chip can go */
+  .guide { padding: 16px 18px; gap: 8px; border-radius: 20px; }
+  .guide h2 { margin-top: 2px; font-size: 19px; }
+  .guide p { font-size: 14px; }
+  .guide code { display: none; }
+  .guide .btn { margin-top: 2px; min-height: 44px; }
+  .guide-nav .link-btn { padding: 0; font-size: 14px; }
+  .options { position: static; }
+  .options summary { padding: 6px 4px 0; font-size: 14px; }
+  .options-body { left: 12px; right: 12px; top: auto; }
 }
 @media (max-width: 520px) {
-  .top { padding: 0 16px; height: 64px; }
-  .guide { padding: 22px; }
-  .guide h2 { font-size: 22px; }
-  .workspace { padding: 12px 10px 20px; gap: 18px; }
+  .top { padding: 0 12px; height: 56px; }
+  .top-cta { height: 36px; padding: 0 14px; font-size: 14px; }
+  .workspace { padding: 0 12px 12px; gap: 8px; }
   .phone-frame { width: 100%; padding: 6px; border-radius: 30px; }
-  .phone { height: 780px; border-radius: 26px; }
+  .phone { border-radius: 26px; }
   .screen { padding-left: 20px; padding-right: 20px; }
   .dialog { padding: 16px; }
   .btn-row .btn { padding: 0 12px; font-size: 15px; }
+}
+@media (max-width: 900px) and (max-height: 600px) {
+  .top { height: 48px; }
+  .guide { padding: 12px 14px; gap: 6px; }
+  .guide .btn { min-height: 40px; }
 }
 @media (max-width: 380px) {
   .screen { padding-left: 18px; padding-right: 18px; }

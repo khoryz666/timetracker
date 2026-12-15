@@ -367,16 +367,15 @@
         '<button type="button" class="link-btn" data-action="tour-free">Explore freely</button></div>';
     } else {
       var typing = step.screen === 'log';
-      guide = '<div class="guide-meta"><span>Step ' + (tour.step + 1) + ' of ' + total + '</span></div>' +
+      guide = '<div class="guide-meta"><span>Step ' + (tour.step + 1) + ' of ' + total + '</span>' +
+        '<span class="guide-nav"><button type="button" class="link-btn" data-action="tour-back"' + (tour.step > 0 ? '' : ' disabled') + '>← Back</button>' +
+        '<button type="button" class="link-btn" data-action="tour-skip">Skip →</button></span></div>' +
         '<div class="guide-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + tour.step + '">' +
         '<span style="width:' + Math.round(tour.step / total * 100) + '%"></span></div>' +
         '<h2>' + e(step.title) + '</h2>' +
         '<p>' + e(step.hint) + '</p>' +
         (typing ? '<code>' + e(step.example) + '</code>' : '') +
-        '<button type="button" class="btn primary" data-action="tour-go">' + (typing ? 'Type it for me' : 'Open ' + e(step.screenLabel)) + '</button>' +
-        '<div class="guide-nav">' +
-        '<button type="button" class="link-btn" data-action="tour-back"' + (tour.step > 0 ? '' : ' disabled') + '>← Back</button>' +
-        '<button type="button" class="link-btn" data-action="tour-skip">Skip →</button></div>';
+        '<button type="button" class="btn primary" data-action="tour-go">' + (typing ? 'Type it for me' : 'Open ' + e(step.screenLabel)) + '</button>';
     }
     var checkinOff = !state.settings.nudges.eveningCheckIn;
     el.innerHTML =
