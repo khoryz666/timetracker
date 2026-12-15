@@ -117,6 +117,20 @@ class CoachServiceTest {
     }
 
     @Test
+    fun `asking again does not repeat a pending or accepted suggestion`() = runTest {
+        seed()
+        val settings = testSettings(backgroundScope, tmp.root)
+        val svc = service(settings, FakeAiClient(AiResult.Ok("{}")))
+        svc.ensureInitialFinding()
+        svc.askQuestion(com.khoryz666.waypoint.domain.CoachQuestion.ON_TRACK, "Am I on track?")
+        assertEquals(1, db.coach().all().count { it.kind == CoachKind.SUGGESTION })
+        svc.acceptSuggestion(db.coach().all().first { it.kind == CoachKind.SUGGESTION }, com.khoryz666.waypoint.domain.Lang.EN)
+        svc.askQuestion(com.khoryz666.waypoint.domain.CoachQuestion.ON_TRACK, "Am I on track?")
+        val texts = db.coach().all().filter { it.kind == CoachKind.SUGGESTION }.map { it.text }
+        assertEquals(texts.distinct(), texts)
+    }
+
+    @Test
     fun `AI sees only the RoomSummary JSON and the user message`() = runTest {
         seed()
         val settings = testSettings(backgroundScope, tmp.root)
