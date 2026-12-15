@@ -23,6 +23,7 @@ import com.khoryz666.waypoint.fakes.testSettings
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -42,6 +43,20 @@ class WeekSummaryRepositoryTest {
 
     @After fun tearDown() {
         db.close()
+    }
+
+    @Test
+    fun `new entry types count as evidence when there are no legacy logs`() = runTest {
+        val settings = testSettings(backgroundScope, tmp.root)
+        val trackId = db.tracks().insert(Track(domain = Domain.PROJECT, title = "Game", status = TrackStatus.ACTIVE, createdAt = at(0, 8), updatedAt = 0))
+        db.units().insert(TrackUnit(trackId = trackId, order = 0, title = "Step 1", scheduledFor = monday))
+        db.sessions().insert(Session(trackId = trackId, startAt = at(0, 9), endAt = at(0, 9) + 45 * MINUTE_MS))
+        db.sleep().put(SleepRecord(date = monday, bedAt = null, wakeAt = null, totalMin = 450, source = SleepSource.MANUAL))
+        db.balance().insert(BalanceEvent(occurredAt = at(0, 12), kind = BalanceKind.DELTA, amount = -950, note = "lunch"))
+        val summary = WeekSummaryRepository(db, settings, clock).currentWeek()
+        assertEquals(3, summary.entries)
+        assertEquals(3, summary.logIds.size)
+        assertTrue(summary.logIds.isNotEmpty())
     }
 
     @Test

@@ -1,28 +1,31 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:06.000
+00:00:00.000 --> 00:00:04.500
 Waypoint on Android, airplane mode, no DeepSeek key.
 
-00:00:06.000 --> 00:00:13.000
-First run: Welcome, then FindGoal. Pick a finish line and a date.
+00:00:04.500 --> 00:00:09.000
+First run: choose a goal and a finish line. Local templates work without AI.
 
-00:00:13.000 --> 00:00:22.000
-FirstSteps: editable small steps with a done-when line. Start opens Today.
+00:00:09.000 --> 00:00:14.000
+Editable small steps with a done-when line. Start opens Today.
 
-00:00:22.000 --> 00:00:35.000
-Log a goal entry. It saves straight away and offers Undo. Undo removes that row.
+00:00:14.000 --> 00:00:20.000
+Today shows one step. Log works offline with the local parser.
 
-00:00:35.000 --> 00:00:50.000
-Add focus minutes, lunch RM 9.50, and a sleep night. Each works without a key.
+00:00:20.000 --> 00:00:36.000
+Add focus minutes and lunch RM 9.50. Undo removes one; add it again.
 
-00:00:50.000 --> 00:01:02.000
-Type bus 3. The parser is unsure, so the confirm card opens. Check and Save.
+00:00:36.000 --> 00:00:46.000
+Type bus 3. The parser is unsure, so the editable confirm card opens. Save confirms it.
 
-00:01:02.000 --> 00:01:12.000
-Route shows the plan in order. Add a step, or make the current step smaller.
+00:00:46.000 --> 00:00:54.000
+Add a sleep night and a goal entry. Everything works without a key.
 
-00:01:12.000 --> 00:01:24.000
-Coach finds fixed on-device findings. Its log row opens Review. Use this saves the review.
+00:00:54.000 --> 00:01:02.000
+Today lists the real entries. Route shows the plan in order.
 
-00:01:24.000 --> 00:01:30.000
-Privacy shows where AI and backup are set up. Their actions say: Only in the Android app.
+00:01:02.000 --> 00:01:10.000
+Coach gives fixed on-device findings and questions, no AI. Review is written on this phone with one change.
+
+00:01:10.000 --> 00:01:14.000
+Life shows sleep and spending. Privacy shows where AI and backup are set up.
