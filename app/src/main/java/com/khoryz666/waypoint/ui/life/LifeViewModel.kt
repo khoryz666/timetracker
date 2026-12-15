@@ -38,7 +38,7 @@ data class LifeState(
     val savingsName: String? = null,
     val savingsGoalMinor: Long? = null,
     val savingsBalanceMinor: Long = 0,
-    val currency: String = "USD",
+    val currency: String = "MYR",
     val patternNights: Int = 0,
     val hasSleep: Boolean = false,
     val hasSpending: Boolean = false,
