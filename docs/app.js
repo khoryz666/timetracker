@@ -2826,29 +2826,6 @@
     }
   }
 
-  /* ---------- recording player: load on demand, no autoplay, no early 404 ---------- */
-  function initVideo() {
-    var video = document.getElementById('walkthrough-video');
-    var loadBtn = document.getElementById('load-video');
-    var status = document.getElementById('video-status');
-    if (!video || !loadBtn) return;
-    function fail() {
-      if (status) status.textContent = 'Recording not added yet. See pages/media/README.md for what still needs to be recorded.';
-    }
-    video.addEventListener('error', fail);
-    loadBtn.addEventListener('click', function () {
-      if (status) status.textContent = 'Loading media/walkthrough.mp4…';
-      loadBtn.hidden = true;
-      video.setAttribute('src', 'media/walkthrough.mp4');
-      video.load();
-      var p = video.play();
-      if (p && p.catch) p.catch(function () { /* user can press play; error handler covers missing file */ });
-    });
-    video.addEventListener('loadedmetadata', function () {
-      if (status) status.textContent = 'Real app recording: Android emulator in airplane mode, separate from this web copy.';
-    });
-  }
-
   /* ---------- events and start ---------- */
   function init() {
     var app = document.getElementById('app');
@@ -2910,7 +2887,6 @@
         target.click();
       }
     });
-    initVideo();
     renderAll();
   }
 

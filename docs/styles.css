@@ -71,35 +71,10 @@ h1, h2, h3, p { margin: 0; }
   margin: 0 auto;
   padding: 24px 20px 8px;
 }
-.top-eyebrow {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.top h1 {
-  font-size: 28px;
-  line-height: 1.15;
-  font-weight: 600;
-  letter-spacing: -0.5px;
-  margin: 4px 0 8px;
-}
+.top-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; text-decoration: none; }
+.top-brand img { width: 32px; height: 32px; }
+.top h1 { font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -0.5px; margin: 20px 0 6px; }
 .top-lead { font-size: 16px; color: var(--muted); max-width: 760px; }
-.disclaimer {
-  margin-top: 12px;
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-  background: var(--tint);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 8px 12px;
-  font-size: 14px;
-  color: var(--ink);
-}
-.disclaimer strong { font-weight: 600; }
 
 .workspace {
   max-width: 1180px;
@@ -949,38 +924,6 @@ h1, h2, h3, p { margin: 0; }
 .check-line input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--ink); }
 .check-line select { border: 1px solid var(--outline); border-radius: 10px; padding: 6px 8px; background: var(--surface); font-family: inherit; font-size: 14px; color: var(--ink); }
 
-/* ---------- recording section ---------- */
-.recording {
-  max-width: 1180px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 0 20px 48px;
-}
-.recording-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.recording-card h2 { font-size: 22px; line-height: 1.25; font-weight: 600; }
-.recording-card p { font-size: 15px; color: var(--muted); max-width: 760px; }
-.recording-player { width: 100%; max-width: 760px; }
-.recording-player video {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background: var(--ink);
-  border-radius: 16px;
-  border: 1px solid var(--line);
-}
-.recording-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.recording-actions .btn { width: auto; min-width: 180px; }
-.video-status { font-size: 14px; color: var(--muted); }
-.footer-note { max-width: 1180px; width: 100%; margin: 0 auto; padding: 0 20px 32px; font-size: 13px; color: var(--muted); }
-
 /* ---------- responsive ---------- */
 @media (max-width: 900px) {
   .workspace { flex-direction: column; align-items: center; }
@@ -992,8 +935,6 @@ h1, h2, h3, p { margin: 0; }
   .workspace { padding: 12px 10px 20px; gap: 18px; }
   .phone-frame { width: 100%; padding: 6px; border-radius: 30px; }
   .phone { height: 780px; border-radius: 26px; }
-  .recording { padding: 0 14px 36px; }
-  .recording-card { padding: 18px; }
   .sidebar { min-width: 0; }
   .screen { padding-left: 20px; padding-right: 20px; }
   .dialog { padding: 16px; }
