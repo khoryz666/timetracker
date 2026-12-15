@@ -300,7 +300,7 @@ fun RouteScreen(
         val base = TrackUnit(trackId = track!!.id, order = units.size, title = "", scheduledFor = today)
         StepFieldsDialog(
             title = stringResource(R.string.j_new_step),
-            initial = StepFields(minutes = "25"),
+            initial = units.lastOrNull()?.toFields()?.copy(title = "", proof = "") ?: StepFields(minutes = "25"),
             lang = lang,
             scheduledFor = today,
             showSchedule = true,

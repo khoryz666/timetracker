@@ -223,7 +223,7 @@ fun FirstStepsScreen(
         )
     }
     if (adding) {
-        val seed = StepFields(minutes = "25")
+        val seed = steps.lastOrNull()?.toFields()?.copy(title = "", proof = "") ?: StepFields(minutes = "25")
         StepFieldsDialog(
             title = stringResource(R.string.j_new_step),
             initial = seed,
