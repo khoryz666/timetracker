@@ -4,6 +4,11 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.khoryz666.waypoint.AppContainer
+import com.khoryz666.waypoint.data.Settings
+import com.khoryz666.waypoint.data.SettingsStore
+import com.khoryz666.waypoint.data.Track
+import com.khoryz666.waypoint.domain.AppClock
+import com.khoryz666.waypoint.domain.DistressCheck
 import com.khoryz666.waypoint.domain.EntryDraft
 import com.khoryz666.waypoint.domain.EntryRules
 import com.khoryz666.waypoint.domain.EntryType
@@ -11,8 +16,15 @@ import com.khoryz666.waypoint.domain.LocalEntryParser
 import com.khoryz666.waypoint.domain.ParseResult
 import com.khoryz666.waypoint.domain.minorUnitFactor
 import com.khoryz666.waypoint.domain.parseMinor
+import com.khoryz666.waypoint.ingest.EntryAiOutcome
+import com.khoryz666.waypoint.ingest.EntryAiParser
+import com.khoryz666.waypoint.ingest.Inbox
 import com.khoryz666.waypoint.ingest.LocalEntries
 import com.khoryz666.waypoint.ingest.SavedLocalEntry
+import com.khoryz666.waypoint.llm.AiClient
+import com.khoryz666.waypoint.llm.AiError
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -49,11 +61,38 @@ data class LogUiState(
     val currency: String = "USD",
     val goals: List<String> = emptyList(),
     val today: LocalDate = LocalDate.now(),
+    val aiLoading: Boolean = false,
+    val aiError: AiError? = null,
 )
 
-class LogViewModel(private val c: AppContainer) : ViewModel() {
-    private val parser = LocalEntryParser(c.clock)
-    private val entries = LocalEntries(c.db, c.clock)
+class LogViewModel(
+    private val ai: AiClient,
+    private val settings: SettingsStore,
+    private val clock: AppClock,
+    private val entries: LocalEntries,
+    activeTracks: Flow<List<Track>>,
+    private val inboxFlow: MutableStateFlow<Inbox?>,
+    private val importImage: (Uri) -> String?,
+    private val deleteImages: (List<String>) -> Unit,
+    private val cancelAsk: () -> Unit,
+    onHardDay: () -> Unit = {},
+) : ViewModel() {
+    constructor(c: AppContainer, onHardDay: () -> Unit = {}) : this(
+        ai = c.ai,
+        settings = c.settings,
+        clock = c.clock,
+        entries = LocalEntries(c.db, c.clock),
+        activeTracks = c.tracks.active,
+        inboxFlow = c.inbox,
+        importImage = { c.images.import(it) },
+        deleteImages = { c.images.delete(it) },
+        cancelAsk = { c.notifications.cancelAsk() },
+        onHardDay = onHardDay,
+    )
+
+    private var hardDayListener: () -> Unit = onHardDay
+    private val parser = LocalEntryParser(clock)
+    private val aiParser = EntryAiParser(ai, clock) { settings.current() }
 
     private val input = MutableStateFlow("")
     private val images = MutableStateFlow(emptyList<Uri>())
@@ -61,6 +100,10 @@ class LogViewModel(private val c: AppContainer) : ViewModel() {
     private val error = MutableStateFlow<LogError?>(null)
     private val saved = MutableStateFlow<SavedNotice?>(null)
     private val busy = MutableStateFlow(false)
+    private val aiLoading = MutableStateFlow(false)
+    private val aiError = MutableStateFlow<AiError?>(null)
+    private var aiJob: Job? = null
+    private var aiRequestId = 0
     private var pendingImagePaths: List<String> = emptyList()
 
     private data class Local(
@@ -71,23 +114,31 @@ class LogViewModel(private val c: AppContainer) : ViewModel() {
         val saved: SavedNotice?,
     )
 
-    private val local = combine(input, images, card, error, saved) { i, im, c, e, s -> Local(i, im, c, e, s) }
-    private val settingsAndGoals = combine(c.settings.settings, c.tracks.active) { s, active -> s.profile.currency to active.map { it.title } }
+    private data class AiStatus(val loading: Boolean, val error: AiError?)
 
-    val state: StateFlow<LogUiState> = combine(local, settingsAndGoals, busy) { l, (currency, goals), b ->
-        LogUiState(l.input, l.images, l.card, l.error, l.saved, b, currency, goals, c.clock.today())
+    private val local = combine(input, images, card, error, saved) { i, im, c, e, s -> Local(i, im, c, e, s) }
+    private val settingsAndGoals = combine(settings.settings, activeTracks) { s, active -> s.profile.currency to active.map { it.title } }
+    private val aiStatus = combine(aiLoading, aiError) { l, e -> AiStatus(l, e) }
+
+    val state: StateFlow<LogUiState> = combine(local, settingsAndGoals, busy, aiStatus) { l, (currency, goals), b, a ->
+        LogUiState(l.input, l.images, l.card, l.error, l.saved, b, currency, goals, clock.today(), a.loading, a.error)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LogUiState())
 
     init {
         viewModelScope.launch {
-            c.inbox.collect { inbox ->
+            inboxFlow.collect { inbox ->
                 inbox ?: return@collect
                 if (inbox.text.isNotEmpty()) input.value = inbox.text
                 if (inbox.images.isNotEmpty()) images.value = (inbox.images + images.value).take(7)
-                if (inbox.sessionId != null) c.notifications.cancelAsk()
-                c.inbox.value = null
+                if (inbox.sessionId != null) cancelAsk()
+                inboxFlow.value = null
             }
         }
+    }
+
+    /** Optional hook for the shared navigation graph to open 12 HardDay; no-op by default. */
+    fun setHardDayListener(listener: () -> Unit) {
+        hardDayListener = listener
     }
 
     fun setInput(text: String) {
@@ -105,30 +156,45 @@ class LogViewModel(private val c: AppContainer) : ViewModel() {
     }
 
     fun updateCard(change: (LogConfirm) -> LogConfirm) {
+        cancelAi()
         card.value = card.value?.let(change)
         error.value = null
+        aiError.value = null
     }
 
     fun setCardType(type: EntryType) {
         val current = card.value ?: return
+        cancelAi()
         card.value = current.copy(type = type)
         error.value = null
+        aiError.value = null
     }
 
     fun setCardDate(date: LocalDate) {
+        cancelAi()
         card.value = card.value?.copy(date = date)
         error.value = null
+        aiError.value = null
     }
 
     fun submit() = viewModelScope.launch {
         val text = input.value.trim()
         if (text.isEmpty() && images.value.isEmpty()) return@launch
         clearPendingImages()
+        cancelAi()
+        error.value = null
+        aiError.value = null
         busy.value = true
         try {
-            val imported = images.value.mapNotNull { c.images.import(it) }
+            val currentSettings = settings.current()
+            if (DistressCheck.matches(text)) {
+                card.value = null
+                hardDayListener()
+                return@launch
+            }
+            val imported = images.value.mapNotNull(importImage)
             pendingImagePaths = imported
-            val currency = c.settings.current().profile.currency
+            val currency = currentSettings.profile.currency
             val result = parser.parse(text)
             when (result) {
                 is ParseResult.Confident -> {
@@ -139,12 +205,18 @@ class LogViewModel(private val c: AppContainer) : ViewModel() {
                         card.value = cardFrom(result.entry, text, currency)
                     }
                 }
-                is ParseResult.Uncertain -> card.value = cardFrom(result.entry, text, currency)
-                is ParseResult.Unparsed -> card.value = LogConfirm(
-                    type = if (imported.isNotEmpty()) EntryType.SLEEP else EntryType.GOAL,
-                    date = c.clock.today(),
-                    raw = text,
-                )
+                is ParseResult.Uncertain -> {
+                    card.value = cardFrom(result.entry, text, currency)
+                    requestAi(result, text, currency, currentSettings)
+                }
+                is ParseResult.Unparsed -> {
+                    card.value = LogConfirm(
+                        type = if (imported.isNotEmpty()) EntryType.SLEEP else EntryType.GOAL,
+                        date = clock.today(),
+                        raw = text,
+                    )
+                    requestAi(result, text, currency, currentSettings)
+                }
             }
             error.value = null
         } catch (e: Exception) {
@@ -153,6 +225,39 @@ class LogViewModel(private val c: AppContainer) : ViewModel() {
         } finally {
             busy.value = false
         }
+    }
+
+    private fun requestAi(local: ParseResult, raw: String, currency: String, current: Settings) {
+        if (local is ParseResult.Confident || raw.isBlank()) return
+        if (!EntryAiParser.available(current)) return
+        aiJob?.cancel()
+        val requestId = ++aiRequestId
+        aiError.value = null
+        aiLoading.value = true
+        aiJob = viewModelScope.launch {
+            try {
+                val outcome = aiParser.parse(local) { hardDayListener() }
+                if (requestId != aiRequestId) return@launch
+                when (outcome) {
+                    is EntryAiOutcome.Entry -> {
+                        val shown = card.value
+                        if (shown != null && shown.raw == raw) card.value = cardFrom(outcome.draft, raw, currency)
+                    }
+                    is EntryAiOutcome.Error -> aiError.value = outcome.error
+                    is EntryAiOutcome.HardDay -> Unit
+                    EntryAiOutcome.Skipped -> Unit
+                }
+            } finally {
+                if (requestId == aiRequestId) aiLoading.value = false
+            }
+        }
+    }
+
+    private fun cancelAi() {
+        aiRequestId++
+        aiJob?.cancel()
+        aiJob = null
+        aiLoading.value = false
     }
 
     fun saveCard() = viewModelScope.launch {
@@ -173,10 +278,12 @@ class LogViewModel(private val c: AppContainer) : ViewModel() {
     }
 
     fun discardCard() {
+        cancelAi()
         card.value = null
         input.value = ""
         images.value = emptyList()
         error.value = null
+        aiError.value = null
         clearPendingImages()
     }
 
@@ -195,7 +302,7 @@ class LogViewModel(private val c: AppContainer) : ViewModel() {
     }
 
     private suspend fun buildDraft(card: LogConfirm): EntryDraft? {
-        val currency = c.settings.current().profile.currency
+        val currency = settings.current().profile.currency
         val date = card.date
         val draft = when (card.type) {
             EntryType.GOAL -> {
@@ -245,24 +352,26 @@ class LogViewModel(private val c: AppContainer) : ViewModel() {
         note = entry.note.orEmpty(),
         minutes = entry.minutes?.toString().orEmpty(),
         amount = entry.amountMinor?.let { amountText(it, currency) }.orEmpty(),
-        date = entry.date ?: c.clock.today(),
+        date = entry.date ?: clock.today(),
         bed = entry.bed.orEmpty(),
         wake = entry.wake.orEmpty(),
         raw = raw,
     )
 
     private fun finishSaved(handle: SavedLocalEntry) {
+        cancelAi()
         card.value = null
         input.value = ""
         images.value = emptyList()
         saved.value = SavedNotice(handle)
         error.value = null
+        aiError.value = null
         clearPendingImages()
     }
 
     private fun clearPendingImages() {
         if (pendingImagePaths.isNotEmpty()) {
-            c.images.delete(pendingImagePaths)
+            deleteImages(pendingImagePaths)
             pendingImagePaths = emptyList()
         }
     }
