@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314193A'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23F5B021'/%3E%3C/svg%3E">
+  <title>Waypoint digital twin — learn the app by using it</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="top">
+      <p class="top-eyebrow">Waypoint digital twin</p>
+      <h1>Learn Waypoint by using it</h1>
+      <p class="top-lead">An interactive phone-sized copy of the finished Waypoint app, with a guided walkthrough beside it. Entries you add here run the local parser in your browser, save in this browser, and feed a plan and a weekly review.</p>
+      <p class="disclaimer"><strong>Web copy, not the Android app.</strong> This page is a static HTML/CSS/JS teaching copy. It stores data only in this browser and never sends anything to a server or AI.</p>
+    </header>
+
+    <main class="workspace">
+      <section class="phone-frame" aria-label="Interactive Waypoint web copy">
+        <div class="phone" id="phone">
+          <div id="phone-app"></div>
+        </div>
+      </section>
+
+      <aside class="sidebar" id="sidebar" aria-label="Walkthrough and twin controls"></aside>
+    </main>
+
+    <section class="recording" aria-labelledby="recording-title">
+      <div class="recording-card">
+        <h2 id="recording-title">Recording of the real Android app</h2>
+        <p>This is a separate recording of the Android app on an emulator in airplane mode, doing the same walkthrough. It is not a recording of the web copy above. The web copy is not a recording of the real app.</p>
+        <div class="recording-player">
+          <video id="walkthrough-video" controls preload="metadata" playsinline width="760" height="428" data-src="media/walkthrough.mp4">
+            <track kind="captions" src="media/walkthrough.vtt" srclang="en" label="English" default>
+            Your browser cannot play this video. See <code>pages/media/README.md</code>.
+          </video>
+        </div>
+        <div class="recording-actions">
+          <button type="button" id="load-video" class="btn primary">Play recording</button>
+          <p class="video-status" id="video-status" role="status">Recording slot: media/walkthrough.mp4, loaded only when you ask. Captions are provided. No autoplay.</p>
+        </div>
+        <p>If the recording is not in the folder yet, no fake video is shown. <code>pages/media/README.md</code> lists what still needs to be recorded and captioned.</p>
+      </div>
+    </section>
+
+    <p class="footer-note">Waypoint digital twin · static files in <code>pages/</code> · local parser tested against <code>testdata/parser-cases.json</code> with <code>node pages/test/parser.test.js</code></p>
+  </div>
+
+  <script src="parser.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
