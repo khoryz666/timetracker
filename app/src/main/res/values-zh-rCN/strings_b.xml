@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="b_ai_title">AI</string>
+    <string name="b_ai_off_title">AI 已关闭</string>
+    <string name="b_ai_on_title">AI 已开启</string>
+    <string name="b_ai_off_body">不用 AI 也能用全部功能。开启后会把消息和简短摘要发给 DeepSeek，不会发送照片或完整记录。</string>
+    <string name="b_ai_privacy">会发送你的消息和简短摘要，不会发送照片或完整记录。</string>
+    <string name="b_ai_turn_on">开启 AI</string>
+    <string name="b_ai_turn_off">关闭 AI</string>
+    <string name="b_ai_age_title">开启 AI 前请确认</string>
+    <string name="b_ai_age_body">确认你已满 18 岁，或已获得父母或监护人同意。</string>
+    <string name="b_ai_age_confirm">我确认</string>
+    <string name="b_ai_cancel">取消</string>
+    <string name="b_ai_key_label">DeepSeek API 密钥</string>
+    <string name="b_ai_key_placeholder">粘贴密钥</string>
+    <string name="b_ai_key_saved">密钥已保存，末尾 %1$s。</string>
+    <string name="b_ai_key_none">尚未保存密钥。</string>
+    <string name="b_ai_key_hint">加密保存在本机，不会备份。</string>
+    <string name="b_ai_save">保存</string>
+    <string name="b_ai_save_done">密钥已保存。</string>
+    <string name="b_ai_test">测试</string>
+    <string name="b_ai_testing">测试中…</string>
+    <string name="b_ai_test_ok">密钥可用。</string>
+    <string name="b_ai_remove">移除</string>
+    <string name="b_ai_model">模型</string>
+    <string name="b_ai_budget">每月预算（人民币）</string>
+    <string name="b_ai_budget_invalid">请输入不小于 0 的数字。</string>
+    <string name="b_ai_fallback">不用 AI，其他功能照常可用。</string>
+    <string name="b_ai_err_no_key">先添加 DeepSeek 密钥。</string>
+    <string name="b_ai_err_invalid_key">密钥无效。</string>
+    <string name="b_ai_err_rate_limit">DeepSeek 繁忙，请稍后再试。</string>
+    <string name="b_ai_err_network">连不上 DeepSeek，请检查网络。</string>
+    <string name="b_ai_err_bad_response">DeepSeek 回复格式异常。</string>
+    <string name="b_ai_save_failed">保存密钥失败。</string>
+</resources>

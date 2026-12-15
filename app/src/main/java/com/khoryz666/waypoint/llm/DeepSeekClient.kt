@@ -57,7 +57,7 @@ sealed interface StreamEvent {
 
 /** Every way a call can fail, so callers can react per spec 8.1 and 10.1. */
 sealed class ApiException(message: String) : Exception(message) {
-    class KeyInvalid : ApiException("API key invalid (401)")
+    class KeyInvalid(detail: String = "API key invalid") : ApiException(detail)
 
     /** No key entered yet; not a problem to flag, the app simply works without the API. */
     class NoKey : ApiException("No DeepSeek API key")
@@ -76,24 +76,33 @@ class DeepSeekClient(
     private val baseUrl: String = "https://api.deepseek.com",
     private val backoffMs: Long = 1_000,
     http: OkHttpClient = OkHttpClient(),
+    readTimeoutMs: Long = 60_000,
 ) {
-    private val fast = http.newBuilder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build()
-    private val slow = fast.newBuilder().readTimeout(180, TimeUnit.SECONDS).build()
+    private val fast = http.newBuilder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(readTimeoutMs, TimeUnit.MILLISECONDS).build()
+    private val slow = fast.newBuilder().readTimeout(maxOf(180_000, readTimeoutMs * 3), TimeUnit.MILLISECONDS).build()
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
 
     /** Model ids from `GET /models`, for the settings picker. */
-    suspend fun models(key: String? = null): List<String> = withContext(Dispatchers.IO) {
-        val request = Request.Builder().url("$baseUrl/models").header("Authorization", "Bearer ${key ?: requireKey()}").get().build()
-        execute(fast, request, model = "").use { response ->
-            json.decodeFromString(ModelList.serializer(), response.body!!.string()).data.map { it.id }
+    suspend fun models(key: String? = null): List<String> = try {
+        withContext(Dispatchers.IO) {
+            val request = Request.Builder().url("$baseUrl/models").header("Authorization", "Bearer ${key ?: requireKey()}").get().build()
+            execute(fast, request, model = "").use { response ->
+                json.decodeFromString(ModelList.serializer(), response.body!!.string()).data.map { it.id }
+            }
         }
+    } catch (e: IOException) {
+        throw ApiException.Network(e)
     }
 
-    suspend fun complete(request: ChatRequest): ChatResult = withContext(Dispatchers.IO) {
-        execute(client(request), httpRequest(request, stream = false), request.model).use { response ->
-            val body = json.decodeFromString(Completion.serializer(), response.body!!.string())
-            ChatResult(body.choices.firstOrNull()?.message?.content.orEmpty(), body.usage ?: Usage(), body.model ?: request.model)
+    suspend fun complete(request: ChatRequest): ChatResult = try {
+        withContext(Dispatchers.IO) {
+            execute(client(request), httpRequest(request, stream = false), request.model).use { response ->
+                val body = json.decodeFromString(Completion.serializer(), response.body!!.string())
+                ChatResult(body.choices.firstOrNull()?.message?.content.orEmpty(), body.usage ?: Usage(), body.model ?: request.model)
+            }
         }
+    } catch (e: IOException) {
+        throw ApiException.Network(e)
     }
 
     /** Server-sent events; text appears as generated, usage arrives on the final chunk. */
@@ -182,8 +191,13 @@ class DeepSeekClient(
             }
             if (response.isSuccessful) return response
             val code = response.code
-            val detail = response.body?.string().orEmpty().take(300)
-            response.close()
+            val detail = try {
+                response.body?.string().orEmpty().take(300)
+            } catch (e: IOException) {
+                throw ApiException.Network(e)
+            } finally {
+                response.close()
+            }
             val retryable = code == 429 || code >= 500
             if (retryable && attempt < MAX_RETRIES) {
                 delay(backoffMs shl attempt)
@@ -191,7 +205,7 @@ class DeepSeekClient(
                 continue
             }
             throw when {
-                code == 401 -> ApiException.KeyInvalid()
+                code == 401 || code == 403 -> ApiException.KeyInvalid("API key invalid ($code)")
                 code == 402 -> ApiException.NoBalance()
                 (code == 400 || code == 404 || code == 422) && model.isNotEmpty() && detail.contains("model", ignoreCase = true) ->
                     ApiException.ModelUnavailable(model, detail)
