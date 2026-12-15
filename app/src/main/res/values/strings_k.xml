@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="k_back">Back</string>
+    <string name="k_close">Close</string>
+    <string name="k_settings">Settings</string>
+    <string name="k_loading">Loading…</string>
+    <string name="k_load_error">Couldn\'t load settings.</string>
+    <string name="k_retry">Try again</string>
+    <string name="k_save">Save</string>
+    <string name="k_cancel">Cancel</string>
+    <string name="k_save_failed">Couldn\'t save. Try again.</string>
+    <string name="k_saved_on_phone">Saved on this phone</string>
+
+    <string name="k_pause_header">%1$s check-in</string>
+    <string name="k_pause_title">Five minutes?</string>
+    <string name="k_pause_subtitle">Just draw the outline.</string>
+    <string name="k_pause_start">Start</string>
+    <string name="k_pause_tomorrow">Tomorrow</string>
+    <string name="k_pause_not_tonight">Not tonight</string>
+    <string name="k_pause_set_link">You set this check-in</string>
+    <string name="k_pause_no_step">No open step today.</string>
+
+    <string name="k_hard_day_back_label">Coach</string>
+    <string name="k_hard_day_default_message">Everything feels like too much today</string>
+    <string name="k_hard_day_title">That sounds heavy.</string>
+    <string name="k_hard_day_ai_body">I am an AI. A person can help more than I can. Who could you tell?</string>
+    <string name="k_hard_day_app_body">I am an app. A person can help more than I can. Who could you tell?</string>
+    <string name="k_hard_day_message_contact">Message %1$s</string>
+    <string name="k_hard_day_message_choose">Choose someone you trust</string>
+    <string name="k_hard_day_message_sub">You write it, you send it</string>
+    <string name="k_hard_day_call_befrienders">Call Befrienders KL</string>
+    <string name="k_hard_day_find_helpline">Find a helpline</string>
+    <string name="k_hard_day_danger_my">If you might be in danger now, call %1$s.</string>
+    <string name="k_hard_day_danger_other">If you might be in danger now, call your local emergency number.</string>
+    <string name="k_hard_day_keep_writing">Keep writing here</string>
+    <string name="k_hard_day_private_note">Private note</string>
+    <string name="k_hard_day_note_hint">Write what you want. It stays on this phone.</string>
+    <string name="k_hard_day_rest_today">Rest today</string>
+    <string name="k_hard_day_rest_hint">The step moves to tomorrow.</string>
+    <string name="k_hard_day_contact_pick_failed">Couldn\'t read that contact.</string>
+    <string name="k_hard_day_no_messaging_app">No messaging app found.</string>
+    <string name="k_hard_day_no_phone_app">No phone app found.</string>
+    <string name="k_hard_day_no_browser">No browser found.</string>
+    <string name="k_hard_day_note_failed">Couldn\'t save your note.</string>
+    <string name="k_hard_day_rest_failed">Couldn\'t move the step.</string>
+
+    <string name="k_nudges_title">How Waypoint nudges you</string>
+    <string name="k_nudges_small_steps">Small steps</string>
+    <string name="k_nudges_small_steps_sub">Easier to start</string>
+    <string name="k_nudges_time_place">A set time and place</string>
+    <string name="k_nudges_time_place_sub">Easier to remember</string>
+    <string name="k_nudges_evening">Evening check-in</string>
+    <string name="k_nudges_evening_sub">%1$s, only if the step is open</string>
+    <string name="k_nudges_proof">Proof of work</string>
+    <string name="k_nudges_proof_sub">You can see progress</string>
+    <string name="k_nudges_never_title">Never</string>
+    <string name="k_nudges_never_body">Streaks to lose, surprise rewards, guilt, endless feeds or ads</string>
+    <string name="k_nudges_check_in_time">Check-in time</string>
+
+    <string name="k_privacy_title">Your data</string>
+    <string name="k_privacy_on_phone_title">On this phone</string>
+    <string name="k_privacy_on_phone_body">Everything you log. No Waypoint server.</string>
+    <string name="k_privacy_deepseek_title">Sent to DeepSeek if you use AI</string>
+    <string name="k_privacy_deepseek_body">Your message, recent logs and short summaries. Photos only when you attach them. Never your full log.</string>
+    <string name="k_privacy_ai_off">Turn AI off</string>
+    <string name="k_privacy_ai_on">Turn AI on</string>
+    <string name="k_privacy_backup_title">Backup to your Google Drive</string>
+    <string name="k_privacy_backup_body">Encrypted on this phone first. Lose the passphrase, lose the backup.</string>
+    <string name="k_privacy_backup_setup">Set up backup</string>
+    <string name="k_privacy_nudges_row">How Waypoint nudges you</string>
+    <string name="k_privacy_data_row">Export or delete everything</string>
+    <string name="k_privacy_rule9">Data is stored on your phone. Only what you send to the AI, and encrypted backups you turn on, leave it.</string>
+    <string name="k_privacy_load_error">Couldn\'t load your privacy settings.</string>
+
+    <string name="k_data_title">Your data</string>
+    <string name="k_export_button">Export everything</string>
+    <string name="k_export_hint">Saves a JSON file on this phone, then lets you share it.</string>
+    <string name="k_export_chooser">Share your data</string>
+    <string name="k_export_failed">Couldn\'t export your data.</string>
+    <string name="k_delete_button">Delete everything</string>
+    <string name="k_delete_title">Delete everything?</string>
+    <string name="k_delete_body">This permanently deletes every goal, step, log, proof, sleep night, spending entry, review, coach message and private note on this phone. It also removes your DeepSeek key, GitHub token and backup passphrase, and resets the app to first run.</string>
+    <string name="k_delete_confirm">Delete everything</string>
+    <string name="k_delete_failed">Couldn\'t delete everything.</string>
+    <string name="k_deleting">Deleting…</string>
+</resources>
