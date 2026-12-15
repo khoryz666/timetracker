@@ -54,8 +54,8 @@ class DataManageTest {
             context.getString(com.khoryz666.waypoint.R.string.k_privacy_rule9),
         )
         val ai = context.getString(com.khoryz666.waypoint.R.string.k_privacy_deepseek_body)
-        assertTrue(ai.contains("Photos only when you attach them"))
-        assertFalse(ai.contains("Never photos"))
+        assertTrue(ai.contains("Never photos or your full log."))
+        assertFalse(ai.contains("Photos only when you attach them"))
     }
 
     @Test

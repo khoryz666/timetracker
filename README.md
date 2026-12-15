@@ -19,13 +19,14 @@ English only.
 
 Data is stored on your phone. Only what you send to the AI, and encrypted backups you turn on, leave it.
 
+Live demo (web copy): <https://khoryz666.github.io/waypoint/> · Latest APK: <https://github.com/khoryz666/waypoint/releases/latest>
+
 ## Install and update
 
 - **Debug build:** `./gradlew assembleDebug`, then `adb install -r app/build/outputs/apk/debug/app-debug.apk`. Package: `com.khoryz666.waypoint.debug`.
 - **Release build:** install `Waypoint-<version>.apk` from the GitHub Release. Package: `com.khoryz666.waypoint`. Android 10 (API 29) or newer.
 - **Update from the previous version:** install the new APK over the old one. Tap the APK on the phone, or run `adb install -r <apk>`. Use a build signed with the same key as the installed app (release over release, debug over debug).
-- **Never uninstall or clear app data to update.** The package name and signing setup stay the same. Existing data, settings, saved keys and backups are kept. Room migrates schema 1 to 2 in one transaction.
-- People updating with existing data go straight to **Today**. A goal without steps gets **Add first step** there.
+- **Updates:** later releases use the same package and signing key, so installing a newer APK over an older one keeps your goals, entries and settings. Do not uninstall to update.
 
 ## First run
 
@@ -117,7 +118,7 @@ Backup is off until you set a passphrase and connect Google Drive.
 5. **Back up now** uploads immediately. After that, backups run automatically about 10 minutes after a change, and once a day. Drive keeps the newest backup of each of the last 7 days and the first backup of each of the last 12 months.
 
 - **Encrypted on the phone before upload:** Room tables to JSON, gzip, then AES-256-GCM with a fresh nonce per file. The key is PBKDF2-HMAC-SHA256 from your passphrase with a random salt and 600,000 iterations. File header: `WPB1 | salt | nonce | ciphertext + tag`.
-- Drive receives only ciphertext, named `waypoint-<UTC time>.wpb`. The phone caches the derived key encrypted by Android Keystore so automatic backups need no passphrase. The backup contains no DeepSeek key, GitHub token, OAuth token or passphrase.
+- Drive receives only ciphertext, named `waypoint-<UTC time>.wpb`. The phone caches the derived key encrypted by Android Keystore so automatic backups need no passphrase. The backup contains no DeepSeek key, OAuth token or passphrase.
 - **Lost passphrase:** nobody can decrypt the backups, including you. There is no reset. Keep the passphrase safe. On a new phone or after cleared data, the passphrase is the only way to restore.
 
 ### Restore
@@ -131,7 +132,7 @@ Backup is off until you set a passphrase and connect Google Drive.
 
 Everything below works in airplane mode with no key and no account:
 
-- Welcome, Find a goal, First steps, editing goals and steps, and currency and time zone in **More settings**.
+- Welcome, Find a goal, First steps, editing goals and steps, and **Life → Edit targets**.
 - Local parser and all four entry types, including Uncertain/Unparsed confirm cards, Save and Undo.
 - Route, Make today smaller, Recall, Focus timer (and its notification), Proof with photo/file/link/line.
 - Coach local findings, fixed question chips, step suggestions and disagreements.
@@ -141,7 +142,7 @@ Everything below works in airplane mode with no key and no account:
 - Nudges, evening check-in notification and check-in actions.
 - Switch AI on/off, change key settings, export JSON, delete everything.
 
-Needs network: DeepSeek calls and Google Drive backup or restore. GitHub commit sync is optional and also needs network.
+Needs network: only optional DeepSeek calls and Google Drive backup or restore.
 
 ## Troubleshooting
 
@@ -166,7 +167,7 @@ Needs network: DeepSeek calls and Google Drive backup or restore. GitHub commit 
 | Sign-in cancelled | **Sign-in was cancelled.** | Tap Connect again. |
 | Sign-in expired or revoked | **Google Drive sign-in expired. Connect again.** / **Google Drive needs you to sign in again.** | Tap **Sign in again** or **Connect Google Drive**. |
 | Drive error | **Google Drive returned an error (code). Nothing was changed.** / **Could not reach Google Drive. Check your connection.** | Retry; check connection and Drive availability. Local data is untouched. |
-| Wrong passphrase or damaged | **Wrong passphrase or damaged backup. Nothing was changed.** | Check the passphrase. **More settings → New passphrase** starts a new chain; older backups need their old passphrase. Local data is untouched. |
+| Wrong passphrase or damaged | **Wrong passphrase or damaged backup. Nothing was changed.** | Check the passphrase. Local data is untouched; old backups stay encrypted and cannot be opened without their passphrase. |
 | Tampered or not a backup | **That file is not a Waypoint backup. Nothing was changed.** or the wrong-passphrase message when encrypted bytes were changed. | Choose another backup. AES-GCM rejects tampering; local data is untouched. |
 | Newer backup | **This backup is from a newer version of Waypoint. Update the app first.** | Install the newer app and try again. |
 | Local data is newer | **Your local data is newer than this backup.** before replacing, and again in the confirm dialog. | Replacing loses those newer local changes. Cancel to keep them, or make a fresh backup first. |
@@ -189,7 +190,7 @@ Lost passphrase: cannot be recovered. Backups stay encrypted; local data on the 
 - **Permission:** Android 13 and newer asks for notification permission after setup. If you denied it, open Android **Settings → Apps → Waypoint → Notifications** and allow it. Channels: Timer, What did you do?, Nudges, Reminders, Evening check-in.
 - **Evening check-in does not appear:** check **Your data → How Waypoint nudges you**: switch on, chosen time (default 21:00), and the step still open. It fires once a day and stays silent when today's step is done. **Not tonight** dismisses it; **Tomorrow** moves the step; **Start** opens Focus. No app-usage or overlay permission is used. Android may delay background work slightly under battery saving.
 - **Focus timer notification missing:** allow notifications, then start Focus from Today. Stopping early keeps the minutes. The timer keeps time from Room, so closing the app or restarting the phone does not reset it.
-- **Only timed notification:** the evening check-in is the only scheduled nudge. The old idle nudge and automatic reminder notifications were retired so every nudge is listed on **Your data → How Waypoint nudges you**. **End of day** and **Weekly review** stay reachable by hand from **Your data** and **Coach**.
+- **Only timed notification:** the evening check-in is the only scheduled nudge. Every nudge is listed on **Your data → How Waypoint nudges you**. Open **Weekly review** from the link at the bottom of **Coach** or from a Coach reply.
 
 ## Building and testing
 
@@ -204,7 +205,7 @@ CI runs `./gradlew lintDebug testDebugUnitTest assembleRelease`. Debug builds ad
 
 - **Code layout:** `domain/` (plain Kotlin rules and `LocalEntryParser`), `data/` (Room, settings, encrypted secrets), `llm/`, `ingest/`, `timer/`, `backup/`, `github/`, `ui/` and `work/`.
 - **Shared parser cases:** [`testdata/parser-cases.json`](testdata/parser-cases.json) fixes "now", time zone, currency, input, expected result and fields. The Kotlin parser and the JS port in the digital twin are both tested against it. Cover all four types, ambiguous, out-of-range and nonsense input.
-- **Tests:** `./gradlew testDebugUnitTest` runs parser cases, the Room 1→2 migration test, backup round-trip, wrong-passphrase and tamper tests, AI MockWebServer tests, and coach/review numeric validation. DeepSeek live checks use `fixtures/` only when run by hand: [fixtures/README.md](fixtures/README.md).
+- **Tests:** `./gradlew testDebugUnitTest` runs parser cases, the Room 1→2 migration test, backup round-trip, wrong-passphrase and tamper tests, AI MockWebServer tests, and coach/review numeric validation.
 - **Strings:** shared strings live in `tools/strings_table.py`; run `python3 tools/strings.py` from the repo root to regenerate `app/src/main/res/values/strings.xml` (it also reports missing/unused keys). Slice strings are edited directly in `app/src/main/res/values/strings_{a,b,c,d,f,j,k,nav,recall,extra}.xml`; `values/crisis_numbers.xml` holds the crisis numbers and their last-checked date.
 - **Design and notes:** approved screens are in [`docs/wireframes/`](docs/wireframes/); the upgrade brief and baseline are in [`docs/BRIEF.md`](docs/BRIEF.md) and [`docs/UPGRADE.md`](docs/UPGRADE.md).
 

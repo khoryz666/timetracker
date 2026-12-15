@@ -110,4 +110,5 @@
     <string name="a_life_dash">—</string>
     <string name="a_life_empty">No sleep or spending yet.</string>
     <string name="a_life_empty_hint">Add an entry to start.</string>
+    <string name="a_today_photo">Photo</string>
 </resources>

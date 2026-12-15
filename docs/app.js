@@ -1744,7 +1744,7 @@
       '<div class="card"><h2 class="privacy-heading">On this phone</h2>' +
       '<p class="privacy-body">Everything you log. No Waypoint server.</p></div>' +
       '<div class="card"><h2 class="privacy-heading">Sent to DeepSeek if you use AI</h2>' +
-      '<p class="privacy-body">Your message, recent logs and short summaries. Photos only when you attach them. Never your full log.</p>' +
+      '<p class="privacy-body">Your message, recent logs and short summaries. Never photos or your full log.</p>' +
       '<button type="button" class="btn outline small' + tourHl('privacy-ai') + '" data-action="nav" data-screen="aiSettings">Turn AI on</button></div>' +
       '<div class="card"><h2 class="privacy-heading">Backup to your Google Drive</h2>' +
       '<p class="privacy-body">Encrypted on this phone first. Lose the passphrase, lose the backup.</p>' +
@@ -1770,7 +1770,7 @@
       '<h1 class="h1">AI</h1></div></header>' +
       androidNotice() +
       '<div class="card"><h2 class="title-md">AI is off</h2>' +
-      '<p class="body muted">Everything works without it. Turn it on to send a message, recent logs and short summaries to DeepSeek. Photos only when you attach them.</p>' +
+      '<p class="body muted">Everything works without it. Turn it on to send a message, recent logs and short summaries to DeepSeek. Never photos or your full log.</p>' +
       '<button type="button" class="btn primary" data-action="android-only">Turn AI on</button></div>' +
       '<div class="card"><h2 class="title-md">DeepSeek API key</h2>' +
       '<p class="body muted">No key saved.</p>' +

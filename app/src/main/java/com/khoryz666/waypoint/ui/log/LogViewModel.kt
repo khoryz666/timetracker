@@ -203,7 +203,7 @@ class LogViewModel(
                         card.value = cardFrom(result.entry, text, currency)
                             .copy(type = EntryType.SPENDING)
                     } else try {
-                        val handle = entries.save(result.entry)
+                        val handle = entries.save(result.entry, pendingImagePaths)
                         finishSaved(handle)
                     } catch (e: IllegalArgumentException) {
                         card.value = cardFrom(result.entry, text, currency)
@@ -270,7 +270,7 @@ class LogViewModel(
         if (draft == null) return@launch
         busy.value = true
         try {
-            val handle = entries.save(draft)
+            val handle = entries.save(draft, pendingImagePaths)
             finishSaved(handle)
         } catch (e: IllegalArgumentException) {
             error.value = LogError.SAVE_FAILED
@@ -370,7 +370,7 @@ class LogViewModel(
         saved.value = SavedNotice(handle)
         error.value = null
         aiError.value = null
-        clearPendingImages()
+        if (handle.attachmentLogId != null) pendingImagePaths = emptyList() else clearPendingImages()
     }
 
     private fun clearPendingImages() {
