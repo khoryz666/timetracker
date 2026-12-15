@@ -504,9 +504,9 @@
     var backedByLog = summary.logIds.length > 0 && summary.entries > 0;
     var body = [];
     if (backedByLog && summary.stepsDone > 0) {
-      body.push(summary.stepsDone + ' steps done is real work.');
+      body.push(summary.stepsDone + (summary.stepsDone === 1 ? ' step' : ' steps') + ' done is real work.');
     }
-    var evidence = 'You finished ' + summary.stepsDone + ' of ' + summary.stepsPlanned + ' steps';
+    var evidence = 'You finished ' + summary.stepsDone + ' of ' + summary.stepsPlanned + (summary.stepsPlanned === 1 ? ' step' : ' steps');
     if (summary.focusMin > 0) evidence += ', ' + formatCompactMinutes(summary.focusMin) + ' focus';
     if (summary.sleepAvgMin !== null) evidence += ', sleep averaged ' + formatCompactMinutes(summary.sleepAvgMin);
     evidence += behind ? '. At that pace the plan finishes late.' : '.';
@@ -537,7 +537,7 @@
     var doneRows = summary.rows.filter(function (r) { return r.status === 'done'; });
     var backedByLog = summary.entries > 0 && summary.logIds.length > 0;
     var worked;
-    if (backedByLog && summary.stepsDone > 0) worked = 'You finished ' + summary.stepsDone + ' of ' + summary.stepsPlanned + ' steps.';
+    if (backedByLog && summary.stepsDone > 0) worked = 'You finished ' + summary.stepsDone + ' of ' + summary.stepsPlanned + (summary.stepsPlanned === 1 ? ' step.' : ' steps.');
     else if (backedByLog) worked = 'You logged ' + summary.entries + ' entries.';
     else worked = 'No log entries back this week up.';
     var gotInWay;
