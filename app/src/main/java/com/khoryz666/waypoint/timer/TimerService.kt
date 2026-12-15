@@ -21,7 +21,8 @@ import kotlinx.coroutines.launch
 /**
  * Keeps the timer notification up all day and handles its quick actions (ported from v2). It
  * holds no state of its own; a restart (START_STICKY, boot, update) just re-reads the database,
- * so being killed never loses time. It also checks the idle nudge every few minutes.
+ * so being killed never loses time. Every nudge is listed on 14-Nudges; the old idle nudge
+ * was retired because it had no switch there.
  */
 class TimerService : Service() {
     private val scope = MainScope()
@@ -43,19 +44,6 @@ class TimerService : Service() {
                     content = it
                     container.notifications.postTimer(it)
                 }
-        }
-        scope.launch { container.clock.ticks(NUDGE_CHECK_MS).collect { checkNudge() } }
-    }
-
-    private suspend fun checkNudge() {
-        val c = container
-        val s = c.settings.current()
-        val now = c.clock.now()
-        val status = c.stats.todayOnce()
-        val lastActivity = listOfNotNull(c.db.sessions().lastActivity(now), c.db.logs().lastCreatedAt()).maxOrNull()
-        if (shouldNudge(now, lastActivity, status.running != null, status.dayType?.nudges == true, s.waking, s.lastNudgeAt, c.clock)) {
-            c.notifications.nudge()
-            c.settings.update { it.copy(lastNudgeAt = now) }
         }
     }
 

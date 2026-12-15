@@ -37,12 +37,16 @@ import com.khoryz666.waypoint.work.ParseWorker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import java.time.ZoneId
 
 private val Context.settingsDataStore by preferencesDataStore("settings")
+
+/** A route request raised by a notification intent, consumed by the navigation graph. */
+data class PendingRoute(val route: String, val arg: Long? = null)
 
 /**
  * The device clock. Day boundaries use the profile's time zone override when set, otherwise the
@@ -93,6 +97,7 @@ class AppContainer(context: Context) {
 
     /** Shared text, screenshots or a "做了什么?" tap waiting for the input box. */
     val inbox = kotlinx.coroutines.flow.MutableStateFlow<com.khoryz666.waypoint.ingest.Inbox?>(null)
+    val pendingRoute = MutableStateFlow<PendingRoute?>(null)
 
     val notifications by lazy { Notifications(app) { lang } }
     val tracker by lazy { Tracker(db, clock, notifications) }
@@ -120,6 +125,7 @@ class AppContainer(context: Context) {
         BackupWorker.scheduleDaily(app)
         com.khoryz666.waypoint.work.CommitSyncWorker.schedule(app)
         scope.launch { com.khoryz666.waypoint.work.ReminderWorker.scheduleAll(app, this@AppContainer) }
+        scope.launch { com.khoryz666.waypoint.work.CheckInScheduler.scheduleAll(app, this@AppContainer) }
     }
 
     /**

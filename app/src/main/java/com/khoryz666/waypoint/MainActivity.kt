@@ -15,6 +15,10 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
 import com.khoryz666.waypoint.ingest.Inbox
+import com.khoryz666.waypoint.ui.Routes
+import com.khoryz666.waypoint.work.CheckInActions
+import com.khoryz666.waypoint.work.CheckInIntents
+import com.khoryz666.waypoint.work.CheckInNotifications
 import com.khoryz666.waypoint.timer.Destination
 import com.khoryz666.waypoint.timer.Notifications
 import com.khoryz666.waypoint.timer.TimerService
@@ -87,6 +91,24 @@ class MainActivity : ComponentActivity() {
                 destination.value = Destination.INPUT
             }
             else -> {
+                val checkInAction = intent.getStringExtra(CheckInIntents.EXTRA_ACTION)
+                if (checkInAction != null) {
+                    val stepId = intent.getLongExtra(CheckInIntents.EXTRA_STEP, -1L)
+                    when (checkInAction) {
+                        CheckInIntents.ACTION_START -> if (stepId > 0) c.pendingRoute.value = PendingRoute(Routes.focus(stepId))
+                        CheckInIntents.ACTION_TOMORROW -> lifecycleScope.launch {
+                            if (stepId > 0) CheckInActions.moveToTomorrow(c, stepId)
+                            c.pendingRoute.value = PendingRoute(Routes.TODAY)
+                        }
+                        CheckInIntents.ACTION_NOT_TONIGHT -> CheckInNotifications.cancel(this@MainActivity)
+                    }
+                    return
+                }
+                if (intent.getStringExtra(Notifications.EXTRA_DESTINATION) == CheckInIntents.DESTINATION_PAUSE) {
+                    val stepId = intent.getLongExtra(CheckInIntents.EXTRA_STEP, -1L).takeIf { it > 0 }
+                    c.pendingRoute.value = PendingRoute(Routes.PAUSE, stepId)
+                    return
+                }
                 val target = intent.getStringExtra(Notifications.EXTRA_DESTINATION)?.let { runCatching { Destination.valueOf(it) }.getOrNull() } ?: return
                 if (target == Destination.INPUT) {
                     c.inbox.value = Inbox(
