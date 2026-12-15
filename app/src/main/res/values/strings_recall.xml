@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="r_route">Route</string>
     <string name="r_recall_title">Recall</string>
     <string name="r_start_review">Review this step</string>
     <string name="r_empty">Nothing to review.</string>

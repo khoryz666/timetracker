@@ -54,7 +54,7 @@ fun RecallScreen(c: AppContainer, onBack: () -> Unit) {
         contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        item { WpHeader(stringResource(R.string.nav_route), onBack = onBack) }
+        item { WpHeader(stringResource(R.string.r_route), onBack = onBack) }
         items(pending, key = { "recall-${it.id}" }) { log ->
             RecallCard(log, c, tracks.find { it.id == log.trackId }?.title.orEmpty(), units) {
                 tick = System.currentTimeMillis()

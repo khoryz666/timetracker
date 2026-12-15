@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="r_route">路线</string>
     <string name="r_recall_title">回忆</string>
     <string name="r_start_review">复习这一步</string>
     <string name="r_empty">没有需要复习的内容。</string>
