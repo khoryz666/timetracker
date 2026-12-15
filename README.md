@@ -34,6 +34,8 @@ Log reads plain text on the phone.
 
 Clear entries save at once and offer **Undo**. Unclear ones open a card to check before anything is saved.
 
+![Flow: choose a goal, make steps, do today's step, add proof, then review the week. Logging saves clear entries at once and asks about unclear ones.](docs/diagrams/waypoint-flow.drawio.svg)
+
 ## Privacy
 
 Your data stays on your phone. Only two optional features send anything out.
@@ -69,7 +71,7 @@ To change the parser, add a case to `testdata/parser-cases.json`. The Kotlin tes
 
 ![Architecture: Compose UI, ViewModels, repositories, Room, local parser and WorkManager on the phone. DeepSeek and Google Drive are optional and outside.](docs/diagrams/waypoint-architecture.drawio.svg)
 
-The database schema is in [waypoint-erd.drawio.svg](docs/diagrams/waypoint-erd.drawio.svg).
+![Database schema: every Room table with its columns and links.](docs/diagrams/waypoint-erd.drawio.svg)
 
 ## Release
 
