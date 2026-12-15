@@ -65,7 +65,6 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 | `app/` | The Android app (Kotlin, Compose, Room). |
 | `testdata/parser-cases.json` | Log parser cases shared by the app and the web demo. |
 | `docs/` | The website on GitHub Pages, plus setup notes. |
-| `tools/strings.py` | Regenerates `strings.xml` from `tools/strings_table.py`. |
 
 To change the parser, add a case to `testdata/parser-cases.json`. The Kotlin tests and `node docs/test/parser.test.js` both run it.
 
