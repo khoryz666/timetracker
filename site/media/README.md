@@ -1,6 +1,6 @@
 # Walkthrough recording
 
-`docs/media/walkthrough.mp4` is a real recording of the debug Android app on the
+`site/media/walkthrough.mp4` is a real recording of the debug Android app on the
 API 35 emulator in airplane mode, with no DeepSeek key and no account names on
 screen. It is 2 min 19 s, 780 × 1688, 1.7 MB. It was recorded with
 `adb shell screenrecord --bit-rate 900000` and re-encoded with ffmpeg
@@ -13,5 +13,5 @@ tomorrow, local Log entries (focus, spending with Undo, the uncertain `bus 3`
 card, sleep), Coach findings, the weekly review, Hard day and Rest today, Life
 in RM, and Your data.
 
-`docs/media/walkthrough.vtt` is the matching English caption track.
-`docs/media/poster.jpg` is the frame at 1 s.
+`site/media/walkthrough.vtt` is the matching English caption track.
+`site/media/poster.jpg` is the frame at 1 s.

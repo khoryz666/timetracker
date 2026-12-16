@@ -1,8 +1,8 @@
-"""Generates docs/diagrams/waypoint-{flow,architecture,erd}.drawio.
+"""Generates site/diagrams/waypoint-{flow,architecture,erd}.drawio.
 
 Usage (from the repo root):
   python3 tools/diagrams.py
-  nix run nixpkgs#drawio -- -x -f svg -e -o docs/diagrams/waypoint-erd.drawio.svg docs/diagrams/waypoint-erd.drawio
+  nix run nixpkgs#drawio -- -x -f svg -e -o site/diagrams/waypoint-erd.drawio.svg site/diagrams/waypoint-erd.drawio
   (same export for flow and architecture)
 
 The ERD reads the exported Room schema, so rerun this after a schema change. A new

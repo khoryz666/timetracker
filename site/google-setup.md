@@ -24,7 +24,7 @@ Create two **Android** clients under **Clients → Create client**, one per buil
 
 | Client | Package name | SHA-1 from |
 | --- | --- | --- |
-| Release | `com.khoryz666.waypoint` | the release keystore (`docs/signing.md`) |
+| Release | `com.khoryz666.waypoint` | the release keystore (`site/signing.md`) |
 | Debug | `com.khoryz666.waypoint.debug` | `~/.android/debug.keystore` |
 
 Get each SHA-1 with:
@@ -40,7 +40,7 @@ No client ID needs to go into the app: on Android, Google matches the calling ap
 package name and signing certificate.
 
 The release SHA-1 must never change, because this client is tied to it. Keep the release
-keystore backed up (see `docs/signing.md`).
+keystore backed up (see `site/signing.md`).
 
 ## 4. Testing vs Production
 

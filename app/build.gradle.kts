@@ -11,7 +11,7 @@ plugins {
 val appVersion: String = providers.gradleProperty("waypoint.version").get()
 
 // Release signing comes from the environment (CI secrets) or ~/.gradle/gradle.properties, never
-// from the repo. Without it, release builds are left unsigned - see docs/signing.md.
+// from the repo. Without it, release builds are left unsigned - see site/signing.md.
 fun signingValue(name: String): String? =
     providers.environmentVariable(name).orNull ?: providers.gradleProperty(name).orNull
 val releaseKeystore = signingValue("WAYPOINT_KEYSTORE")?.let(::file)?.takeIf { it.exists() }

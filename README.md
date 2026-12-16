@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/brand/mark.svg" width="88" alt=""></p>
+<p align="center"><img src="site/brand/mark.svg" width="88" alt=""></p>
 
 <h1 align="center">Waypoint</h1>
 
@@ -35,7 +35,7 @@ Log reads plain text on the phone.
 
 Clear entries save at once and offer **Undo**. Unclear ones open a card to check before anything is saved.
 
-![Flow: choose a goal, make steps, do today's step, add proof, then review the week. Logging saves clear entries at once and asks about unclear ones.](docs/diagrams/waypoint-flow.drawio.svg)
+![Flow: choose a goal, make steps, do today's step, add proof, then review the week. Logging saves clear entries at once and asks about unclear ones.](site/diagrams/waypoint-flow.drawio.svg)
 
 ## Privacy
 
@@ -65,13 +65,13 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 |---|---|
 | `app/` | The Android app (Kotlin, Compose, Room). |
 | `testdata/parser-cases.json` | Log parser cases shared by the app and the web demo. |
-| `docs/` | The website on GitHub Pages, plus setup notes. |
+| `site/` | The website on GitHub Pages, plus setup notes. |
 
-To change the parser, add a case to `testdata/parser-cases.json`. The Kotlin tests and `node docs/test/parser.test.js` both run it.
+To change the parser, add a case to `testdata/parser-cases.json`. The Kotlin tests and `node site/test/parser.test.js` both run it.
 
-![Architecture: Compose UI, ViewModels, repositories, Room, local parser and WorkManager on the phone. DeepSeek and Google Drive are optional and outside.](docs/diagrams/waypoint-architecture.drawio.svg)
+![Architecture: Compose UI, ViewModels, repositories, Room, local parser and WorkManager on the phone. DeepSeek and Google Drive are optional and outside.](site/diagrams/waypoint-architecture.drawio.svg)
 
-![Database schema: every Room table with its columns and links.](docs/diagrams/waypoint-erd.drawio.svg)
+![Database schema: every Room table with its columns and links.](site/diagrams/waypoint-erd.drawio.svg)
 
 ## Release
 
@@ -79,4 +79,4 @@ To change the parser, add a case to `testdata/parser-cases.json`. The Kotlin tes
 2. Add a matching `## [x.y.z]` section to `CHANGELOG.md`.
 3. Push a `vx.y.z` tag. The Release workflow builds the signed APK and publishes it.
 
-Signing keys are in [docs/signing.md](docs/signing.md). Drive backup needs a Google sign-in client, set up in [docs/google-setup.md](docs/google-setup.md).
+Signing keys are in [site/signing.md](site/signing.md). Drive backup needs a Google sign-in client, set up in [site/google-setup.md](site/google-setup.md).

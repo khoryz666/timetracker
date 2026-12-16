@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'docs/**'
+      - 'site/**'
       - 'testdata/**'
   workflow_dispatch:
 
@@ -21,4 +21,4 @@ jobs:
         with:
           node-version: '20'
       - name: Run shared parser cases
-        run: node docs/test/parser.test.js
+        run: node site/test/parser.test.js

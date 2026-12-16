@@ -1,7 +1,7 @@
 # Release signing
 
 The release keystore never goes in the repo. Its SHA-1 is registered with Google OAuth
-(`docs/google-setup.md`), and Android only installs updates signed with the same key, so
+(`site/google-setup.md`), and Android only installs updates signed with the same key, so
 **the key must never change**. Lose it and you lose both in-place updates and Drive access
 until you register a new key.
 
