@@ -1,4 +1,4 @@
-name: Twin test
+name: Pages
 
 on:
   push:
@@ -6,10 +6,17 @@ on:
     paths:
       - 'site/**'
       - 'testdata/**'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   test:
@@ -22,3 +29,19 @@ jobs:
           node-version: '20'
       - name: Run shared parser cases
         run: node site/test/parser.test.js
+
+  deploy:
+    name: Deploy site
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
