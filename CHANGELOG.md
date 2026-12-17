@@ -6,6 +6,12 @@ Versions 1 to 4 were different apps. Their history is in git.
 
 ## [Unreleased]
 
+## [5.0.1] - 2026-12-18
+
+- Installed from an APK file on Android 13 and up, Waypoint first sends you to App info to allow restricted settings, so usage access can be turned on.
+- Scrolling apps lists the picked and likely apps first, with the rest behind All apps. Picked apps stand out in green.
+- Settings shows the version at the bottom.
+
 ## [5.0.0] - 2026-12-17
 
 A new Waypoint, written from scratch. Nothing carries over from version 4.
