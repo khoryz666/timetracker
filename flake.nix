@@ -59,6 +59,8 @@
       devShells.${system} = {
         default = shell (sdk { });
         emulator = shell (sdk {
+          # The oldest supported, the one before the target, and the target.
+          platformVersions = [ "29" "34" platform ];
           includeEmulator = true;
           includeSystemImages = true;
           systemImageTypes = [ "google_apis" ];
