@@ -2,81 +2,83 @@
 
 <h1 align="center">Waypoint</h1>
 
-<p align="center">One goal. One small step today.</p>
+<p align="center">Where does your day go?</p>
 
 <p align="center">
-  <a href="https://khoryz666.github.io/waypoint/">Website</a> ·
-  <a href="https://khoryz666.github.io/waypoint/demo.html">Try it in your browser</a> ·
-  <a href="https://github.com/khoryz666/waypoint/releases/latest">Download</a>
+  <a href="https://khoryz666.github.io/waypoint/">Website</a>,
+  <a href="https://github.com/khoryz666/waypoint/releases/latest">Download</a>,
+  <a href="https://khoryz666.github.io/waypoint/privacy.html">Privacy</a>
 </p>
 
-Waypoint is an Android app that turns one goal into small daily steps. It works offline, with no account and no API key.
+<p align="center">
+  <img src="site/shots/today.png" width="195" alt="Today: work is running for 45 minutes">
+  <img src="site/shots/edit.png" width="195" alt="Fixing a block by dragging its ends">
+  <img src="site/shots/week.png" width="195" alt="Past: this week, ahead of last week">
+  <img src="site/shots/month.png" width="195" alt="Past: work in December">
+</p>
 
-## What it does
+Waypoint is an Android app with three buttons: **Work**, **Self** and **Sleep**. One runs. You
+see your whole day as one strip, and how much of it went to scrolling.
 
-| Tab | What you do there |
+## How it works
+
+| | |
 |---|---|
-| **Today** | See one next step, start a focus timer, add proof. One step a day: the next one waits for tomorrow. |
-| **Route** | See every step in order, edit them, or make today's step smaller. |
-| **Log** | Write what you did in plain words. |
-| **Coach** | Get findings from your week and open the weekly review. **Hard day** is always linked here, and **Rest today** moves the step to tomorrow. |
-| **Life** | Track sleep and spending. Money is in RM. |
+| **A day** | Runs from waking up to the next waking up. Sleep closes the day, also after midnight. |
+| **Untimed time** | Counts as Self, in a lighter shade. |
+| **Scrolling** | Counted by itself in the apps you pick. It is taken out of whatever was running. |
+| **The nudge** | After 10 minutes of scrolling: "Work 10 min". Once more at 30, then quiet for 2 hours. Near bedtime it offers Sleep. |
+| **Nights** | Filled in from when the phone lay still. You say yes, or fix it. |
+| **Mistakes** | Tap a block. Drag, change, split or delete it. Undo is always there. |
+| **Past** | Week, month and year. Work is compared with last week, up to the same point. |
 
-Log reads plain text on the phone.
-
-| You type | Waypoint saves |
-|---|---|
-| `goal: publish one small game` | a new goal |
-| `45 min on the game` | 45 focus minutes |
-| `lunch RM 9.50` | RM 9.50 spent on lunch |
-| `slept 11pm to 6:30` | 7 h 30 m of sleep |
-| `bus 3` | nothing yet, it asks you to check first |
-| `lunch $9.50` | nothing yet, a different currency is checked first |
-
-Clear entries save at once and offer **Undo**. Unclear ones open a card to check before anything is saved.
-
-![Flow: choose a goal, make steps, do today's step, add proof, then review the week. Logging saves clear entries at once and asks about unclear ones.](site/diagrams/waypoint-flow.drawio.svg)
+![Flow: wake up, check the night, use three buttons, sleep. Scrolling leads to a nudge, which leads to 10 minutes of work, or to sleep near bedtime.](site/diagrams/waypoint-flow.drawio.svg)
 
 ## Privacy
 
-Your data stays on your phone. Only two optional features send anything out.
+Your data stays on your phone. Two things are optional:
 
-- **DeepSeek AI** is off until you add your own key. It gets only the entry, message or week summary it needs, never photos or the key. Nothing it suggests is saved without your say.
-- **Google Drive backup** is encrypted on the phone with your passphrase before upload. If you lose the passphrase, nobody can restore the backup.
-
-**Your data** (the gear on Today) also exports everything as JSON or deletes it all.
+- **Usage access** shows Waypoint which app is open, never what is in it.
+- **Google Drive** gets a copy of the whole history every night, in a private app folder. It has
+  no passphrase of its own.
 
 ## Install
 
-1. Download `Waypoint-<version>.apk` from [Releases](https://github.com/khoryz666/waypoint/releases/latest). It needs Android 10 or newer.
-2. To update, install the new APK over the old one. Your data stays. Do not uninstall first.
+Download the APK from [Releases](https://github.com/khoryz666/waypoint/releases/latest). It needs
+Android 10 or newer.
 
 ## Build
 
-The Nix dev shell provides JDK 17 and the Android SDK.
+The flake has everything: Kotlin, the JDK and the Android SDK. The app has no libraries, and there
+is no Gradle.
 
 ```sh
-nix develop
-./gradlew testDebugUnitTest lintDebug assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+nix build                          # tests, then result/waypoint-unsigned.apk
+nix develop                        # or direnv allow
+./build.sh test                    # tests, about 15 seconds
+./build.sh shots                   # pictures of every screen in out/shots
+./build.sh install                 # build, sign and install on your phone
 ```
 
 | Path | What it holds |
 |---|---|
-| `app/` | The Android app (Kotlin, Compose, Room). |
-| `testdata/parser-cases.json` | Log parser cases shared by the app and the web demo. |
-| `site/` | The website on GitHub Pages, plus setup notes. |
+| `src/core/` | Plain Kotlin: the day, statistics, reminders and every screen. Runs without a phone. |
+| `src/app/` | Android: database, drawing, service, notifications, widgets and Drive. |
+| `test/` | Tests for the core. They tap real screens. |
+| `site/` | The website, plus setup notes. |
 
-To change the parser, add a case to `testdata/parser-cases.json`. The Kotlin tests and `node site/test/parser.test.js` both run it.
+![Architecture: the app part holds the view, notifications, widgets, service and Drive around one Hub. The core holds screens, actions, rules and statistics on top of the day model.](site/diagrams/waypoint-architecture.drawio.svg)
 
-![Architecture: Compose UI, ViewModels, repositories, Room, local parser and WorkManager on the phone. DeepSeek and Google Drive are optional and outside.](site/diagrams/waypoint-architecture.drawio.svg)
-
-![Database schema: every Room table with its columns and links.](site/diagrams/waypoint-erd.drawio.svg)
+![Database: label names sessions, app was open in scroll stretches, and settings stand alone.](site/diagrams/waypoint-erd.drawio.svg)
 
 ## Release
 
-1. Set `waypoint.version` in `gradle.properties`.
-2. Add a matching `## [x.y.z]` section to `CHANGELOG.md`.
-3. Push a `vx.y.z` tag. The Release workflow builds the signed APK and publishes it.
+1. Set the version in `VERSION`.
+2. Add a `## [x.y.z]` section to `CHANGELOG.md`.
+3. Push a `vx.y.z` tag. The Release workflow builds, signs and publishes the APK.
 
-Signing keys are in [site/signing.md](site/signing.md). Drive backup needs a Google sign-in client, set up in [site/google-setup.md](site/google-setup.md).
+Signing keys: [site/signing.md](site/signing.md). Drive needs a Google client:
+[site/google-setup.md](site/google-setup.md).
+
+The font is [Gabarito](https://github.com/naipefoundry/gabarito), under the
+[SIL Open Font License](assets/OFL.txt).

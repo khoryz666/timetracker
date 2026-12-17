@@ -1,6 +1,6 @@
 # One-time Google Cloud setup
 
-Waypoint backs up to the hidden `appDataFolder` of your own Google Drive (spec 9.3). Google
+Waypoint backs up to the hidden `appDataFolder` of your own Google Drive . Google
 only lets an app do that once it has an OAuth client registered for its package and signing
 key. You do this once; nothing here costs money.
 
@@ -25,7 +25,7 @@ Create two **Android** clients under **Clients → Create client**, one per buil
 | Client | Package name | SHA-1 from |
 | --- | --- | --- |
 | Release | `com.khoryz666.waypoint` | the release keystore (`site/signing.md`) |
-| Debug | `com.khoryz666.waypoint.debug` | `~/.android/debug.keystore` |
+| Debug | `com.khoryz666.waypoint` | `out/debug.keystore`, made by `./build.sh sign` |
 
 Get each SHA-1 with:
 
@@ -33,7 +33,7 @@ Get each SHA-1 with:
 # Release
 keytool -list -v -keystore ~/.config/waypoint/release.keystore -alias waypoint | grep SHA1
 # Debug (password: android)
-keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android | grep SHA1
+keytool -list -v -keystore out/debug.keystore -alias debug -storepass android | grep SHA1
 ```
 
 No client ID needs to go into the app: on Android, Google matches the calling app by
@@ -57,38 +57,21 @@ the sensitive/restricted-scope security review. Re-check that page before publis
 Google changes these rules. Until verification is done, the consent screen shows an
 "unverified app" warning that you can click through for your own account.
 
-## 5. What Drive stores, and what the two keys protect
+## 5. What Drive stores
 
-Waypoint asks Google only for `https://www.googleapis.com/auth/drive.appdata`. That scope lets
-it list, upload and delete its own files in the hidden `appDataFolder` of the signed-in
-account. It cannot see any other file in the user's Drive.
+Waypoint asks only for `drive.appdata`. It can list, add and delete its own files in the
+hidden app folder. It cannot see any other file.
 
-### The passphrase
+- Each file is the whole database, gzipped: `waypoint_<phone>_<time>.db.gz`. `<phone>` is a
+  random name.
+- The newest 7 files of each phone stay. Every file holds the full history, so older ones
+  are only a safety net.
+- There is no passphrase. Google encrypts the file, but anyone who can open the Google
+  account could reach it.
 
-- The user chooses a backup passphrase of at least 12 characters. Waypoint never uploads the
-  passphrase. The app offers to save it in Google Password Manager on the user's device; that
-  is Google Password Manager's storage, separate from the backup file.
-- Before upload, Waypoint exports the Room tables to JSON, gzips it, and encrypts it with
-  AES-256-GCM using a fresh 12-byte nonce for every file. The 256-bit key comes from
-  PBKDF2-HMAC-SHA256 with a random 16-byte salt and 600,000 iterations. The uploaded file is
-  `"WPB1" | salt | nonce | ciphertext + GCM tag`.
-- Drive only ever receives that ciphertext, under `waypoint-<UTC timestamp>.wpb` names. The
-  file contains no DeepSeek API key, GitHub token, OAuth token or passphrase.
-- **A lost passphrase cannot be recovered.** Nobody, including the user or Google, can
-  decrypt the backup without it, and Waypoint has no reset. After reinstall or on a new
-  phone the passphrase is the only way to restore.
+## 6. How the app signs in
 
-### The Android Keystore key
-
-- Android Keystore holds an AES-256-GCM key (`waypoint-secrets`) that never leaves the
-  phone. Waypoint uses it to encrypt small secrets at rest on this device: the DeepSeek API
-  key, the GitHub token and the cached backup key (the salt plus derived passphrase key).
-- Caching the derived backup key lets routine automatic backups run without asking for the
-  passphrase every time. Restoring a backup from another passphrase chain caches that
-  backup's key instead. "New passphrase" starts a new chain, and older files then need the
-  old passphrase.
-- The Keystore key is not a backup key. It protects the local copy of secrets on this phone
-  only, is not uploaded, and does not replace the passphrase. A new phone or cleared app
-  data has no Keystore key and cannot use the cached key; the user must enter the passphrase
-  to restore. Android auto-backup is off (`android:allowBackup="false"`), so the Keystore
-  ciphertext and DataStore are not copied to Drive by Android.
+It uses `AccountManager`, which is part of Android, with the Google account on the phone.
+There is no Play Services library in the app. Google matches the app by package name and
+signing certificate, so the clients in step 3 must exist. Without them, Backup says
+"Google refused the sign-in."

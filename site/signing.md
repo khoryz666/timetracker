@@ -18,17 +18,16 @@ Store a copy of the keystore and its passwords in your password manager.
 
 ## Local release builds
 
-Add to `~/.gradle/gradle.properties` (not the repo's):
-
-```properties
-WAYPOINT_KEYSTORE=/home/<you>/.config/waypoint/release.keystore
-WAYPOINT_KEYSTORE_PASSWORD=...
-WAYPOINT_KEY_ALIAS=waypoint
-WAYPOINT_KEY_PASSWORD=...
+```sh
+export WAYPOINT_KEYSTORE=~/.config/waypoint/release.keystore
+export WAYPOINT_KEYSTORE_PASSWORD=...
+export WAYPOINT_KEY_ALIAS=waypoint
+export WAYPOINT_KEY_PASSWORD=...
+nix develop -c ./build.sh apk sign
 ```
 
-Environment variables with the same names work too. Without them, `assembleRelease` still
-builds, but the APK is unsigned.
+Without these, `sign` makes a throwaway debug key. An APK with that key cannot update a
+release, so uninstall one before you install the other.
 
 ## GitHub Actions secrets
 
@@ -41,4 +40,4 @@ gh secret set WAYPOINT_KEY_ALIAS --body waypoint
 gh secret set WAYPOINT_KEY_PASSWORD
 ```
 
-`CI` (on push) uses no secrets and builds the release APK unsigned, only to check it builds.
+`CI` (on push) has no secrets and builds the APK unsigned.
