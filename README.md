@@ -42,6 +42,11 @@ Your data stays on your phone. Two things are optional:
 - **Google Drive** gets a copy of the whole history every night, in a private app folder. It has
   no passphrase of its own.
 
+## Limits
+
+- **TalkBack** has not been tried. Every button has a name for screen readers, but the reading
+  order and the gestures are untested.
+
 ## Install
 
 Download the APK from [Releases](https://github.com/khoryz666/waypoint/releases/latest). It needs
