@@ -131,12 +131,19 @@ class MainActivity : Activity() {
         openUsage()
     }
 
+    @Suppress("DEPRECATION")
     private fun openUsage() {
-        if (hub.hasAccess) return
+        if (hub.hasAccess) return askBattery()
         val page = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
-        try { startActivity(Intent(page).setData(Uri.parse("package:$packageName"))) } catch (e: RuntimeException) {
-            try { startActivity(page) } catch (e: RuntimeException) { app.say("Open usage access in Settings"); redraw() }
+        try { startActivityForResult(Intent(page).setData(Uri.parse("package:$packageName")), USAGE) } catch (e: RuntimeException) {
+            try { startActivityForResult(page, USAGE) } catch (e: RuntimeException) { app.say("Open usage access in Settings"); redraw() }
         }
+    }
+
+    /** Last in line: without it, Android may not let the card and the nudges come back after it stopped the app. */
+    private fun askBattery() {
+        if (getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)) return
+        try { startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))) } catch (e: RuntimeException) { /* Some phones lack the page. */ }
     }
 
     // Accounts and files
@@ -155,6 +162,8 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(code: Int, result: Int, data: Intent?) {
+        // Usage access answers with no result. Only go on once it was given.
+        if (code == USAGE) { if (hub.hasAccess) askBattery(); return }
         if (result != RESULT_OK || data == null) return
         if (code == ACCOUNT) {
             val name = data.getStringExtra(AccountManager.KEY_ACCOUNT_NAME) ?: return
@@ -175,5 +184,6 @@ class MainActivity : Activity() {
     private companion object {
         const val ACCOUNT = 1
         const val EXPORT = 2
+        const val USAGE = 3
     }
 }
