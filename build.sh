@@ -18,7 +18,7 @@ core() {
   [ -n "${core_done:-}" ] && return
   core_done=1
   rm -rf out/core && mkdir -p out/core
-  "${kt[@]}" -d out/core src/core
+  "${kt[@]}" -module-name core -d out/core src/core
 }
 
 tests() {
@@ -37,7 +37,7 @@ apk() {
     --manifest AndroidManifest.xml --java out/apk/gen \
     --min-sdk-version 29 --target-sdk-version 35 \
     --version-code "$code" --version-name "$version" -o out/apk/base.apk
-  "${kt[@]}" -no-jdk -cp "out/core:$ANDROID_JAR" -d out/apk/classes src/app out/apk/gen
+  "${kt[@]}" -module-name app -no-jdk -cp "out/core:$ANDROID_JAR" -d out/apk/classes src/app out/apk/gen
   javac -nowarn --release 11 -cp "$ANDROID_JAR" -d out/apk/classes $(find out/apk/gen -name '*.java')
   jar cf out/apk/app.jar -C out/core . -C out/apk/classes .
   # R8 ships inside the build tools, next to D8.
