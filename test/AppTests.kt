@@ -122,6 +122,25 @@ fun appTests() {
         d.app.guessNight(listOf(t(16, 2200)..t(16, 2340), t(17, 710)..t(17, 730)))
         same(1L * 60 + 40, m(d.app.days().totals(THU.minusDays(1)).of(Kind.WORK)))
     }
+    test("words on one line never run into each other, also on a narrow phone with large text") {
+        val paths = listOf(listOf(), listOf("Open today in detail"), listOf("Past"), listOf("Past", "Month"), listOf("Past", "Year"), listOf("Settings"))
+        // 246 is a 320 dp phone with text at 130 %, the most SceneView allows.
+        for (w in listOf(246f, 320f, 390f)) for (p in paths) {
+            // Also no label and a long total: "Add label" next to "17h 30m today".
+            for (d in listOf(desk(), Desk(t(17, 2130), State(welcomed = true, log = Log().switch(Kind.SELF, null, t(17, 400)))))) {
+            p.forEach { d.tap(it) }
+            for (l in d.scene(w = w, h = 568f).layers) {
+                val spans = l.nodes.filterIsInstance<Words>().map { n ->
+                    val wide = Widths.width(n.text, n.size, n.bold)
+                    val x = when (n.align) { Align.LEFT -> n.x; Align.CENTER -> n.x - wide / 2; Align.RIGHT -> n.x - wide }
+                    Triple(n, x, x + wide)
+                }
+                for (a in spans) for (b in spans) if (a !== b && kotlin.math.abs(a.first.y - b.first.y) < minOf(a.first.size, b.first.size) / 2)
+                    check(a.third <= b.second || b.third <= a.second) { "\"${a.first.text}\" runs into \"${b.first.text}\" at $w in $p" }
+            }
+            }
+        }
+    }
     test("nothing on any screen leaves the window, whatever its size") {
         val paths = listOf(listOf(), listOf("Label: Maths"), listOf("Open today in detail"), listOf("Open today in detail", "Chemistry"), listOf("Past"), listOf("Past", "Month"), listOf("Past", "Year"), listOf("Settings"), listOf("Settings", "Backup"), listOf("Settings", "Scrolling apps"))
         for ((w, h) in listOf(320f to 568f, 360f to 640f, 390f to 844f, 600f to 960f, 1200f to 800f)) for (p in paths) {

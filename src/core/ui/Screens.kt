@@ -253,10 +253,13 @@ class Screens(private val app: App, private val ruler: Ruler, private val look: 
         else {
             if (k != Kind.SLEEP) {
                 val s = run.label ?: "Add label"
+                val used = minOf(ruler.width(s, 19f, true), width * .5f)
                 text(s, left + 22, foot, 19f, ink, true, max = width * .5f)
-                tap(left + 6, foot - 24, minOf(ruler.width(s, 19f, true), width * .5f) + 32, 48f, "Label: $s") { app.go(Route.Labels(false)) }
+                tap(left + 6, foot - 24, used + 32, 48f, "Label: $s") { app.go(Route.Labels(false)) }
+                // On a narrow screen with large text, "today" makes way for the label.
+                val total = say.length(totals.of(k)).let { if (used + ruler.width("$it today", 18f, false) + 60 <= width) "$it today" else it }
+                text(total, right - 22, foot, 18f, ink, align = Align.RIGHT)
             }
-            if (k != Kind.SLEEP) text("${say.length(totals.of(k))} today", right - 22, foot, 18f, ink, align = Align.RIGHT)
         }
     }
 
