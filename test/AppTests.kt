@@ -53,6 +53,11 @@ fun appTests() {
         same(1L * 60 + 55, m(d.app.days().totals(THU).of(Kind.SCROLL)))
         same(3L * 60 + 35, m(d.app.days().totals(THU).of(Kind.WORK)))
     }
+    test("the first run goes on when access is still there from before") {
+        val d = Desk(t(17, 1905), hasAccess = true)
+        d.tap("Start"); d.tap("Allow")
+        same(true, d.app.state.welcomed)
+    }
     test("a forgotten hour can be added") {
         val d = desk()
         d.tap("Stop Work"); d.tap("Open today in detail"); d.tap("Add")

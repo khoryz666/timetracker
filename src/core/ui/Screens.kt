@@ -627,7 +627,8 @@ class Screens(private val app: App, private val ruler: Ruler, private val look: 
         var y = if (first) topInset + 12 else header("Scrolling apps", back = true) + 8
         if (first) y += para("Where do you scroll?", left, y, 36f, look.ink, true, leading = 40f) + 10
         y += para("Waypoint sees which app is open. Never what is in it.", left, y, 19f, look.quiet)
-        val needs = !app.hasAccess
+        // The first run always needs a way on, also when access is still there from before.
+        val needs = first || !app.hasAccess
         scrolling(y + 4, if (needs) bottom - 124 else scene.h) {
             var z = y + 14
             if (app.state.apps.isEmpty()) z += para("No apps found.", left, z, 19f, look.quiet)
