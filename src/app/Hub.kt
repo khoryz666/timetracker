@@ -25,6 +25,12 @@ class Hub : Application(), Host {
         if (app.state.welcomed) Beat.start(this)
     }
 
+    /** Widgets and the card carry colors and drawings made in the old theme. */
+    override fun onConfigurationChanged(config: android.content.res.Configuration) {
+        super.onConfigurationChanged(config)
+        show()
+    }
+
     override fun changed(old: State, new: State) {
         db.save(old, new)
         if (old.log !== new.log || old.prefs != new.prefs || old.tinyEnd != new.tinyEnd || old.welcomed != new.welcomed) show()

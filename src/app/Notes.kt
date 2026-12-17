@@ -51,7 +51,7 @@ object Notes {
     fun now(c: Context) {
         val app = c.hub.app
         val run = app.state.log.running
-        val key = listOf(run?.kind, run?.label, app.state.tinyEnd, app.now / MINUTE, app.state.log.sessions.size)
+        val key = listOf(run?.kind, run?.label, app.state.tinyEnd, app.now / MINUTE, app.state.log.sessions.size, c.resources.configuration.uiMode)
         if (key == shown) return
         shown = key
         manager(c).notify(NOW, build(c))
