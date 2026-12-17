@@ -1,10 +1,10 @@
 {
-  description = "Waypoint Android dev environment";
+  description = "Waypoint, a three-button timer for your day";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
   outputs =
-    { nixpkgs, ... }:
+    { self, nixpkgs }:
     let
       system = "x86_64-linux";
       pkgs = import nixpkgs {
@@ -15,52 +15,55 @@
         };
       };
 
-      # Only what Gradle needs to build: one platform, one build-tools, adb.
-      # Legacy SDK tools, CMake and the Google APIs add-on are left out.
-      sdkArgs = {
-        cmdLineToolsVersion = "13.0";
-        platformToolsVersion = "37.0.1";
-        buildToolsVersions = [ "35.0.0" ];
-        platformVersions = [ "35" ];
-        toolsVersion = null;
-        includeCmake = false;
+      platform = "35";
+      buildTools = "35.0.0";
+      sdk = args: (pkgs.androidenv.composeAndroidPackages ({
+        platformVersions = [ platform ];
+        buildToolsVersions = [ buildTools ];
+        includeEmulator = false;
         includeNDK = false;
+        includeCmake = false;
         includeSources = false;
-      };
+      } // args)).androidsdk;
 
-      # The emulator and its system image are large, so they live in a separate shell.
-      emulatorArgs = sdkArgs // {
-        includeEmulator = true;
-        emulatorVersion = "37.2.4";
-        includeSystemImages = true;
-        systemImageTypes = [ "google_apis" ];
-        abiVersions = [ "x86_64" ];
+      # Everything build.sh needs. The app itself has no library dependencies.
+      env = androidsdk: rec {
+        ANDROID_HOME = "${androidsdk}/libexec/android-sdk";
+        ANDROID_JAR = "${ANDROID_HOME}/platforms/android-${platform}/android.jar";
+        BUILD_TOOLS = "${ANDROID_HOME}/build-tools/${buildTools}";
+        KOTLIN_LIB = "${pkgs.kotlin}/lib";
       };
+      tools = [
+        pkgs.kotlin
+        pkgs.jdk21_headless
+        pkgs.zip
+        pkgs.unzip
+      ];
 
-      mkShell =
-        args:
-        let
-          sdk = (pkgs.androidenv.composeAndroidPackages args).androidsdk;
-          sdkRoot = "${sdk}/libexec/android-sdk";
-        in
-        pkgs.mkShell {
-          packages = [
-            pkgs.jdk17_headless
-            sdk
-          ];
-          ANDROID_HOME = sdkRoot;
-          ANDROID_SDK_ROOT = sdkRoot;
-          # The aapt2 Gradle downloads from Maven is dynamically linked and won't run on NixOS.
-          GRADLE_OPTS = "-Dorg.gradle.project.android.aapt2FromMavenOverride=${sdkRoot}/build-tools/35.0.0/aapt2";
-          shellHook = ''
-            export PATH="${sdkRoot}/platform-tools:${sdkRoot}/emulator:$PATH"
-          '';
-        };
+      shell = androidsdk: pkgs.mkShell (env androidsdk // {
+        packages = tools ++ [ androidsdk pkgs.python3 ];
+      });
     in
     {
+      packages.${system}.default = pkgs.stdenv.mkDerivation (env (sdk { }) // {
+        pname = "waypoint";
+        version = pkgs.lib.fileContents ./VERSION;
+        src = self;
+        nativeBuildInputs = tools;
+        # Unsigned: the signing key never enters the Nix store. `./build.sh sign` adds it.
+        buildPhase = "export HOME=$TMPDIR; bash build.sh test apk";
+        installPhase = "install -D out/waypoint-unsigned.apk -t $out";
+        dontFixup = true;
+      });
+
       devShells.${system} = {
-        default = mkShell sdkArgs;
-        emulator = mkShell emulatorArgs;
+        default = shell (sdk { });
+        emulator = shell (sdk {
+          includeEmulator = true;
+          includeSystemImages = true;
+          systemImageTypes = [ "google_apis" ];
+          abiVersions = [ "x86_64" ];
+        });
       };
     };
 }
