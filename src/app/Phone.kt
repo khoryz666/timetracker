@@ -40,17 +40,19 @@ object Phone {
         "com.tumblr", "com.sina.weibo", "com.kwai.video", "com.smile.gifmaker", "video.like", "com.bd.nproject", "tv.twitch.android.app",
     )
 
-    /** Installed apps worth offering, with the choices made so far. */
+    /** Every installed app, with the choices made so far. People scroll in browsers too, so any app can be picked. */
     fun apps(c: Context, known: List<ScrollApp>): List<ScrollApp> {
         val pm = c.packageManager
         val was = known.associateBy { it.id }
-        val found = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+        val all = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
             .map { it.activityInfo.applicationInfo }
             .filter { it.packageName != c.packageName }
             .distinctBy { it.packageName }
-            .filter { it.packageName in usual || it.category in listOf(ApplicationInfo.CATEGORY_SOCIAL, ApplicationInfo.CATEGORY_VIDEO, ApplicationInfo.CATEGORY_GAME) }
-            .map { ScrollApp(it.packageName, pm.getApplicationLabel(it).toString(), was[it.packageName]?.picked ?: (it.packageName in usual)) }
+        // The likely ones come first, under the picked ones.
+        val likely = all.filter { it.packageName in usual || it.category in listOf(ApplicationInfo.CATEGORY_SOCIAL, ApplicationInfo.CATEGORY_VIDEO, ApplicationInfo.CATEGORY_GAME) }
+            .map { it.packageName }.toSet()
+        val found = all.map { ScrollApp(it.packageName, pm.getApplicationLabel(it).toString(), was[it.packageName]?.picked ?: (it.packageName in usual)) }
         val gone = known.filter { k -> k.picked && found.none { it.id == k.id } }
-        return (found + gone).sortedWith(compareBy({ !it.picked }, { it.name.lowercase() }))
+        return (found + gone).sortedWith(compareBy({ !it.picked }, { it.id !in likely }, { it.name.lowercase() }))
     }
 }
