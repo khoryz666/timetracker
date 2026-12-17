@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Waypoint</string>
+    <string name="wide">Day and buttons</string>
+    <string name="slim">Buttons</string>
+    <string name="small">Work</string>
+    <string name="tile">Work</string>
+</resources>

@@ -1,0 +1,15 @@
+<resources>
+    <color name="work">#0F6B5C</color>
+    <color name="self">#F2C14E</color>
+    <color name="sleep">#28305E</color>
+    <color name="work_icon">#0F6B5C</color>
+    <color name="self_icon">#8A6410</color>
+    <color name="sleep_icon">#28305E</color>
+    <color name="card">#FFFFFF</color>
+    <color name="cell">#EEF2F1</color>
+    <color name="ink">#16211F</color>
+    <color name="quiet">#55625F</color>
+    <color name="ground">#F4F7F6</color>
+    <color name="white">#FFFFFF</color>
+    <color name="dark">#16211F</color>
+</resources>
