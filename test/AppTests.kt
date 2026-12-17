@@ -53,6 +53,16 @@ fun appTests() {
         same(1L * 60 + 55, m(d.app.days().totals(THU).of(Kind.SCROLL)))
         same(3L * 60 + 35, m(d.app.days().totals(THU).of(Kind.WORK)))
     }
+    test("a forgotten hour can be added") {
+        val d = desk()
+        d.tap("Stop Work"); d.tap("Open today in detail"); d.tap("Add")
+        val grip = d.scene().layers.flatMap { it.drags }.first { it.label == "Start" }
+        grip.move(20f)
+        grip.move(20f)
+        same(t(17, 1305), d.app.draft!!.start, "the window stays put while dragging")
+        d.tap("Done")
+        same(Kind.WORK, today(d).last().kind)
+    }
     test("split edits the second half only") {
         val d = desk()
         d.tap("Open today in detail"); d.tap("Chemistry"); d.tap("Split"); d.tap("Self"); d.tap("Done")
@@ -125,5 +135,9 @@ fun appTests() {
             val d = desk(); p.forEach { d.tap(it) }
             for (t in d.scene().layers.flatMap { it.taps }) check(t.h >= 44f && t.w >= 44f) { "${t.label} is ${t.w}x${t.h}" }
         }
+    }
+    test("the export is a table, and labels cannot run as formulas") {
+        val log = Log().put(Kind.WORK, "=1+1", t(17, 900), t(17, 1000)).put(Kind.SELF, "a, b", t(17, 1000), null)
+        same("kind,label,start,end\nWork,'=1+1,2026-12-17T09:00+08:00,2026-12-17T10:00+08:00\nSelf,\"a, b\",2026-12-17T10:00+08:00,\n", Csv.of(log, emptyList(), ZONE))
     }
 }

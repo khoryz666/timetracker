@@ -173,14 +173,13 @@ class App(
     fun room(d: Draft): LongRange {
         val days = days()
         val b = d.was
+        if (b == null) return days.end(d.date).let { maxOf(it - 6 * HOUR, days.start(d.date)).coerceAtMost(it - 5 * MINUTE)..it }
         val length = (d.end ?: now) - d.start
         val pad = maxOf(45 * MINUTE, length / 2)
-        val sleeps = d.kind == Kind.SLEEP || b?.kind == Kind.SLEEP
+        val sleeps = d.kind == Kind.SLEEP || b.kind == Kind.SLEEP
         val low = if (sleeps) d.start - 6 * HOUR else days.start(d.date)
         val high = if (sleeps) now else days.end(d.date)
-        val from = b?.start ?: d.start
-        val to = b?.end ?: d.end ?: now
-        return maxOf(low, from - pad)..maxOf(minOf(high, to + pad, now), from + 5 * MINUTE)
+        return maxOf(low, b.start - pad)..maxOf(minOf(high, b.end + pad, now), b.start + 5 * MINUTE)
     }
 
     fun draftKind(kind: Kind) {
