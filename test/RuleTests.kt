@@ -112,4 +112,9 @@ fun ruleTests() {
         d.app.read(listOf(Use("a", t(17, 950), t(17, 1010), true)))
         same(listOf(20L), d.app.state.log.scrolls.map { m(it.end - it.start) })
     }
+    test("an app that only flashes past while switching is not scrolling") {
+        val d = Desk(t(17, 1000), State(welcomed = true, apps = listOf(ScrollApp("a", "A", true))))
+        d.app.read(listOf(Use("a", t(17, 950), t(17, 950) + 300)))
+        same(0, d.app.state.log.scrolls.size)
+    }
 }

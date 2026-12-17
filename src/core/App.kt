@@ -285,7 +285,8 @@ class App(
     fun read(uses: List<Use>) {
         val picked = state.apps.filter { it.picked }.map { it.id }.toSet()
         val from = maxOf(state.readUntil, days().let { it.start(it.today) }.takeIf { state.readUntil == 0L } ?: 0)
-        val new = uses.filter { it.app in picked && it.end > from }.map { Scroll(0, it.app, maxOf(it.start, from), it.end) }
+        // An app that flashes past while switching was not scrolled in.
+        val new = uses.filter { it.app in picked && it.end > from && (it.open || it.end - it.start >= 5_000) }.map { Scroll(0, it.app, maxOf(it.start, from), it.end) }
         set(state.copy(log = if (new.isEmpty()) state.log else state.log.addScrolls(new), readUntil = now))
     }
 
