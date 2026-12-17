@@ -46,7 +46,9 @@ class Beat : Service() {
         try {
             startForeground(Notes.NOW, Notes.build(this), ServiceInfo.FOREGROUND_SERVICE_TYPE_MANIFEST)
         } catch (e: RuntimeException) {
-            // Android may refuse after it restarted the service by itself. The next tap starts it again.
+            // Android may refuse after it restarted the service by itself. The card stays as a plain
+            // notification, and a tap on it starts the service again.
+            hub.show()
             stopSelf()
             return START_NOT_STICKY
         }
