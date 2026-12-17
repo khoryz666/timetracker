@@ -15,7 +15,7 @@ import com.khoryz666.waypoint.core.ui.Say
 /** Everything Waypoint says outside the app. */
 object Notes {
     const val NOW = 1
-    private const val SPEAK = 2
+    const val SPEAK = 2
     private const val NIGHT = 3
 
     private fun manager(c: Context) = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager

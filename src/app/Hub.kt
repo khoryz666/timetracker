@@ -37,6 +37,8 @@ class Hub : Application(), Host {
         if (old.welcomed != new.welcomed) Beat.start(this)
         if (old.backup.nightly != new.backup.nightly || old.backup.account != new.backup.account) BackupJob.plan(this, new.backup)
         if (old.log !== new.log && app.night == null) Notes.clearNight(this)
+        // A reminder about what runs is wrong once something else runs.
+        if (old.log.running?.kind != new.log.running?.kind) Notes.clear(this, Notes.SPEAK)
         activity?.redraw()
     }
 
