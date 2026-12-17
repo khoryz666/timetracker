@@ -101,6 +101,7 @@ fun main(args: Array<String>) {
     shot("backup") { tap("Settings"); tap("Backup") }
     shot("welcome", state = State())
     shot("apps", state = State(apps = example().apps), access = false) { tap("Start") }
+    shot("apps-all") { tap("Settings"); tap("Scrolling apps"); tap("All apps") }
     shot("small", w = 320f, h = 568f)
     shot("small-week", w = 320f, h = 568f) { tap("Past") }
     shot("wide", w = 844f, h = 390f)

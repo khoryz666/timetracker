@@ -65,7 +65,7 @@ fun example(): State {
     return State(
         log = log.addScrolls(scrolls),
         labels = listOf("Coding", "Chemistry", "Maths").mapIndexed { n, s -> Label(Kind.WORK, s, n.toLong()) },
-        apps = listOf("TikTok", "Instagram", "YouTube", "X", "Reddit").map { ScrollApp(it, it, it != "Reddit") },
+        apps = listOf("TikTok", "Instagram", "YouTube", "X", "Reddit").map { ScrollApp(it, it, it != "Reddit", true) } + ScrollApp("Notes", "Notes", false),
         backup = Backup("you@gmail.com", true, t(17, 210)),
         welcomed = true,
     )

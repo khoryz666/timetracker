@@ -4,7 +4,8 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 data class Label(val kind: Kind, val name: String, val used: Long)
-data class ScrollApp(val id: String, val name: String, val picked: Boolean)
+/** [likely] is not kept: the phone works it out each time the app opens. */
+data class ScrollApp(val id: String, val name: String, val picked: Boolean, val likely: Boolean = false)
 data class Backup(val account: String? = null, val nightly: Boolean = false, val last: Long = 0, val error: String? = null)
 
 /** All that is kept on the phone. */
@@ -79,6 +80,9 @@ class App(
     var toast: Toast? = null
         private set
     var busy: String? = null
+    /** The scrolling apps list shows every app, not only the picked and likely ones. */
+    var allApps = false
+        private set
 
     val now: Long get() = clock()
     val route: Route get() = stack.last()
@@ -103,7 +107,7 @@ class App(
 
     // Moving around
 
-    fun go(r: Route) { stack = if (r is Route.Today) listOf(r) else if (r is Route.Past && route is Route.Past) stack.dropLast(1) + r else stack + r }
+    fun go(r: Route) { if (r is Route.Apps) allApps = false; stack = if (r is Route.Today) listOf(r) else if (r is Route.Past && route is Route.Past) stack.dropLast(1) + r else stack + r }
     fun back(): Boolean {
         if (stack.size < 2) return false
         if (route is Route.Edit) draft = null
@@ -308,6 +312,7 @@ class App(
     // Settings
 
     fun welcome() = set(state.copy(welcomed = true))
+    fun showAllApps() { allApps = true }
     fun toggleApp(id: String) = set(state.copy(apps = state.apps.map { if (it.id == id) it.copy(picked = !it.picked) else it }))
     fun allow() { welcome(); go(Route.Today); host.askAccess() }
     fun skip() { welcome(); go(Route.Today) }

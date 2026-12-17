@@ -51,8 +51,8 @@ object Phone {
         // The likely ones come first, under the picked ones.
         val likely = all.filter { it.packageName in usual || it.category in listOf(ApplicationInfo.CATEGORY_SOCIAL, ApplicationInfo.CATEGORY_VIDEO, ApplicationInfo.CATEGORY_GAME) }
             .map { it.packageName }.toSet()
-        val found = all.map { ScrollApp(it.packageName, pm.getApplicationLabel(it).toString(), was[it.packageName]?.picked ?: (it.packageName in usual)) }
+        val found = all.map { ScrollApp(it.packageName, pm.getApplicationLabel(it).toString(), was[it.packageName]?.picked ?: (it.packageName in usual), it.packageName in likely) }
         val gone = known.filter { k -> k.picked && found.none { it.id == k.id } }
-        return (found + gone).sortedWith(compareBy({ !it.picked }, { it.id !in likely }, { it.name.lowercase() }))
+        return (found + gone).sortedWith(compareBy({ !it.picked }, { !it.likely }, { it.name.lowercase() }))
     }
 }

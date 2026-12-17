@@ -58,6 +58,13 @@ fun appTests() {
         d.tap("Start"); d.tap("Allow")
         same(true, d.app.state.welcomed)
     }
+    test("unlikely apps wait behind All apps") {
+        val d = desk(); d.tap("Settings"); d.tap("Scrolling apps")
+        val names = { d.scene().layers.flatMap { it.taps }.map { it.label } }
+        same(false, names().any { it.startsWith("Notes") })
+        d.tap("All apps"); d.tap("Notes")
+        same(true, d.app.state.apps.first { it.id == "Notes" }.picked)
+    }
     test("a forgotten hour can be added") {
         val d = desk()
         d.tap("Stop Work"); d.tap("Open today in detail"); d.tap("Add")

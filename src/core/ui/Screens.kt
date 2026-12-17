@@ -636,7 +636,12 @@ class Screens(private val app: App, private val ruler: Ruler, private val look: 
         scrolling(y + 4, if (needs) bottom - 124 else scene.h) {
             var z = y + 14
             if (app.state.apps.isEmpty()) z += para("No apps found.", left, z, 19f, look.quiet)
-            else z = group(z, *app.state.apps.map { a -> Row(a.name, on = a.picked) { app.toggleApp(a.id) } }.toTypedArray())
+            else {
+                val (near, rest) = app.state.apps.partition { it.picked || it.likely }
+                fun rows(l: List<ScrollApp>) = l.map { a -> Row(a.name, color = if (a.picked) look.work else null, on = a.picked) { app.toggleApp(a.id) } }.toTypedArray()
+                if (near.isNotEmpty()) z = group(z, *rows(near))
+                if (rest.isNotEmpty()) z = if (app.allApps || near.isEmpty()) group(z, *rows(rest)) else group(z, Row("All apps", "${rest.size}") { app.showAllApps() })
+            }
             z + (scene.h - bottom)
         }
         if (needs) {
