@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waypoint</title>
+<meta name="description" content="See where your day goes. Three buttons for Android.">
+<meta name="theme-color" content="#f4f7f6">
+<meta property="og:title" content="Waypoint">
+<meta property="og:description" content="See where your day goes. Three buttons for Android.">
+<meta property="og:image" content="https://khoryz666.github.io/waypoint/brand/og.png">
+<link rel="icon" href="brand/mark.svg">
+<link rel="preload" href="fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wrap top"><a class="name" href="./"><img src="brand/mark.svg" width="40" height="40" alt="">Waypoint</a><a href="https://github.com/khoryz666/waypoint">GitHub</a></header>
+<main>
+<section class="wrap two hero">
+  <div>
+    <h1>Where does your day go?</h1>
+    <p class="lead">Three buttons. Tap one. See the truth by tonight.</p>
+    <a class="get" href="https://github.com/khoryz666/waypoint/releases/latest">Download for Android</a>
+  </div>
+  <div class="phone"><div class="screen">
+    <div class="strip" role="img" aria-label="An example day from 7 am to 7 pm: work, self and scrolling"><i style="flex:55;--c:var(--free)"></i><i style="flex:45;--c:var(--scroll)"></i><i style="flex:90;--c:var(--free)"></i><i style="flex:85;--c:var(--work)"></i><i style="flex:55;--c:var(--self)"></i><i style="flex:70;--c:var(--scroll)"></i><i style="flex:80;--c:var(--free)"></i><i style="flex:50;--c:var(--work)"></i><i style="flex:80;--c:var(--self)"></i><i style="flex:35;--c:var(--scroll)"></i><i style="flex:25;--c:var(--free)"></i><i style="flex:45;--c:var(--work)"></i><i style="flex:725;--c:var(--empty)"></i></div>
+    <div class="ticks"><span>7 am</span><span>1 pm</span><span>7 pm</span><span>1 am</span><span>7 am</span></div>
+    <div class="blocks">
+      <button class="block" type="button" data-m="180" aria-pressed="true" style="--c:var(--work);--on:#fff"><span class="dot"></span><span class="name">Work</span><span class="stop"></span><span class="now">45m</span><span class="total">3h</span></button>
+      <button class="block" type="button" data-m="385" aria-pressed="false" style="--c:var(--self);--on:var(--ink)"><span class="dot"></span><span class="name">Self</span><span class="stop"></span><span class="now">0m</span><span class="total">6h 25m</span></button>
+      <button class="block" type="button" data-m="450" aria-pressed="false" style="--c:var(--sleep);--on:#fff"><span class="dot"></span><span class="name">Sleep</span><span class="stop"></span><span class="now">0m</span><span class="total">7h 30m</span></button>
+    </div>
+  </div></div>
+</section>
+<section class="band trade"><div class="wrap two">
+  <div><h2>Trade 10 minutes of scrolling for 10 of work.</h2><p class="lead">One nudge. One tap. Stop after 10, or stay.</p></div>
+  <div class="note"><small><img src="brand/mark.svg" width="22" height="22" alt="">Waypoint</small><b>10 minutes gone</b><p>Trade it for 10 of work?</p><div aria-hidden="true"><span>Work 10 min</span><span>Not now</span></div></div>
+</div></section>
+<section class="band"><div class="wrap two">
+  <div><h2>Beat your own last week.</h2><p class="lead">No streaks. No leaderboard. Just you, a bit better.</p></div>
+  <div class="weeks" role="img" aria-label="Example: four weeks of work, each a little longer"><div><i style="--h:120px"></i>23 Nov</div><div><i style="--h:170px"></i>30 Nov</div><div><i style="--h:210px"></i>7 Dec</div><div><i style="--h:280px"></i>14 Dec</div></div>
+</div></section>
+<section class="wrap facts">
+  <div><h3>Forgot to tap?</h3><p>Drag the block. Fixed.</p></div>
+  <div><h3>Asleep?</h3><p>Your night fills itself in. You confirm.</p></div>
+  <div><h3>New phone?</h3><p>Your history comes back from Google Drive.</p></div>
+  <div><h3>Private?</h3><p>No sign-up. No ads. Data stays on your phone and in your Drive.</p></div>
+</section>
+<section class="band last"><div class="wrap"><h2>Start with today.</h2><a class="get" href="https://github.com/khoryz666/waypoint/releases/latest">Download for Android</a></div></section>
+</main>
+<footer class="wrap"><span>Free</span><a href="https://github.com/khoryz666/waypoint">Source</a><a href="privacy.html">Privacy</a></footer>
+<script>
+// The demo: one block runs, a tap switches, a second tap stops.
+const blocks = [...document.querySelectorAll('.block')]
+const say = m => m < 60 ? m + 'm' : Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + m % 60 + 'm' : '')
+let run = blocks[0], minutes = 45
+const show = () => {
+  for (const b of blocks) {
+    b.setAttribute('aria-pressed', b === run)
+    b.querySelector('.now').textContent = say(minutes)
+    b.querySelector('.total').textContent = say(+b.dataset.m)
+  }
+  document.querySelector('.blocks').classList.toggle('idle', !run)
+}
+blocks.forEach(b => b.addEventListener('click', () => { run = run === b ? null : b; minutes = 0; show() }))
+show()
+</script>
+</body>
+</html>
