@@ -6,6 +6,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.app.TimePickerDialog
 import android.content.Intent
+import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -131,9 +132,25 @@ class MainActivity : Activity() {
         openUsage()
     }
 
+    /** Android 13+ blocks usage access for apps installed from a file until "Allow restricted settings" is on in App info. */
+    private val sideloaded get() = Build.VERSION.SDK_INT >= 33 &&
+        packageManager.getInstallSourceInfo(packageName).packageSource.let { it == PackageInstaller.PACKAGE_SOURCE_LOCAL_FILE || it == PackageInstaller.PACKAGE_SOURCE_DOWNLOADED_FILE }
+
     @Suppress("DEPRECATION")
     private fun openUsage() {
         if (hub.hasAccess) return askBattery()
+        if (!sideloaded) return openUsagePage()
+        AlertDialog.Builder(this).setTitle("Allow restricted settings")
+            .setMessage("In App info, tap ⋮ then Allow restricted settings. Then come back.")
+            .setPositiveButton("Open App info") { _, _ ->
+                try { startActivityForResult(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")), RESTRICTED) } catch (e: RuntimeException) { openUsagePage() }
+            }
+            .setNegativeButton("Already done") { _, _ -> openUsagePage() }
+            .show()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun openUsagePage() {
         val page = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
         try { startActivityForResult(Intent(page).setData(Uri.parse("package:$packageName")), USAGE) } catch (e: RuntimeException) {
             try { startActivityForResult(page, USAGE) } catch (e: RuntimeException) { app.say("Open usage access in Settings"); redraw() }
@@ -164,6 +181,7 @@ class MainActivity : Activity() {
     override fun onActivityResult(code: Int, result: Int, data: Intent?) {
         // Usage access answers with no result. Only go on once it was given.
         if (code == USAGE) { if (hub.hasAccess) askBattery(); return }
+        if (code == RESTRICTED) return openUsagePage()
         if (result != RESULT_OK || data == null) return
         if (code == ACCOUNT) {
             val name = data.getStringExtra(AccountManager.KEY_ACCOUNT_NAME) ?: return
@@ -185,5 +203,6 @@ class MainActivity : Activity() {
         const val ACCOUNT = 1
         const val EXPORT = 2
         const val USAGE = 3
+        const val RESTRICTED = 4
     }
 }
