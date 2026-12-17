@@ -4,3 +4,4 @@
 -keep class com.khoryz666.waypoint.** extends android.app.Service
 -keep class com.khoryz666.waypoint.** extends android.content.BroadcastReceiver
 -dontwarn kotlin.**
+-dontwarn org.jetbrains.annotations.**
