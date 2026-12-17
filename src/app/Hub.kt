@@ -42,9 +42,10 @@ class Hub : Application(), Host {
 
     /** Brings everything outside the app up to date. */
     fun show() {
+        // Widgets also before the first run is done, so a deleted history leaves none behind.
+        Widgets.update(this)
         if (!app.state.welcomed) return
         Notes.now(this)
-        Widgets.update(this)
         Beat.alarm(this)
     }
 
@@ -76,6 +77,7 @@ class Hub : Application(), Host {
     override fun backUp() = Drive.backUp(this, activity) {}
     override fun restore() = Drive.restore(this, activity)
     override fun deleteAll() {
+        app.set(State())
         (getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager).clearApplicationUserData()
     }
 
