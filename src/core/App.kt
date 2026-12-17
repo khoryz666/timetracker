@@ -31,6 +31,7 @@ interface Host {
     /** Asks for notifications, then for usage access. */
     fun askAccess()
     val hasAccess: Boolean
+    val version: String
     fun signIn()
     fun backUp()
     fun restore()
@@ -82,6 +83,7 @@ class App(
     val now: Long get() = clock()
     val route: Route get() = stack.last()
     val hasAccess: Boolean get() = host.hasAccess
+    val version: String get() = host.version
     fun days() = Days(state.log, zone(), now)
 
     fun set(new: State) {

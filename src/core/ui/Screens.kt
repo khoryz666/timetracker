@@ -562,7 +562,8 @@ class Screens(private val app: App, private val ruler: Ruler, private val look: 
                 Row("Export") { app.export() },
             )
             y = group(y, Row("Delete everything", color = look.scrollText) { app.deleteAll() })
-            y + (scene.h - bottom)
+            text("Version ${app.version}", left + width / 2, y + 6, 15f, look.quiet, align = Align.CENTER)
+            y + 30 + (scene.h - bottom)
         }
     }
 

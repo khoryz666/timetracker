@@ -70,6 +70,7 @@ class Hub : Application(), Host {
     }
 
     override val hasAccess: Boolean get() = Phone.hasAccess(this)
+    override val version: String get() = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
     override fun pickTime(minute: Int, done: (Int) -> Unit) { activity?.pickTime(minute, done) }
     override fun askText(title: String, done: (String) -> Unit) { activity?.askText(title, done) }
     override fun confirm(title: String, text: String, button: String, done: () -> Unit) { activity?.confirm(title, text, button, done) }

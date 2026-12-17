@@ -2,7 +2,7 @@ import com.khoryz666.waypoint.core.*
 import com.khoryz666.waypoint.core.ui.*
 
 /** A phone made of nothing: it holds the app and taps its screens. */
-class Desk(var now: Long, state: State = State(), override val hasAccess: Boolean = true) : Host {
+class Desk(var now: Long, state: State = State(), override val hasAccess: Boolean = true, override val version: String = "5.0.1") : Host {
     val app = App(state, this, { ZONE }, { now })
     var saves = 0
     var answer = "Coding"
