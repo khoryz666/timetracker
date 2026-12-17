@@ -276,7 +276,9 @@ class App(
         // A tap on Sleep knows best when the night began. It only lacks an end.
         val start = if (known != null && known.start in gap.first - HOUR..gap.last - HOUR) known.start else gap.first
         if (known != null && log.running != known) return false
-        val base = if (known != null) log.copy(sessions = log.sessions - known) else log
+        val without = if (known != null) log.copy(sessions = log.sessions - known) else log
+        // Something left running overnight ends where sleep began. It does not start again on waking.
+        val base = without.running?.takeIf { it.start < start }?.let { without.copy(sessions = without.sessions - it + it.copy(end = start)) } ?: without
         set(state.copy(log = base.eraseScrolls(start, gap.last).put(Kind.SLEEP, null, start, gap.last, guess = true), tinyEnd = null, said = state.said.copy(night = gap.last)))
         return true
     }

@@ -121,6 +121,8 @@ fun appTests() {
         val d = Desk(t(17, 730), State(welcomed = true, log = Log().switch(Kind.WORK, null, t(16, 2200))))
         d.app.guessNight(listOf(t(16, 2200)..t(16, 2340), t(17, 710)..t(17, 730)))
         same(1L * 60 + 40, m(d.app.days().totals(THU.minusDays(1)).of(Kind.WORK)))
+        same(null, d.app.state.log.running, "it does not start again after the night")
+        same(true, d.app.night != null, "so Today can ask about the night")
     }
     test("words on one line never run into each other, also on a narrow phone with large text") {
         val paths = listOf(listOf(), listOf("Open today in detail"), listOf("Past"), listOf("Past", "Month"), listOf("Past", "Year"), listOf("Settings"))
