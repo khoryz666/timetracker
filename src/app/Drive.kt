@@ -56,17 +56,21 @@ object Drive {
         val account = hub.app.state.backup.account
         // An empty history must never push out a full one.
         if (account == null || hub.app.state.log == Log()) { done(true); return }
-        val copy = File(hub.cacheDir, "backup.db")
+        // Own files per run: the nightly job and Back up now may overlap.
+        val copy = File.createTempFile("backup", ".db", hub.cacheDir)
+        val zip = File(copy.path + ".gz")
         hub.db.copyTo(copy)
         work(hub, "Saving", { done(false) }) {
-            val link = Link(hub, account, activity)
-            val zip = File(hub.cacheDir, "backup.db.gz")
-            GZIPOutputStream(zip.outputStream()).use { out -> copy.inputStream().use { it.copyTo(out) } }
-            val phone = phone(hub)
-            val name = "waypoint_${phone}_${Instant.now()}.db.gz"
-            upload(link, name, zip)
-            copies(link).filter { it.phone == phone }.drop(KEEP).forEach { link.call("DELETE", "/drive/v3/files/${it.id}") }
-            copy.delete(); zip.delete()
+            try {
+                val link = Link(hub, account, activity)
+                GZIPOutputStream(zip.outputStream()).use { out -> copy.inputStream().use { it.copyTo(out) } }
+                val phone = phone(hub)
+                val name = "waypoint_${phone}_${Instant.now()}.db.gz"
+                upload(link, name, zip)
+                copies(link).filter { it.phone == phone }.drop(KEEP).forEach { link.call("DELETE", "/drive/v3/files/${it.id}") }
+            } finally {
+                copy.delete(); zip.delete()
+            }
             hub.main.post {
                 hub.app.set(hub.app.state.copy(backup = hub.app.state.backup.copy(last = System.currentTimeMillis(), error = null)))
                 done(true)
