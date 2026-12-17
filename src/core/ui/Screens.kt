@@ -199,7 +199,7 @@ class Screens(private val app: App, private val ruler: Ruler, private val look: 
         }
         y += 28
         val end = bottom - 64
-        if (end - y >= 300) blocksOfToday(y, end, totals)
+        if (end - y >= 230) blocksOfToday(y, end, totals)
         else scrolling(y, end) { blocksOfToday(y, y + 330, totals); y + 330 }
         nav(true)
     }

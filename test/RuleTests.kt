@@ -89,4 +89,27 @@ fun ruleTests() {
         val ms = (System.nanoTime() - began) / 1_000_000
         check(ms < 400) { "a year took $ms ms" }
     }
+
+    test("app events become stretches") {
+        val e = listOf(
+            Seen(t(17, 900), Seen.Type.OPEN, "a"), Seen(t(17, 905), Seen.Type.OPEN, "b"), Seen(t(17, 905), Seen.Type.CLOSE, "a"),
+            Seen(t(17, 910), Seen.Type.DARK), Seen(t(17, 920), Seen.Type.OPEN, "a"),
+        )
+        val u = Uses.of(e, t(17, 925))
+        same(listOf("a" to 5L, "b" to 5L, "a" to 5L), u.map { it.app to m(it.end - it.start) })
+        same(t(17, 920), Uses.scrollingSince(u, setOf("a")))
+        same(null, Uses.scrollingSince(u, setOf("b")))
+    }
+    test("a quick look elsewhere does not restart the count") {
+        val u = listOf(Use("a", t(17, 900), t(17, 906)), Use("chat", t(17, 906), t(17, 907)), Use("a", t(17, 907), t(17, 912), true))
+        same(t(17, 900), Uses.scrollingSince(u, setOf("a")))
+    }
+    test("reading twice counts once, also while the app stays open") {
+        val d = Desk(t(17, 1000), State(welcomed = true, apps = listOf(ScrollApp("a", "A", true))))
+        d.app.read(listOf(Use("a", t(17, 950), t(17, 1000), true)))
+        d.now = t(17, 1010)
+        d.app.read(listOf(Use("a", t(17, 950), t(17, 1010), true)))
+        d.app.read(listOf(Use("a", t(17, 950), t(17, 1010), true)))
+        same(listOf(20L), d.app.state.log.scrolls.map { m(it.end - it.start) })
+    }
 }
