@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="f_ai_loading">Asking AI…</string>
-    <string name="f_ai_error_no_key">No API key.</string>
-    <string name="f_ai_error_invalid_key">API key invalid.</string>
-    <string name="f_ai_error_rate_limit">AI is busy. Try again.</string>
-    <string name="f_ai_error_network">Can\'t reach AI. Check your connection.</string>
-    <string name="f_ai_error_bad_response">AI reply was not usable.</string>
-</resources>

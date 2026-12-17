@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="nav_route">Route</string>
-    <string name="nav_log">Log</string>
-    <string name="nav_coach">Coach</string>
-</resources>

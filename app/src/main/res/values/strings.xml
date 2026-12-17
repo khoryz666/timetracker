@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="cancel">Cancel</string>
-    <string name="nav_foundation">Life</string>
-    <string name="nav_today">Today</string>
-    <string name="ok">OK</string>
-    <string name="remove">Remove</string>
-    <string name="set">Set</string>
-</resources>
