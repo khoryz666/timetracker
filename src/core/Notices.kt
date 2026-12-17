@@ -22,6 +22,8 @@ data class Said(
     val bed: Long = 0,
     /** The Monday of the week that got its summary. */
     val week: Long = 0,
+    /** The end of the last night that was guessed, so a deleted guess stays deleted. */
+    val night: Long = 0,
 )
 
 enum class Notice { TINY, LONG, BED, WEEK, SCROLL, SCROLL_AGAIN, SCROLL_BED }
