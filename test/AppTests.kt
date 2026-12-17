@@ -123,7 +123,7 @@ fun appTests() {
             val d = desk(); p.forEach { d.tap(it) }
             val s = d.scene(w = w, h = h)
             for (l in s.layers) for (n in l.nodes) if (n is Words) {
-                val wide = Laptop.width(n.text, n.size, n.bold)
+                val wide = Widths.width(n.text, n.size, n.bold)
                 val x = when (n.align) { Align.LEFT -> n.x; Align.CENTER -> n.x - wide / 2; Align.RIGHT -> n.x - wide }
                 check(x >= 0 && x + wide <= w + .5f) { "\"${n.text}\" at ${w}x$h in $p" }
                 if (l !== s.scroll) check(n.y - n.size / 2 >= 0 && n.y + n.size / 2 <= h) { "\"${n.text}\" is cut at ${w}x$h in $p" }
