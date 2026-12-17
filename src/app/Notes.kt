@@ -23,7 +23,13 @@ object Notes {
 
     fun channels(c: Context) {
         fun channel(id: String, name: String, level: Int) = manager(c).createNotificationChannel(NotificationChannel(id, name, level))
-        channel("now", "Running now", NotificationManager.IMPORTANCE_LOW)
+        // Not low: Android hides low ones on the lock screen. Still makes no sound.
+        manager(c).deleteNotificationChannel("now")
+        manager(c).createNotificationChannel(NotificationChannel("card", "Running now", NotificationManager.IMPORTANCE_DEFAULT).apply {
+            setSound(null, null)
+            enableVibration(false)
+            setShowBadge(false)
+        })
         channel("nudge", "Scroll nudge", NotificationManager.IMPORTANCE_HIGH)
         channel("ten", "10 minutes done", NotificationManager.IMPORTANCE_HIGH)
         channel("quiet", "Quiet reminders", NotificationManager.IMPORTANCE_LOW)
@@ -75,7 +81,7 @@ object Notes {
         big.setTextViewText(R.id.text, text ?: "")
         big.setViewVisibility(R.id.text, if (text == null) View.GONE else View.VISIBLE)
         big.setImageViewBitmap(R.id.strip, Paint.strip(c, days, 900, 66, 20f))
-        val b = base(c, "now", title, text)
+        val b = base(c, "card", title, text)
             .setSubText("${say.length(work)} work today")
             .setOngoing(true)
             .setOnlyAlertOnce(true)
